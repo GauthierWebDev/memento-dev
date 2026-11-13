@@ -1,5 +1,6 @@
 import { createGetDocumentPage } from "./application/get-document-page";
 import { createGetPageNavigation } from "./application/get-page-navigation";
+import { createListDocumentPages } from "./application/list-document-pages";
 import { createListDocumentUrls } from "./application/list-document-urls";
 import {
   createContentRepository,
@@ -11,6 +12,7 @@ const repository = createContentRepository();
 
 export const getDocumentPage = createGetDocumentPage({ repository });
 export const listDocumentUrls = createListDocumentUrls({ repository });
+export const listDocumentPages = createListDocumentPages({ repository });
 export const getPageNavigation = createGetPageNavigation({
   documentRepository: repository,
   navigationRepository: createNavigationRepository(),
