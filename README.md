@@ -28,15 +28,41 @@ Synthèses et ressources open-source sur le développement informatique.
 ## Organisation
 
 ```
+content/           Documents MDX (un dossier par page) et navigation.json
 design/            Sources du design system (tokens.json, fichiers de conception)
+public/            Polices, images de partage
 src/
 ├─ build/          Outillage de build (plugins Vite, génération du thème)
-├─ modules/        Domaines métier, en architecture hexagonale
+├─ modules/        Domaines métier, en architecture hexagonale (content, seo)
 ├─ pages/          Couche Vike : routes, layouts, hooks de données
 ├─ server/         Application Hono
 └─ ui/             Composants et thème du design system
-tests/e2e/         Audit d'accessibilité et de validité HTML
+tests/e2e/         Tests de bout en bout, audit RGAA et documents de test (fixtures)
 ```
+
+## Écrire du contenu
+
+Chaque page est un fichier `content/<chemin>/index.mdx` : `content/docs/react/hooks/index.mdx` est servi à `/docs/react/hooks`. Les images et composants propres à une page se rangent dans son dossier.
+
+```mdx
+---
+title: Les hooks de React
+description: Une à deux phrases, reprises par les moteurs de recherche.
+tags: [React, Frontend]
+updatedAt: 2026-11-13 # facultatif, date de dernière mise à jour
+image: /opengraph/react.png # facultatif, image de partage 1200 × 630
+---
+
+## Première section
+
+![Texte alternatif](./schema.png)
+```
+
+- Les titres `##` et `###` alimentent le sommaire ; les emoji restent dans le texte mais disparaissent de l'interface.
+- Les images locales (`./…`) sont redimensionnées (380, 760, 1520 px) et converties en WebP au build.
+- Blocs de code : ` ```tsx title="App.tsx" {2} ` (nom de fichier, ligne surlignée) ; un langage inconnu fait échouer le build.
+- Composants disponibles sans import : `<Callout type="note|tip|warning|question|danger" title="…" collapsible>`, `<CodeTabs label="…">`, `<Remember>`, `<Steps>`.
+- `content/navigation.json` décrit la navigation : un lien vers une page inexistante fait échouer le build.
 
 ## Design system
 
