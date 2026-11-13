@@ -44,6 +44,9 @@ jobs:
       - name: End-to-end RGAA audit
         run: pnpm test:e2e
 
+      - name: Development server smoke test
+        run: pnpm test:dev
+
       - name: Keep the Playwright report
         if: failure()
         uses: actions/upload-artifact@v3

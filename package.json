@@ -18,7 +18,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "start": "node dist/server/index.mjs",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm test:dev",
+    "test:dev": "playwright test --config playwright.dev.config.ts"
   },
   "dependencies": {
     "@vikejs/hono": "^0.4.1",
