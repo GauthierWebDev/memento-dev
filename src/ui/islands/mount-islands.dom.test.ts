@@ -119,6 +119,21 @@ describe("mountIslands", () => {
     await vi.waitFor(() => expect(clicks).toEqual(["live"]));
   });
 
+  test("moves the keyboard focus from the fallback to the live control", async () => {
+    renderer = (element) => {
+      element.innerHTML = '<button data-island-action="toggle">Vivant</button>';
+    };
+    const island = setUp(
+      '<md-island data-island="test" data-load="interaction" data-props="{}"><button data-island-action="toggle">Secours</button></md-island>',
+    );
+
+    (island.querySelector("button") as HTMLButtonElement).focus();
+
+    await vi.waitFor(() => expect(island).toHaveAttribute("data-mounted"));
+    expect(document.activeElement).toBe(island.querySelector("button"));
+    expect(document.activeElement?.textContent).toBe("Vivant");
+  });
+
   test("keeps the fallback and reports an unknown island", async () => {
     const reportError = vi.fn();
     vi.stubGlobal("reportError", reportError);

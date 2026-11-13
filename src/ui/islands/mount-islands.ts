@@ -22,33 +22,64 @@ export interface MountIslandsOptions {
 
 const INTERACTION_EVENTS = ["pointerover", "focusin", "touchstart"] as const;
 
-/** Attribute shared by a fallback control and its live counterpart, to replay early clicks. */
+/** Attribute shared by a fallback control and its live counterpart. */
 const ACTION_ATTRIBUTE = "data-island-action";
 
-/** Remembers the last action clicked on the fallback until the island is mounted. */
-function recordPendingAction(element: HTMLElement): () => string | undefined {
-  let pendingAction: string | undefined;
+function actionOf(target: EventTarget | null): string | undefined {
+  if (!(target instanceof Element)) return undefined;
+  return target.closest(`[${ACTION_ATTRIBUTE}]`)?.getAttribute(ACTION_ATTRIBUTE) ?? undefined;
+}
+
+interface PendingInteractions {
+  readonly clickedAction: string | undefined;
+  readonly focusedAction: string | undefined;
+}
+
+/**
+ * Records what happens on the fallback while the island loads: the control
+ * clicked (to replay the click) and the control holding the keyboard focus (to
+ * move the focus to the live control once the fallback is replaced).
+ */
+function recordInteractions(element: HTMLElement, trigger?: Event): () => PendingInteractions {
+  let clickedAction: string | undefined;
+  let focusedAction = trigger?.type === "focusin" ? actionOf(trigger.target) : undefined;
+
   const onClick = (event: Event) => {
-    const control = (event.target as Element).closest(`[${ACTION_ATTRIBUTE}]`);
-    if (!control) return;
+    const action = actionOf(event.target);
+    if (!action) return;
     event.preventDefault();
-    pendingAction = control.getAttribute(ACTION_ATTRIBUTE) ?? undefined;
+    clickedAction = action;
   };
+  const onFocusIn = (event: Event) => {
+    focusedAction = actionOf(event.target);
+  };
+  const onFocusOut = (event: FocusEvent) => {
+    if (!element.contains(event.relatedTarget as Node | null)) focusedAction = undefined;
+  };
+
   element.addEventListener("click", onClick);
+  element.addEventListener("focusin", onFocusIn);
+  element.addEventListener("focusout", onFocusOut);
 
   return () => {
     element.removeEventListener("click", onClick);
-    return pendingAction;
+    element.removeEventListener("focusin", onFocusIn);
+    element.removeEventListener("focusout", onFocusOut);
+    return { clickedAction, focusedAction };
   };
 }
 
-function schedule(element: HTMLElement, strategy: IslandLoadStrategy, mount: () => void): void {
+function schedule(
+  element: HTMLElement,
+  strategy: IslandLoadStrategy,
+  mount: (trigger?: Event) => void,
+): void {
   switch (strategy) {
     case "load":
       mount();
       return;
     case "idle":
-      if ("requestIdleCallback" in window) window.requestIdleCallback(mount);
+      if ("requestIdleCallback" in window) window.requestIdleCallback(() => mount());
       else setTimeout(mount, 1);
       return;
     case "visible": {
@@ -61,9 +92,9 @@ function schedule(element: HTMLElement, strategy: IslandLoadStrategy, mount: () 
       return;
     }
     case "interaction": {
-      const mountOnce = () => {
+      const mountOnce = (event: Event) => {
         for (const type of INTERACTION_EVENTS) element.removeEventListener(type, mountOnce);
-        mount();
+        mount(event);
       };
       for (const type of INTERACTION_EVENTS) {
         element.addEventListener(type, mountOnce, { passive: true });
@@ -72,24 +103,28 @@ function schedule(element: HTMLElement, strategy: IslandLoadStrategy, mount: () 
   }
 }
 
-async function mountIsland(element: HTMLElement, options: MountIslandsOptions): Promise<void> {
+async function mountIsland(
+  element: HTMLElement,
+  options: MountIslandsOptions,
+  trigger?: Event,
+): Promise<void> {
   const name = element.dataset.island ?? "";
   const load = options.registry[name];
   if (!load) throw new Error(`Unknown island "${name}".`);
 
-  const takePendingAction = recordPendingAction(element);
+  const stopRecording = recordInteractions(element, trigger);
   const [{ default: component }, render] = await Promise.all([load(), options.loadRenderer()]);
   const props = JSON.parse(element.dataset.props ?? "{}") as Record<string, unknown>;
+  const { clickedAction, focusedAction } = stopRecording();
 
   render(element, component, props);
   element.dataset.mounted = "";
 
-  const pendingAction = takePendingAction();
-  if (pendingAction) {
-    element
-      .querySelector<HTMLElement>(`[${ACTION_ATTRIBUTE}="${CSS.escape(pendingAction)}"]`)
-      ?.click();
-  }
+  const liveControl = (action: string) =>
+    element.querySelector<HTMLElement>(`[${ACTION_ATTRIBUTE}="${CSS.escape(action)}"]`);
+
+  if (focusedAction) liveControl(focusedAction)?.focus();
+  if (clickedAction) liveControl(clickedAction)?.click();
 }
 
 /** Mounts every island of the page according to its loading strategy. */
@@ -100,8 +135,8 @@ export function mountIslands(options: MountIslandsOptions): void {
     element.dataset.scheduled = "";
     const strategy = (element.dataset.load ?? DEFAULT_LOAD_STRATEGY) as IslandLoadStrategy;
 
-    schedule(element, strategy, () => {
-      mountIsland(element, options).catch((error: unknown) => reportError(error));
+    schedule(element, strategy, (trigger) => {
+      mountIsland(element, options, trigger).catch((error: unknown) => reportError(error));
     });
   }
 }
