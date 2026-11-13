@@ -72,4 +72,16 @@ describe("Callout", () => {
 
     expect(screen.getByRole("note").querySelector("details")).toBeNull();
   });
+
+  test("shows the choices of a quiz question directly when it is not collapsible", () => {
+    render(() => (
+      <Callout type="question" title="Quel est l'ordre des messages ?" collapsible={false}>
+        A - 4, 2, 1, 3
+      </Callout>
+    ));
+    const note = screen.getByRole("note");
+
+    expect(note.querySelector("details")).toBeNull();
+    expect(note).toHaveTextContent("A - 4, 2, 1, 3");
+  });
 });

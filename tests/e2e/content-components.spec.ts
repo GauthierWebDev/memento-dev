@@ -73,6 +73,15 @@ test.describe("callouts", () => {
     await expect(question.getByText("Pour que les outils reconnaissent")).toBeVisible();
   });
 
+  test("show the choices of a quiz question", async ({ page }) => {
+    await page.goto(FIXTURE);
+
+    await expect(
+      page.getByRole("note").filter({ hasText: "Quel est l'ordre des messages ?" }),
+    ).toContainText("4, 2, 1, 3");
+    await expect(page.getByText("4, 2, 1, 3")).toBeVisible();
+  });
+
   test("can fold their body behind « Lire la suite »", async ({ page }) => {
     await page.goto(FIXTURE);
     const callout = page.getByRole("note").filter({ hasText: "Pour aller plus loin" });
