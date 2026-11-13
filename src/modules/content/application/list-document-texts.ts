@@ -12,7 +12,7 @@ export interface DocumentText {
 
 export type ListDocumentTexts = () => Promise<DocumentText[]>;
 
-/** The plain text of every document, with interface labels, for the search index. */
+/** The plain text of every document, without emoji like the rest of the interface, for the search index. */
 export function createListDocumentTexts<Body>(dependencies: {
   repository: DocumentRepository<Body>;
 }): ListDocumentTexts {
@@ -25,8 +25,9 @@ export function createListDocumentTexts<Body>(dependencies: {
           urlPath: slugToUrlPath(metadata.slug),
           title: toUiLabel(metadata.title),
           sections: (document?.textSections ?? []).map((section) => ({
-            ...section,
+            id: section.id,
             heading: section.heading === undefined ? undefined : toUiLabel(section.heading),
+            text: toUiLabel(section.text),
           })),
         };
       }),

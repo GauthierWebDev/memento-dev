@@ -45,4 +45,18 @@ describe("rehypeTextSections", () => {
       { id: "seule", heading: "Seule", text: "Texte." },
     ]);
   });
+
+  test("keeps the French spaces before high punctuation", async () => {
+    expect(
+      await textSectionsOf("## Partie\n\nQu'est-ce qu'un *hook* ? Un outil : pratique !"),
+    ).toEqual([
+      { id: "partie", heading: "Partie", text: "Qu'est-ce qu'un hook ? Un outil : pratique !" },
+    ]);
+  });
+
+  test("adds no space inside words around inline formatting", async () => {
+    expect(await textSectionsOf("## Partie\n\nL'**API** de `fetch`.\n\n- un\n- deux")).toEqual([
+      { id: "partie", heading: "Partie", text: "L'API de fetch. un deux" },
+    ]);
+  });
 });

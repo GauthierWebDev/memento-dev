@@ -4,6 +4,34 @@ import { esmNode } from "./estree-nodes";
 
 const SECTION_HEADINGS = new Set(["h2", "h3"]);
 const SKIPPED_ELEMENTS = new Set(["pre", "script", "style"]);
+/** Elements whose text is separated from the next one by a space. */
+const BLOCK_ELEMENTS = new Set([
+  "p",
+  "li",
+  "ul",
+  "ol",
+  "blockquote",
+  "div",
+  "section",
+  "table",
+  "tr",
+  "td",
+  "th",
+  "caption",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "dt",
+  "dd",
+  "figure",
+  "figcaption",
+  "details",
+  "summary",
+  "br",
+]);
 
 type AnyNode = Root | RootContent;
 
@@ -12,13 +40,19 @@ function plainText(node: AnyNode): string {
   if (node.type === "text") return node.value;
   if (node.type === "element" && SKIPPED_ELEMENTS.has(node.tagName)) return "";
   if (!("children" in node)) return "";
-  return (node.children as AnyNode[]).map(plainText).join(" ");
+
+  const text = (node.children as AnyNode[]).map(plainText).join("");
+  const isBlock =
+    node.type === "mdxJsxFlowElement" ||
+    (node.type === "element" && BLOCK_ELEMENTS.has(node.tagName));
+  return isBlock ? ` ${text} ` : text;
 }
 
+/** Single spaces, none before low punctuation; French spaces before ; : ! ? are kept. */
 function collapse(text: string): string {
   return text
     .replace(/\s+/g, " ")
-    .replace(/\s+([.,;:!?)])/g, "$1")
+    .replace(/\s+([.,)])/g, "$1")
     .trim();
 }
 
