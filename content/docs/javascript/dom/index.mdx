@@ -1,0 +1,503 @@
+---
+title: La manipulation du DOM avec JavaScript
+description: Découvrez comment maîtriser le DOM en JavaScript et donnez vie à vos pages web !
+tags: []
+updatedAt: 2025-06-24
+---
+
+Maintenant que nous avons vu les grandes lignes du langage JavaScript, tu vas enfin pouvoir entrer dans le vif du sujet : la **manipulation du DOM** avec JavaScript.
+
+## 🤔 Qu'est-ce que le DOM ?
+
+Le **Document Object Model** _(ou **DOM** pour faire plus court)_ est une interface de programmation pour les documents HTML et XML. Il permet de représenter la page web comme un arbre de **nœuds**.
+
+Chaque élément HTML est un nœud dans l'arbre, et les nœuds peuvent contenir d'autres nœuds.  
+Mais un nœud peut aussi être un **texte** ou une **propriété** d'un élément !
+
+Pour que ce soit plus facile à comprendre, voici quelques analogies pour t'aider à comprendre ce qu'est le DOM.
+
+<Tabs label="Variantes de l'explication">
+<Tab label="Livre et ses chapitres">
+
+<ul>
+	<li>
+		<strong>Document</strong> : Le livre entier, qui contient tous les
+		chapitres.
+	</li>
+	<li>
+		<strong>Élément</strong> : Les chapitres du livre, chacun avec son
+		titre et son contenu.
+	</li>
+	<li>
+		<strong>Attribut</strong> : Les notes ou les annotations dans les
+		marges qui décrivent ou mettent en valeur certains passages.
+	</li>
+	<li>
+		<strong>Texte</strong> : Le contenu réel des pages, les mots et les
+		paragraphes qui sont écrits.
+	</li>
+</ul>
+
+</Tab>
+<Tab label="Arbre généalogique">
+
+<ul>
+	<li>
+		<strong>Document</strong> : L'arbre généalogique complet, représentant
+		toute la famille.
+	</li>
+	<li>
+		<strong>Élément</strong> : Les branches de l'arbre, représentant les
+		différentes générations ou familles.
+	</li>
+	<li>
+		<strong>Attribut</strong> : Les détails sur chaque personne, comme
+		leur date de naissance ou leur métier.
+	</li>
+	<li>
+		<strong>Texte</strong> : Les noms des personnes dans l'arbre, les
+		membres individuels de la famille.
+	</li>
+</ul>
+
+</Tab>
+<Tab label="Système solaire">
+
+<ul>
+	<li>
+		<strong>Document</strong> : Le système solaire complet, avec toutes
+		ses planètes et étoiles.
+	</li>
+	<li>
+		<strong>Élément</strong> : Les planètes individuelles, chacune avec
+		ses propres caractéristiques et orbites.
+	</li>
+	<li>
+		<strong>Attribut</strong> : Les détails des planètes, comme leur
+		taille, leur composition ou leur distance par rapport au soleil.
+	</li>
+	<li>
+		<strong>Texte</strong> : Les noms des planètes et des étoiles, les
+		éléments individuels du système solaire.
+	</li>
+</ul>
+
+</Tab>
+<Tab label="Organisation d'une entreprise">
+
+<ul>
+	<li>
+		<strong>Document</strong> : L'entreprise entière, avec tous ses
+		départements et employés.
+	</li>
+	<li>
+		<strong>Élément</strong> : Les différents départements, comme les
+		ressources humaines, la finance ou le marketing.
+	</li>
+	<li>
+		<strong>Attribut</strong> : Les détails des employés, comme leur
+		poste, leur bureau ou leur salaire.
+	</li>
+	<li>
+		<strong>Texte</strong> : Les noms des employés, les personnes qui
+		travaillent dans chaque département.
+	</li>
+</ul>
+
+</Tab>
+</Tabs>
+
+## 🤖 Manipulation du DOM
+
+La manipulation du DOM avec JavaScript permet de modifier la structure et le contenu de la page web.  
+Le grand avantage du DOM est qu'il est **très rapide** à manipuler, et que c'est **très simple** à comprendre.
+
+Mais pour le manipuler, il faut d'abord **sélectionner** les éléments que l'on veut modifier.
+
+### 🔍 Sélectionner un élément
+
+Pour sélectionner un élément, on peut utiliser plusieurs méthodes :
+
+- `document.getElementById(id)` : Sélectionne un élément par son `id` _(propriété HTML `id`)_.
+- `document.getElementsByClassName(className)` : Sélectionne tous les éléments par leur `className` _(propriété HTML `class`)_.
+- `document.getElementsByTagName(tagName)` : Sélectionne tous les éléments par leur `tagName` _(balise HTML)_.
+- `document.querySelector(selector)` : Sélectionne le premier élément qui correspond au `selector` _(sélecteur CSS)_.
+- `document.querySelectorAll(selector)` : Sélectionne tous les éléments qui correspondent au `selector` _(sélecteur CSS)_.
+
+Voici quelques exemples commentés pour visualiser ces méthodes :
+
+<CodeTabs>
+
+```js title="document.getElementById(id)"
+// Sélectionner un élément par son ID
+// Ici, on sélectionne l'élément qui a l'ID "id"
+
+const element = document.getElementById("id");
+```
+
+```js title="document.getElementsByClassName(className)"
+// Sélectionner tous les éléments par leur classe
+// Ici, on sélectionne tous les éléments qui ont la classe "css-class"
+
+const elements = document.getElementsByClassName("css-class");
+```
+
+```js title="document.getElementsByTagName(tagName)"
+// Sélectionner tous les éléments par leur balise
+// Ici, on sélectionne tous les éléments qui sont des paragraphes
+
+const elements = document.getElementsByTagName("p");
+```
+
+```js title="document.querySelector(selector)"
+// Sélectionner le premier élément qui correspond au sélecteur
+// Ici, on sélectionne le premier élément qui a la classe "css-class"
+
+const element = document.querySelector(".css-class");
+```
+
+```js title="document.querySelectorAll(selector)"
+// Sélectionner tous les éléments qui correspondent au sélecteur
+// Ici, on sélectionne tous les éléments qui ont la classe "css-class"
+
+const elements = document.querySelectorAll(".css-class");
+```
+
+</CodeTabs>
+
+Selon la méthode utilisée, on peut récupérer un élément ou une liste d'éléments.  
+Pour mémoriser ces méthodes, fais attention à la présence du pluriel dans le nom de la méthode :
+
+- `getElementById` _(singulier)_ : Retourne un élément.
+- `getElementsByClassName` _(pluriel)_ : Retourne une liste d'éléments.
+- `getElementsByTagName` _(pluriel)_ : Retourne une liste d'éléments.
+- `querySelector` _(singulier)_ : Retourne un élément.
+- `querySelectorAll` _(pluriel)_ : Retourne une liste d'éléments.
+
+<Callout type="note" title="Aucun élément trouvé">
+  Si aucun élément n'est trouvé, la méthode retourne `null`.  
+
+  Cependant, si on utilise une méthode qui retourne une liste d'éléments, la liste ne sera pas `null`, mais **vide**.
+</Callout>
+
+### ✏️ Modifier le contenu d'un élément
+
+Pour modifier le contenu d'un élément, on retrouve trois propriétés :
+
+- `element.innerHTML` : Modifie le contenu HTML de l'élément.
+- `element.innerText` : Modifie le contenu texte de l'élément.
+- `element.textContent` : Modifie le contenu texte de l'élément.
+
+Voici quelques exemples commentés pour visualiser ces propriétés :
+
+<CodeTabs>
+
+```js title="element.innerHTML"
+// Modifier le contenu HTML de l'élément
+
+const element = document.getElementById("id");
+
+element.innerHTML = "<p>Nouveau contenu</p>";
+```
+
+```js title="element.innerText"
+// Modifier le contenu texte de l'élément
+
+const element = document.getElementById("id");
+
+element.innerText = "Nouveau contenu";
+```
+
+```js title="element.textContent"
+// Modifier le contenu texte de l'élément
+
+const element = document.getElementById("id");
+
+element.textContent = "Nouveau contenu";
+```
+
+</CodeTabs>
+
+<Callout type="question" title="Je ne comprends pas la différence entre innerText et textContent">
+  Si ça te rassure, c'est normal ! Ces deux propriétés sont très similaires, mais n'ont pas les mêmes comportements.
+
+  - `innerText` : Modifie le contenu texte de l'élément, et ignore les balises HTML.
+  - `textContent` : Modifie le contenu texte de l'élément, et prend en compte les balises HTML.
+</Callout>
+
+<Callout type="warning" title="Attention à innerHTML">
+  La propriété `innerHTML` est très puissante, mais elle peut également être dangereuse.
+
+  En l'utilisant, on expose la page à des attaques de type **XSS** _(Cross-Site Scripting)_ !  
+  Il est donc **fortement conseillé** d'utiliser `textContent` ou `innerText` plutôt que `innerHTML`.
+
+  Dans le cas où l'on doit utiliser `innerHTML`, il est **fortement conseillé** de **sanitiser** le contenu avant de l'afficher.
+</Callout>
+  
+Je ne vais pas rentrer dans les détails ici, mais tu peux en savoir plus sur ces deux propriétés dans la documentation de MDN :
+
+<ResourceGrid>
+  <ResourceCard href="https://developer.mozilla.org/fr/docs/Web/API/HTMLElement/innerText" title="MDN - innerText">
+    Documentation de MDN sur la propriété innerText
+  </ResourceCard>
+  <ResourceCard href="https://developer.mozilla.org/fr/docs/Web/API/Node/textContent" title="MDN - textContent">
+    Documentation de MDN sur la propriété textContent
+  </ResourceCard>
+  <ResourceCard href="https://developer.mozilla.org/fr/docs/Web/API/Element/innerHTML" title="MDN - innerHTML">
+    Documentation de MDN sur la propriété innerHTML
+  </ResourceCard>
+  <ResourceCard href="https://developer.mozilla.org/fr/docs/Glossary/Cross-site_scripting" title="MDN - Cross-Site Scripting">
+    Documentation de MDN sur le Cross-Site Scripting
+  </ResourceCard>
+</ResourceGrid>
+
+### 🔧 Modifier les attributs d'un élément
+
+On a eu l'occasion de voir comment modifier le contenu d'un élément, mais on peut également modifier ses attributs.  
+Pour modifier les attributs d'un élément, on peut utiliser la méthode `element.setAttribute(attribute, value)`.
+
+Mais avant d'aller plus loin...
+
+<Callout type="question" title="C'est quoi un attribut ?">
+  Un attribut est une propriété d'un élément HTML.
+
+  Par exemple, l'attribut `src` d'une balise `<img>` est la source de l'image.  
+</Callout>
+
+En conservant l'exemple de l'image, on peut modifier son attribut `src` pour changer l'image affichée.
+
+```js title="Modification de l'attribut src"
+const image = document.getElementById("image-id");
+
+image.setAttribute("src", "https://example.com/image.jpg");
+```
+
+Si maintenant on souhaite supprimer un attribut, on aura une méthode similaire : `element.removeAttribute(attribute)`.
+
+```js title="Suppression de l'attribut src"
+const image = document.getElementById("image-id");
+
+image.removeAttribute("src");
+```
+
+D'autres variantes existent pour manipuler les attributs d'un élément :
+
+- `element.hasAttribute(attribute)` : Vérifie si l'élément a un attribut.
+- `element.getAttribute(attribute)` : Récupère la valeur d'un attribut.
+- `element.toggleAttribute(attribute, value)` : Ajoute ou supprime un attribut.
+
+<CodeTabs>
+
+```js title="Vérification de l'attribut src"
+const image = document.getElementById("image-id");
+
+if (image.hasAttribute("src")) {
+	const attributeValue = image.getAttribute("src");
+	console.log("L'attribut src a la valeur :", attributeValue);
+}
+```
+
+```js title="Alterner un attribut avec toggleAttribute"
+const button = document.getElementById("button-id");
+
+// Alterne l'attribut disabled entre true et false (vrai ou faux)
+button.toggleAttribute("disabled");
+```
+
+```js title="Alterner un attribut avec toggleAttribute avec un argument"
+const button = document.getElementById("button-id");
+
+const shouldDisable = true;
+
+// Passe l'attribut disabled à un état forcé,
+// en fonction de la valeur de shouldDisable
+button.toggleAttribute("disabled", shouldDisable);
+```
+
+</CodeTabs>
+
+Et en réalité, c'est à peu près tout pour la modification des attributs d'un élément !  
+Avec une exception pour...
+
+### 🔄 Modifier les classes d'un élément
+
+Pour modifier les classes d'un élément, on n'utilise pas la méthode `element.setAttribute()`, mais plutôt les méthodes présentes dans la propriété `element.classList`.
+
+`element.classList` est une propriété qui contient une liste de classes de l'élément _(en lecteur seule, impossible de modifier directement la liste)_, mais qui a également des méthodes pour les manipuler.
+
+Les fameuses méthodes sont :
+
+- `element.classList.add(className)` : Ajoute une classe à l'élément.
+- `element.classList.remove(className)` : Supprime une classe de l'élément.
+- `element.classList.toggle(className)` : Ajoute ou supprime une classe de l'élément.
+- `element.classList.contains(className)` : Vérifie si l'élément a une classe.
+
+<CodeTabs>
+
+```js title="Ajouter une classe avec add"
+const element = document.getElementById("element-id");
+
+// Ajoute la classe css-class
+element.classList.add("css-class");
+```
+
+```js title="Ajouter plusieurs classes avec add"
+const element = document.getElementById("element-id");
+
+// Ajoute les classes css-class, css-class-2 et css-class-3
+element.classList.add("css-class", "css-class-2", "css-class-3");
+```
+
+```js title="Supprimer une classe avec remove"
+const element = document.getElementById("element-id");
+
+// Supprime la classe css-class
+element.classList.remove("css-class");
+```
+
+```js title="Supprimer plusieurs classes avec remove"
+const element = document.getElementById("element-id");
+
+// Supprime les classes css-class, css-class-2 et css-class-3
+element.classList.remove("css-class", "css-class-2", "css-class-3");
+```
+
+```js title="Vérifier si un élément a une classe avec contains"
+const element = document.getElementById("element-id");
+
+// Retourne true si l'élément a la classe css-class, false sinon
+element.classList.contains("css-class");
+```
+
+```js title="Alterner une classe avec toggle"
+const element = document.getElementById("element-id");
+
+// Ajoute ou supprime la classe css-class,
+// en fonction de sa présence ou non
+element.classList.toggle("css-class");
+```
+
+```js title="Alterner une classe avec toggle avec un argument"
+const element = document.getElementById("element-id");
+
+const shouldToggle = true;
+
+// Alterne la classe css-class entre true et false (vrai ou faux),
+// en fonction de la valeur de shouldToggle
+element.classList.toggle("css-class", shouldToggle);
+```
+
+</CodeTabs>
+
+Plutôt simple à utiliser, non ? 😏
+
+### 🎨 Modifier les styles d'un élément
+
+Maintenant que l'on sait comment modifier le contenu d'un élément, ses attributs et ses classes, on peut se pencher sur les styles.
+
+Comme pour les classes, on n'utilise pas la méthode `element.setAttribute()`.  
+On va plutôt utiliser la propriété `element.style` pour modifier les styles d'un élément.
+
+`element.style` est une propriété qui contient un objet de styles de l'élément _(en lecteur seule, impossible de modifier directement l'objet)_, mais qui a également des méthodes pour les manipuler.
+
+On retrouve les méthodes suivantes :
+
+- `element.style.setProperty(property, value)` : Modifie la valeur d'un style.
+- `element.style.getPropertyValue(property)` : Récupère la valeur d'un style.
+- `element.style.removeProperty(property)` : Supprime un style.
+
+<CodeTabs>
+
+```js title="Modification de la couleur de texte"
+const element = document.getElementById("element-id");
+
+element.style.setProperty("color", "red");
+```
+
+```js title="Récupération de la valeur d'un style"
+const element = document.getElementById("element-id");
+
+const styleValue = element.style.getPropertyValue("color");
+```
+
+```js title="Suppression d'un style"
+const element = document.getElementById("element-id");
+
+element.style.removeProperty("color");
+```
+
+</CodeTabs>
+
+Ici encore, on reste sur de l'utilisation relativement simple !
+
+<Callout type="warning" title="Attention à la modification des styles inline">
+  Les styles inline sont des styles qui sont appliqués directement à l'élément dans le code HTML.
+
+  Ils sont très pratiques pour des cas très spécifiques, mais il faut **bien comprendre** qu'ils sont **prioritaires** par rapport aux autres styles.  
+  Il est préférable d'utiliser autant que possible les classes CSS pour modifier les styles d'un élément.
+
+  Cependant, il est parfois nécessaire d'utiliser les styles inline pour des raisons de personnalisation.  
+  C'est notamment le cas pour la mise en place de variables CSS dynamiques, ou pour des cas très spécifiques !
+</Callout>
+
+### 🔨 Créer un élément
+
+Personnaliser des éléments c'est top, mais les créer c'est encore mieux !
+
+<Callout type="note" title="Les frameworks JavaScript front-end">
+  Avant même de te montrer comment ça marche, laisse moi te dire que c'est le principe utilisé par de nombreux frameworks et bibliothèques JavaScript front-end pour créer des interfaces utilisateurs.
+
+  Pour citer les plus connus, on retrouve :
+
+  - [React](https://react.dev/)
+  - [Vue.js](https://vuejs.org/)
+  - [Angular](https://angular.io/)
+  - [Svelte](https://svelte.dev/)
+  - [Solid](https://www.solidjs.com/)
+
+  On garde ce sujet pour une prochaine fois, d'autant plus que ces outils nécessitent une compréhension plus approfondie des concepts JavaScript.
+</Callout>
+
+Mais alors, sous le capot, que font ces outils ?
+
+Pour créer un élément, on peut utiliser la méthode `document.createElement(tagName)`.  
+Cette méthode fonctionne de la même manière que les méthodes de sélection d'éléments que l'on a vu précédemment.
+
+Elle prend en paramètre le nom de la balise HTML de l'élément à créer et retourne un objet représentant l'élément créé.
+
+```js title="Création d'un élément"
+const element = document.createElement("div");
+```
+
+Une fois l'élément créé, on peut l'ajouter à la page en utilisant la méthode `appendChild(element)`.
+
+```js title="Ajout d'un élément à la page"
+const element = document.createElement("div");
+
+document.body.appendChild(element);
+```
+
+Il existe plusieurs méthodes pour ajouter un élément à la page :
+
+- `appendChild(element)` : Ajoute un élément à la fin de l'élément parent.
+- `append(element1, element2, ...)` : Ajoute un ou plusieurs éléments à la fin de l'élément parent.
+- `prepend(element)` : Ajoute un élément au début de l'élément parent.
+- `insertBefore(newElement, existingElement)` : Ajoute un élément avant un élément existant.
+- `insertAdjacentHTML(position, html)` : Insère du HTML à une position donnée.
+- `insertAdjacentText(position, text)` : Insère du texte à une position donnée.
+- `insertAdjacentElement(position, element)` : Insère un élément à une position donnée.
+- `replaceChild(newElement, oldElement)` : Remplace un élément par un autre.
+
+Comme tu peux le voir, tu as plusieurs choix qui s'ouvrent à toi !  
+À toi de choisir la méthode qui te convient le mieux, en fonction de ce que tu veux faire 😉
+
+## 🤝 Conclusion
+
+Allez, on s'arrête là pour aujourd'hui !
+
+Mais avec toutes ces propriétés et méthodes, tu as de quoi manipuler le DOM comme un pro ! 😎  
+Tu peux aller encore plus loin en utilisant des **événements** pour réagir à des actions de l'utilisateur, ou encore des **observateurs** pour surveiller les modifications d'un élément.
+
+Mais c'est un autre sujet, que l'on verra dans la prochaine partie !
+
+En attendant, n'hésite pas à t'exercer en créant des pages web avec JavaScript ! 😊
