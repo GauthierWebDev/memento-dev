@@ -16,12 +16,46 @@
   --shiki-token-link: var(--md-accent-ink);
 }
 
+/* Design system CodeBlock. */
 @layer components {
-  pre.shiki {
-    @apply overflow-x-auto rounded-md p-4 font-mono text-code;
+  .md-codeblock {
+    @apply mb-4 overflow-hidden rounded-md border border-line bg-surface-sunken;
   }
 
-  pre.shiki .line.highlighted {
-    @apply -mx-4 inline-block w-[calc(100%+2rem)] border-l-2 border-accent bg-accent-soft px-4;
+  .md-codeblock__bar {
+    @apply flex h-[40px] items-center gap-2 border-line border-b bg-surface-raised ps-4 pe-2 font-mono text-[13px] text-ink-muted leading-5;
+  }
+
+  .md-codeblock__lang {
+    @apply text-eyebrow text-ink-subtle uppercase;
+  }
+
+  .md-codeblock__title {
+    @apply min-w-0 flex-1 truncate;
+  }
+
+  .md-copy {
+    @apply inline-flex size-[28px] items-center justify-center rounded-sm text-ink-subtle hover:bg-surface hover:text-ink data-copied:text-accent-ink;
+  }
+
+  .md-codeblock pre {
+    @apply m-0 overflow-x-auto py-3 font-mono text-code;
+    /* Learners copy what they read: "=>" must not be drawn as an arrow glyph. */
+    font-variant-ligatures: none;
+
+    & code {
+      /* One grid row per line: the newlines between lines are ignored for layout. */
+      @apply grid;
+    }
+
+    & .line {
+      @apply min-h-[23px] px-4;
+    }
+
+    & .line.highlighted {
+      @apply bg-accent-soft shadow-[inset_2px_0_0_var(--md-accent)];
+      /* ink-subtle comments fall under 4.5:1 on accent-soft (RGAA 3.2). */
+      --shiki-token-comment: var(--md-ink-muted);
+    }
   }
 }

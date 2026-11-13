@@ -71,6 +71,7 @@
 
     & :not(pre) > code {
       @apply rounded-xs border border-line bg-surface-sunken px-[6px] py-[2px] font-mono text-code-sm;
+      font-variant-ligatures: none;
     }
 
     & kbd {

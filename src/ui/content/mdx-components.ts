@@ -1,3 +1,4 @@
+import { CodeBlock } from "../code/CodeBlock";
 import { ContentLink } from "./ContentLink";
 import { ContentTable } from "./ContentTable";
 
@@ -7,5 +8,6 @@ import { ContentTable } from "./ContentTable";
  */
 export const mdxComponents = {
   a: ContentLink,
+  pre: CodeBlock,
   table: ContentTable,
 };

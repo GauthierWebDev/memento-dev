@@ -43,6 +43,21 @@ const SOFT_BACKGROUNDS = [
   "cat-cert-soft",
   "cat-concept-soft",
 ];
+const SYNTAX_TOKENS = [
+  "syn-keyword",
+  "syn-string",
+  "syn-function",
+  "syn-type",
+  "syn-number",
+  "syn-comment",
+  "syn-plain",
+];
+/** On highlighted lines (accent-soft), comments are shown in ink-muted (see code.css). */
+const HIGHLIGHTED_LINE_TOKENS = [
+  ...SYNTAX_TOKENS.filter((token) => token !== "syn-comment"),
+  "ink-muted",
+];
+
 const DEDICATED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["on-accent", "accent"],
   ["on-bone", "bone"],
@@ -71,6 +86,8 @@ describe.each(tokens.themes.map((theme) => theme.id))("%s theme", (themeId) => {
     ...pairs(TEXT_ON_BACKGROUNDS, BACKGROUNDS),
     ...pairs(["ink"], SOFT_BACKGROUNDS),
     ...DEDICATED_PAIRS,
+    ...pairs(SYNTAX_TOKENS, ["surface-sunken"]),
+    ...pairs(HIGHLIGHTED_LINE_TOKENS, ["accent-soft"]),
   ])("text %s on %s reaches 4.5:1", (foreground, background) => {
     expect(ratio(foreground, background)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
