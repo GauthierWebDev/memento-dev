@@ -24,8 +24,9 @@ interface CalloutProps {
   /** Short title (for a question: the question); the level word stays available to assistive technologies. */
   readonly title?: JSX.Element;
   /**
-   * Folds the body in a native disclosure that works without JavaScript. A
-   * question always folds its body, which holds the answer: readers try first.
+   * Folds the body in a native disclosure that works without JavaScript. By
+   * default a question folds its body, which holds the answer (readers try
+   * first); `collapsible={false}` keeps the choices of a quiz visible.
    */
   readonly collapsible?: boolean;
   readonly children?: JSX.Element;
@@ -35,7 +36,8 @@ interface CalloutProps {
 export function Callout(props: CalloutProps) {
   const type = () => props.type ?? "note";
   const level = () => LEVELS[type()];
-  const isFolded = () => props.collapsible || type() === "question";
+  // A question folds its answer by default; a quiz question (collapsible={false}) shows its choices.
+  const isFolded = () => props.collapsible ?? type() === "question";
 
   return (
     <div class={`md-callout md-callout--${type()}`} role="note">
