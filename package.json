@@ -15,7 +15,9 @@
     "lint:fix": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "start": "node dist/server/index.mjs"
   },
   "dependencies": {
     "@vikejs/hono": "^0.4.1",
@@ -25,13 +27,16 @@
     "vike-solid": "^0.8.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@biomejs/biome": "^2.6.7",
+    "@playwright/test": "^1.65.0",
     "@solidjs/testing-library": "^0.8.10",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/user-event": "^14.6.10",
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^5.1.0",
     "happy-dom": "^21.0.4",
+    "html-validate": "^11.21.0",
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vite-plugin-solid": "^2.11.16",
