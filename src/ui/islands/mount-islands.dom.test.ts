@@ -167,6 +167,51 @@ describe("mountIslands", () => {
     expect(loadRenderer).not.toHaveBeenCalled();
   });
 
+  test("opens an island from its keyboard shortcut, mounting it first", async () => {
+    const clicks: string[] = [];
+    renderer = (element) => {
+      element.innerHTML = '<button data-island-action="open">Vivant</button>';
+      element.querySelector("button")?.addEventListener("click", () => clicks.push("live"));
+    };
+    setUp(
+      '<md-island data-island="test" data-load="interaction" data-props="{}" data-shortcut="mod+k" data-shortcut-action="open"><button data-island-action="open">Secours</button></md-island>',
+    );
+
+    const shortcut = new KeyboardEvent("keydown", {
+      key: "k",
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shortcut);
+
+    expect(shortcut.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(clicks).toEqual(["live"]));
+  });
+
+  test("accepts the Command key as the shortcut modifier", async () => {
+    setUp(
+      '<md-island data-island="test" data-load="interaction" data-props="{}" data-shortcut="mod+k" data-shortcut-action="open"><button data-island-action="open">Secours</button></md-island>',
+    );
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "K", metaKey: true, bubbles: true }),
+    );
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("ignores the shortcut key pressed without its modifier", async () => {
+    setUp(
+      '<md-island data-island="test" data-load="interaction" data-props="{}" data-shortcut="mod+k" data-shortcut-action="open"><button data-island-action="open">Secours</button></md-island>',
+    );
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(rendered).toHaveLength(0);
+  });
+
   test("keeps the fallback and reports an unknown island", async () => {
     const reportError = vi.fn();
     vi.stubGlobal("reportError", reportError);

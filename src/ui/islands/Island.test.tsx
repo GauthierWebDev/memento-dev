@@ -51,4 +51,14 @@ describe("Island", () => {
 
     expect(container.querySelector("md-island")).not.toHaveAttribute("data-requires-js");
   });
+
+  test("declares its keyboard shortcut", () => {
+    const { container } = render(() => (
+      <Island name="test-island" props={{}} shortcut={{ keys: "mod+k", action: "open" }} />
+    ));
+    const island = container.querySelector("md-island");
+
+    expect(island).toHaveAttribute("data-shortcut", "mod+k");
+    expect(island).toHaveAttribute("data-shortcut-action", "open");
+  });
 });
