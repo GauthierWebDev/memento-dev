@@ -18,6 +18,15 @@ describe("cacheControlFor", () => {
     );
   });
 
+  test("keeps font subsets for a year, their names being fingerprinted", () => {
+    expect(
+      cacheControlFor(
+        "/fonts/subset/instrument-sans-latin-wght-normal.1a2b3c4d.woff2",
+        "font/woff2",
+      ),
+    ).toBe("public, max-age=31536000, immutable");
+  });
+
   test("keeps the other public files for a day", () => {
     expect(cacheControlFor("/opengraph/react.png", "image/png")).toBe("public, max-age=86400");
     expect(cacheControlFor("/sitemap.xml", "application/xml")).toBe("public, max-age=86400");

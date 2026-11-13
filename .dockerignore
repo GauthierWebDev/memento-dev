@@ -15,3 +15,4 @@ design/*.afphoto
 .env.*
 !.env.production
 .claude
+public/fonts/subset

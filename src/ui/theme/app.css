@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./fonts.css";
+@import "./fonts.generated.css";
 @import "./tokens.generated.css";
 @import "./code.css";
 @import "../content/prose.css";

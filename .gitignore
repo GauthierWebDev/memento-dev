@@ -12,6 +12,7 @@ blob-report/
 
 # Generated
 *.generated.css
+public/fonts/subset/
 
 # Environment
 .env
