@@ -71,3 +71,17 @@ Les couleurs, typographies, espacements, rayons et gabarits viennent de `design/
 Seuls les tokens du design system existent comme utilitaires : `bg-surface`, `text-ink-muted`, `text-body`, `p-5` (24 px, soit `space-5`), `w-sidebar`, `rounded-md`, `shadow-pop`… Le thème sombre est appliqué par défaut, le thème clair suit `prefers-color-scheme`, et l'attribut `data-theme` sur `<html>` force l'un ou l'autre.
 
 Un test vérifie, dans chaque thème, le contraste de tous les couples texte/fond prévus par le design system (RGAA 3.2 et 3.3).
+
+## Déploiement
+
+La CI (`.gitea/workflows/ci.yaml`) lance lint, types, tests et audit RGAA sur `main`, `dev` et les pull requests. Sur `main`, si tout passe, le job `deploy` se connecte au VPS en SSH, récupère `main` et reconstruit le conteneur :
+
+```bash
+docker compose -f compose.prod.yml up -d --build --remove-orphans
+```
+
+- L'image (`Dockerfile`) sert les pages pré-rendues, les assets et l'application SSR avec Node.js 24, sous l'utilisateur `node`.
+- Le port publié sur l'hôte vient de `PORT` dans le `.env` du VPS ; le conteneur écoute sur 3000.
+- Les assets versionnés sont mis en cache un an, les pages sont revalidées à chaque visite (ETag) ; chaque réponse porte des en-têtes de sécurité.
+- Secrets Gitea attendus : `SSH_PRIVATE_KEY`, `VPS_USER`, `VPS_HOST`, `VPS_PORT`, `VPS_PATH`.
+- Mesure d'audience : Umami, configuré par `VITE_UMAMI_SCRIPT_URL` et `VITE_UMAMI_WEBSITE_ID` (`.env.production`).
