@@ -39,4 +39,16 @@ describe("Island", () => {
 
     expect(container.querySelector("md-island")).toHaveAttribute("data-load", "visible");
   });
+
+  test("can hide its fallback when JavaScript is unavailable", () => {
+    const { container } = render(() => <Island name="test-island" props={{}} requiresJavaScript />);
+
+    expect(container.querySelector("md-island")).toHaveAttribute("data-requires-js");
+  });
+
+  test("keeps its fallback visible without JavaScript by default", () => {
+    const { container } = render(() => <Island name="test-island" props={{}} />);
+
+    expect(container.querySelector("md-island")).not.toHaveAttribute("data-requires-js");
+  });
 });

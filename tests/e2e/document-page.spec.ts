@@ -30,11 +30,25 @@ test.describe("document page", () => {
     );
   });
 
-  test("loads no framework JavaScript (HTML-only page)", async ({ page }) => {
-    await page.goto("/");
+  test("loads only the island loader upfront, the framework waiting for an interaction", async ({
+    page,
+  }) => {
+    const scriptBytes: number[] = [];
+    page.on("response", async (response) => {
+      if (response.request().resourceType() === "script") {
+        scriptBytes.push((await response.body()).length);
+      }
+    });
 
-    await expect(page.locator("script[src]")).toHaveCount(0);
-    await expect(page.locator('link[rel="modulepreload"]')).toHaveCount(0);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const upfrontBytes = scriptBytes.reduce((total, bytes) => total + bytes, 0);
+    const upfrontScripts = scriptBytes.length;
+
+    expect(upfrontBytes).toBeLessThan(8_000);
+
+    await page.getByRole("button", { name: "Thème sombre" }).hover();
+    await expect.poll(() => scriptBytes.length).toBeGreaterThan(upfrontScripts);
   });
 });
 

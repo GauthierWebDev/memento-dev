@@ -28,3 +28,15 @@
     /* biome-ignore-end lint/complexity/noImportantStyles: end of the reduced motion overrides */
   }
 }
+
+@layer base {
+  /* Islands never create a box of their own. */
+  md-island {
+    display: contents;
+  }
+
+  /* Controls that need JavaScript are hidden until the bootstrap script runs. */
+  html:not([data-js]) [data-requires-js] {
+    display: none;
+  }
+}
