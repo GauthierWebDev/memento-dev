@@ -5,7 +5,11 @@ const TestComponent = () => null;
 
 let rendered: { element: HTMLElement; props: Record<string, unknown> }[];
 let renderer: IslandRenderer;
-let observers: { callback: IntersectionObserverCallback; elements: Element[] }[];
+let observers: {
+  callback: IntersectionObserverCallback;
+  elements: Element[];
+  options: IntersectionObserverInit | undefined;
+}[];
 
 function islandMarkup(load: string, props = "{}"): string {
   return `<md-island data-island="test" data-load="${load}" data-props='${props}'><button>Secours</button></md-island>`;
@@ -26,9 +30,9 @@ beforeEach(() => {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      readonly entry: { callback: IntersectionObserverCallback; elements: Element[] };
-      constructor(callback: IntersectionObserverCallback) {
-        this.entry = { callback, elements: [] };
+      readonly entry: (typeof observers)[number];
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        this.entry = { callback, elements: [], options };
         observers.push(this.entry);
       }
       observe(element: Element) {
@@ -82,6 +86,12 @@ describe("mountIslands", () => {
     );
 
     await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("anticipates visible islands before they enter the viewport", () => {
+    setUp(islandMarkup("visible"));
+
+    expect(observers[0]?.options?.rootMargin).toBe("300px");
   });
 
   test("mounts an idle island when the browser is idle", async () => {

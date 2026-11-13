@@ -31,6 +31,9 @@ export interface MountIslandsOptions {
   readonly loadRenderer: () => Promise<IslandRenderer>;
 }
 
+/** Visible islands mount slightly before entering the viewport, so that readers never see the swap. */
+const VISIBLE_ROOT_MARGIN = "300px";
+
 const INTERACTION_EVENTS = ["pointerover", "focusin", "touchstart"] as const;
 
 /** Attribute shared by a fallback control and its live counterpart. */
@@ -98,11 +101,14 @@ function schedule(
       else setTimeout(mount, 1);
       return;
     case "visible": {
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        mount();
-      });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          mount();
+        },
+        { rootMargin: VISIBLE_ROOT_MARGIN },
+      );
       observer.observe(element);
       return;
     }
