@@ -24,6 +24,11 @@ export default defineConfig(({ command }) => ({
   // no node_modules. Not in development: Vite would run CommonJS dependencies (such
   // as isbot-fast) as ES modules and fail.
   ssr: command === "build" ? { noExternal: true } : {},
+  // Discovered late in development (by the islands), these would trigger a second
+  // dependency optimization and load a second copy of Solid.
+  optimizeDeps: {
+    include: ["solid-js/web", "solid-js/store"],
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
