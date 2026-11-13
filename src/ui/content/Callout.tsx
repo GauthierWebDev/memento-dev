@@ -2,12 +2,13 @@ import { type JSX, Show } from "solid-js";
 import { Icon } from "../icons/Icon";
 import type { IconName } from "../icons/icon-paths";
 
-export type CalloutType = "note" | "tip" | "warning" | "danger";
+export type CalloutType = "note" | "tip" | "warning" | "question" | "danger";
 
 const LEVELS: Record<CalloutType, { readonly label: string; readonly icon: IconName }> = {
   note: { label: "Note", icon: "info" },
   tip: { label: "Astuce", icon: "tip" },
   warning: { label: "Attention", icon: "warning" },
+  question: { label: "Question", icon: "question" },
   danger: { label: "Danger", icon: "danger" },
 };
 

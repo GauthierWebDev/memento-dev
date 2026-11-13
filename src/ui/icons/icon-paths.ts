@@ -32,6 +32,8 @@ export const ICON_PATHS = {
   hourglass:
     '<path d="M6 3h12M6 21h12"/><path d="M7 3v2.5c0 2.3 1.6 3.8 3.4 5L12 12l1.6-1.5C15.4 9.3 17 7.8 17 5.5V3"/><path d="M7 21v-2.5c0-2.3 1.6-3.8 3.4-5L12 12l1.6 1.5c1.8 1.2 3.4 2.7 3.4 5V21"/><path d="M9.5 18.5h5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  question:
+    '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7"/><path d="M12 17.2v.01"/>',
   // Not part of the design system yet: drawn on the same grid for the theme toggle.
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 } as const;

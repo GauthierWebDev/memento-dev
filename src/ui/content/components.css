@@ -36,6 +36,11 @@
     --callout-soft: var(--md-warning-soft);
   }
 
+  .md-callout--question {
+    --callout-color: var(--md-question);
+    --callout-soft: var(--md-question-soft);
+  }
+
   .md-callout--danger {
     --callout-color: var(--md-danger);
     --callout-soft: var(--md-danger-soft);

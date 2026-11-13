@@ -58,6 +58,9 @@ const HIGHLIGHTED_LINE_TOKENS = [
   "ink-muted",
 ];
 
+/** Callout levels: label color on its soft background, body text in ink. */
+const CALLOUT_LEVELS = ["info", "tip", "warning", "question", "danger"];
+
 const DEDICATED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["on-accent", "accent"],
   ["on-bone", "bone"],
@@ -87,6 +90,10 @@ describe.each(tokens.themes.map((theme) => theme.id))("%s theme", (themeId) => {
     ...pairs(["ink"], SOFT_BACKGROUNDS),
     ...DEDICATED_PAIRS,
     ...pairs(SYNTAX_TOKENS, ["surface-sunken"]),
+    ...CALLOUT_LEVELS.flatMap((level) => [
+      [level, `${level}-soft`] as const,
+      ["ink", `${level}-soft`] as const,
+    ]),
     ...pairs(HIGHLIGHTED_LINE_TOKENS, ["accent-soft"]),
   ])("text %s on %s reaches 4.5:1", (foreground, background) => {
     expect(ratio(foreground, background)).toBeGreaterThanOrEqual(TEXT_CONTRAST);

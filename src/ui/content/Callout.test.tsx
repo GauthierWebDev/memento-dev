@@ -15,6 +15,7 @@ describe("Callout", () => {
   test.each([
     ["tip", "Astuce"],
     ["warning", "Attention"],
+    ["question", "Question"],
     ["danger", "Danger"],
   ] as const)("names the %s level %s", (type, label) => {
     render(() => <Callout type={type}>Contenu</Callout>);
