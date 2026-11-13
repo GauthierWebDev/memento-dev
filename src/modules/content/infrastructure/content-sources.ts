@@ -1,7 +1,8 @@
 import type { Component } from "solid-js";
 import { MdxDocumentRepository, type MdxModule } from "./mdx-document-repository";
 
-export type DocumentBody = Component;
+/** Compiled MDX content; `components` maps elements and author components to the UI. */
+export type DocumentBody = Component<{ components?: Readonly<Record<string, unknown>> }>;
 
 /** Wires the MDX files of the `content/` folder, through Vite's import.meta.glob. */
 export function createContentRepository(): MdxDocumentRepository<DocumentBody> {

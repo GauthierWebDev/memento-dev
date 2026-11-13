@@ -2,11 +2,14 @@
 @import "./fonts.css";
 @import "./tokens.generated.css";
 @import "./code.css";
+@import "../content/prose.css";
 
 @layer base {
   html {
     @apply bg-bg font-sans text-body text-ink;
     -webkit-text-size-adjust: 100%;
+    /* Anchored headings stay clear of the sticky header. */
+    scroll-padding-top: calc(--theme(--spacing-header) + --theme(--spacing-4));
   }
 
   /* RGAA 10.7: the keyboard focus is always visible. */

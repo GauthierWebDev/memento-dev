@@ -1,5 +1,6 @@
 import { Dynamic, NoHydration } from "solid-js/web";
 import { usePageContext } from "vike-solid/usePageContext";
+import { mdxComponents } from "@/ui/content/mdx-components";
 import type { DocumentPageContext } from "./document-page-context";
 
 export default function Page() {
@@ -8,9 +9,9 @@ export default function Page() {
   // HTML-only page: no hydration keys in the markup.
   return (
     <NoHydration>
-      <article>
-        <h1 class="font-display text-h1 text-ink">{documentPage.document.title}</h1>
-        <Dynamic component={documentPage.document.body} />
+      <article class="md-prose">
+        <h1>{documentPage.document.title}</h1>
+        <Dynamic component={documentPage.document.body} components={mdxComponents} />
       </article>
     </NoHydration>
   );
