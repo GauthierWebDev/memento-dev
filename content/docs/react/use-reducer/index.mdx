@@ -485,24 +485,24 @@ export default Counter;
 
 ## C'est l'heure des questions !
 
-<Callout type="question" title={<>{"Quand utiliser "}<code>{"useReducer"}</code>{" ?"}</>}>
+<Callout type="question" title={<>{"Quand utiliser "}<code>{"useReducer"}</code>{" ?"}</>} collapsible={false}>
   - **A** - Pour des états simples
   - **B** - Pour des états complexes ou des états qui dépendent les uns des autres
 </Callout>
 
-<Callout type="question" title="Quelle est la signature d'un reducer ?">
+<Callout type="question" title="Quelle est la signature d'un reducer ?" collapsible={false}>
   - **A** - `(state, action) => { /* ... */ }`
   - **B** - `(action, state) => { /* ... */ }`
   - **C** - `(state) => { /* ... */ }`
   - **D** - `(action) => { /* ... */ }`
 </Callout>
 
-<Callout type="question" title="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?">
+<Callout type="question" title="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?" collapsible={false}>
   - **A** - Pour rendre le code plus lisible
   - **B** - Pour ne pas perdre les propriétés qui ne sont pas modifiées par l'action
 </Callout>
 
-<Callout type="question" title="Pourquoi utiliser des constantes pour les types d'actions ?">
+<Callout type="question" title="Pourquoi utiliser des constantes pour les types d'actions ?" collapsible={false}>
   - **A** - Pour rendre le code plus lisible
   - **B** - Pour alourdir inutillement le code
   - **C** - Pour éviter de se tromper dans le type de l'action
