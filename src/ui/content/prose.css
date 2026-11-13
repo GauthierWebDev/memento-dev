@@ -2,6 +2,8 @@
 @layer components {
   .md-prose {
     @apply max-w-content text-body text-ink;
+    /* Long words, URLs and inline code wrap on narrow screens instead of overflowing. */
+    overflow-wrap: anywhere;
 
     & > :first-child {
       @apply mt-0;

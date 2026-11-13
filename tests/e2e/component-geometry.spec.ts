@@ -39,3 +39,17 @@ test("a standalone resource card is spaced from what follows", async ({ page }) 
 
   expect((grid?.y ?? 0) - ((card?.y ?? 0) + (card?.height ?? 0))).toBeGreaterThanOrEqual(16);
 });
+
+test("a code block inside a callout scrolls instead of overflowing it", async ({ page }) => {
+  await page.goto(FIXTURE);
+  const callout = page
+    .locator(".md-callout")
+    .filter({ hasText: "Un encadré qui contient du code" });
+
+  const calloutBox = await callout.boundingBox();
+  const codeBox = await callout.locator(".md-codeblock").boundingBox();
+
+  expect((codeBox?.x ?? 0) + (codeBox?.width ?? 0)).toBeLessThanOrEqual(
+    (calloutBox?.x ?? 0) + (calloutBox?.width ?? 0),
+  );
+});

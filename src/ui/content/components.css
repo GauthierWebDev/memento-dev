@@ -3,7 +3,7 @@
   .md-callout {
     --callout-color: var(--md-info);
     --callout-soft: var(--md-info-soft);
-    @apply mb-4 grid grid-cols-[20px_1fr] gap-x-3 gap-y-1 rounded-md p-4 text-[15px] leading-[24px];
+    @apply mb-4 grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-md p-4 text-[15px] leading-[24px];
     background: var(--callout-soft);
     border: 1px solid color-mix(in srgb, var(--callout-color) 40%, transparent);
 
