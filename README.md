@@ -61,7 +61,7 @@ image: /opengraph/react.png # facultatif, image de partage 1200 × 630
 - Les titres `##` et `###` alimentent le sommaire ; les emoji restent dans le texte mais disparaissent de l'interface.
 - Les images locales (`./…`) sont redimensionnées (380, 760, 1520 px) et converties en WebP au build.
 - Blocs de code : ` ```tsx title="App.tsx" {2} ` (nom de fichier, ligne surlignée) ; un langage inconnu fait échouer le build.
-- Composants disponibles sans import : `<Callout type="note|tip|warning|question|danger" title="…" collapsible>`, `<CodeTabs label="…">`, `<Remember>`, `<Steps>`.
+- Composants disponibles sans import : `<Callout type="note|tip|warning|question|danger" title="…" collapsible>` (pour une `question`, le titre porte la question et le corps la réponse, repliée derrière « Voir la réponse »), `<CodeTabs label="…">`, `<Remember>`, `<Steps>`.
 - `content/navigation.json` décrit la navigation : un lien vers une page inexistante fait échouer le build.
 
 ## Design system

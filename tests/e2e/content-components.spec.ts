@@ -45,13 +45,22 @@ test.describe("callouts", () => {
     await expect(page.getByRole("note").filter({ hasText: "Raccourci" })).toContainText("Astuce");
   });
 
-  test("can be unfolded without JavaScript", async ({ page }) => {
+  test("hide the answer of a question until asked, without JavaScript", async ({ page }) => {
     await page.goto(FIXTURE);
-    const summary = page.getByText("Pour aller plus loin");
+    const question = page.getByRole("note").filter({ hasText: "Pourquoi un hook" });
 
-    await expect(page.getByText("Un contenu replié par défaut.")).toBeHidden();
-    await summary.click();
-    await expect(page.getByText("Un contenu replié par défaut.")).toBeVisible();
+    await expect(question.getByText("Pour que les outils reconnaissent")).toBeHidden();
+    await question.getByText("Voir la réponse").click();
+    await expect(question.getByText("Pour que les outils reconnaissent")).toBeVisible();
+  });
+
+  test("can fold their body behind « Lire la suite »", async ({ page }) => {
+    await page.goto(FIXTURE);
+    const callout = page.getByRole("note").filter({ hasText: "Pour aller plus loin" });
+
+    await expect(callout.getByText("Un contenu replié par défaut.")).toBeHidden();
+    await callout.getByText("Lire la suite").click();
+    await expect(callout.getByText("Un contenu replié par défaut.")).toBeVisible();
   });
 });
 

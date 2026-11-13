@@ -35,16 +35,41 @@ describe("Callout", () => {
     expect(title?.querySelector(".sr-only")).toHaveTextContent("Attention :");
   });
 
-  test("can be collapsed with a native disclosure, without JavaScript", () => {
-    const { container } = render(() => (
+  test("hides the answer of a question behind « Voir la réponse », without JavaScript", () => {
+    render(() => (
+      <Callout type="question" title="Pourquoi unknown est-il plus sûr que any ?">
+        Il oblige à vérifier le type.
+      </Callout>
+    ));
+    const note = screen.getByRole("note");
+    const details = note.querySelector("details");
+
+    expect(note.querySelector(".md-callout__title")).toHaveTextContent(
+      "Question : Pourquoi unknown est-il plus sûr que any ?",
+    );
+    expect(details?.querySelector("summary")).toHaveTextContent("Voir la réponse");
+    expect(details).toHaveTextContent("Il oblige à vérifier le type.");
+    expect(details).not.toHaveAttribute("open");
+  });
+
+  test("can fold its body behind « Lire la suite » while its title stays visible", () => {
+    render(() => (
       <Callout title="Pour aller plus loin" collapsible>
         Détails
       </Callout>
     ));
-    const details = container.querySelector("details");
+    const note = screen.getByRole("note");
 
-    expect(details).toHaveClass("md-callout");
-    expect(details?.querySelector("summary")).toHaveTextContent("Note : Pour aller plus loin");
-    expect(details).not.toHaveAttribute("open");
+    expect(note.querySelector(".md-callout__title")).toHaveTextContent(
+      "Note : Pour aller plus loin",
+    );
+    expect(note.querySelector("details summary")).toHaveTextContent("Lire la suite");
+    expect(note.querySelector("details")).toHaveTextContent("Détails");
+  });
+
+  test("shows its body directly when it is not collapsible", () => {
+    render(() => <Callout type="tip">Contenu</Callout>);
+
+    expect(screen.getByRole("note").querySelector("details")).toBeNull();
   });
 });

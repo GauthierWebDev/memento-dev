@@ -46,26 +46,27 @@
     --callout-soft: var(--md-danger-soft);
   }
 
-  /* Collapsible callout: the summary spans the icon and title columns. */
-  details.md-callout {
+  /* Folded body: the answer of a question, or the rest of a long callout. */
+  details.md-callout__body {
     & summary {
-      @apply col-span-2 flex cursor-pointer list-none items-center gap-3;
+      @apply w-max cursor-pointer list-none font-semibold text-[13px] leading-5;
+      color: var(--callout-color);
 
       &::-webkit-details-marker {
         @apply hidden;
       }
 
-      &::after {
-        @apply ms-auto text-ink-subtle transition-transform content-['›'];
+      &::before {
+        @apply me-[6px] inline-block transition-transform content-['▸'];
       }
     }
 
-    &[open] summary::after {
-      @apply rotate-90;
-    }
+    &[open] summary {
+      @apply mb-2;
 
-    & .md-callout__body {
-      @apply mt-2;
+      &::before {
+        @apply rotate-90;
+      }
     }
   }
 
