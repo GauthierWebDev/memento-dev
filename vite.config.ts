@@ -8,7 +8,7 @@ import { imagetools } from "vite-imagetools";
 import { designTokens } from "./src/build/design-tokens/vite-plugin-design-tokens";
 import { mdxOptions } from "./src/build/mdx/mdx-options";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     designTokens({
       source: "design/tokens.json",
@@ -20,13 +20,13 @@ export default defineConfig({
     vike(),
     vikeSolid({ extensions: [".mdx"] }),
   ],
-  // Server dependencies are bundled: the production image needs no node_modules.
-  ssr: {
-    noExternal: true,
-  },
+  // Server dependencies are bundled in the production build, so that the image needs
+  // no node_modules. Not in development: Vite would run CommonJS dependencies (such
+  // as isbot-fast) as ES modules and fail.
+  ssr: command === "build" ? { noExternal: true } : {},
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-});
+}));
