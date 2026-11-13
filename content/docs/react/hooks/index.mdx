@@ -312,12 +312,24 @@ export const MyComponent = () => {
 
 Voici les possibilités :
 
-<Callout type="question" title="Quel est l'ordre d'apparition des messages dans la console ?" collapsible={false}>
-  - **A** - 4, 2, 1, 3
-  - **B** - 2, 4, 1, 3
-  - **C** - 1, 2, 3, 4
-  - **D** - La réponse D
-</Callout>
+<Quiz
+  question="Quel est l'ordre d'apparition des messages dans la console ?"
+  choices={["4, 2, 1, 3", "2, 4, 1, 3", "1, 2, 3, 4", "La réponse D"]}
+  answer="B"
+>
+  Assez contre-intuitif, n'est-ce pas ? 😅
+
+  - `2` est affiché en premier.
+    - Ce code est exécuté **avant** le rendu du composant _(logique puisqu'on n'a pas encore atteint le `return`, non ?)_.
+  - `4` est affiché en deuxième.
+    - Ce code est exécuté **pendant** le rendu du composant _(dans le `return`)_.
+  - `1` est affiché en troisième.
+    - Ce code est exécuté **après** le rendu du composant _(dans le premier `useEffect`)_.
+  - `3` est affiché en dernier.
+    - Ce code est exécuté **après** le rendu du composant _(dans le deuxième `useEffect`)_.
+
+  [🕹️ Voir l'exemple sur PlayCode](https://playcode.io/1940712)
+</Quiz>
 
 ## 🧩 Les autres hooks
 

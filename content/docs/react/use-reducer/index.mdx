@@ -485,28 +485,58 @@ export default Counter;
 
 ## C'est l'heure des questions !
 
-<Callout type="question" title={<>{"Quand utiliser "}<code>{"useReducer"}</code>{" ?"}</>} collapsible={false}>
-  - **A** - Pour des états simples
-  - **B** - Pour des états complexes ou des états qui dépendent les uns des autres
-</Callout>
+<Quiz
+  question="Quand utiliser `useReducer` ?"
+  choices={["Pour des états simples", "Pour des états complexes ou des états qui dépendent les uns des autres"]}
+  answer="B"
+>
+  `useReducer` est plus adapté pour gérer des états complexes ou des états qui dépendent les uns des autres.
 
-<Callout type="question" title="Quelle est la signature d'un reducer ?" collapsible={false}>
-  - **A** - `(state, action) => { /* ... */ }`
-  - **B** - `(action, state) => { /* ... */ }`
-  - **C** - `(state) => { /* ... */ }`
-  - **D** - `(action) => { /* ... */ }`
-</Callout>
+  Si tu dois stocker un état simple, comme un booléen, un nombre ou une chaîne de caractères, alors `useState` est parfait pour cela.
 
-<Callout type="question" title="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?" collapsible={false}>
-  - **A** - Pour rendre le code plus lisible
-  - **B** - Pour ne pas perdre les propriétés qui ne sont pas modifiées par l'action
-</Callout>
+  Au contraire, si tu as un état complexe ou des états qui dépendent les uns des autres, il est recommandé d'utiliser `useReducer` du fait que `useState` n'est pas le plus performant pour les états complexes.
+</Quiz>
 
-<Callout type="question" title="Pourquoi utiliser des constantes pour les types d'actions ?" collapsible={false}>
-  - **A** - Pour rendre le code plus lisible
-  - **B** - Pour alourdir inutillement le code
-  - **C** - Pour éviter de se tromper dans le type de l'action
-</Callout>
+<Quiz
+  question="Quelle est la signature d'un reducer ?"
+  choices={[
+    "`(state, action) => { /* ... */ }`",
+    "`(action, state) => { /* ... */ }`",
+    "`(state) => { /* ... */ }`",
+    "`(action) => { /* ... */ }`",
+  ]}
+  answer="A"
+>
+  La signature d'un reducer est `(state, action) => { /* ... */ }`.
+
+  On récupère bien deux paramètres : `state` et `action`.
+
+  Le `state` est l'état actuel du composant, et l'`action` est un objet qui contient un type et d'autres propriétés.
+
+  En fonction du type de l'action, on retourne un nouvel état.
+</Quiz>
+
+<Quiz
+  question="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?"
+  choices={["Pour rendre le code plus lisible", "Pour ne pas perdre les propriétés qui ne sont pas modifiées par l'action"]}
+  answer="B"
+>
+  On déverse le contenu de l'état actuel dans le nouvel état pour éviter de perdre les propriétés qui ne sont pas modifiées par l'action.
+
+  Si on ne déversait pas le contenu de l'état actuel, on perdrait les propriétés qui ne sont pas modifiées par l'action.
+
+  En déversant le contenu de l'état actuel, on s'assure de ne pas perdre ces propriétés.
+</Quiz>
+
+<Quiz
+  question="Pourquoi utiliser des constantes pour les types d'actions ?"
+  choices={["Pour rendre le code plus lisible", "Pour alourdir inutilement le code", "Pour éviter de se tromper dans le type de l'action"]}
+  answer="C"
+>
+  On utilise des constantes pour les types d'actions pour éviter de se tromper dans le type de l'action.
+
+  En définissant des constantes pour les types d'actions, on s'assure que le type de l'action est correct, cohérent et surtout : **existant**.
+</Quiz>
 
 ## Conclusion
 
