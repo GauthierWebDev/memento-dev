@@ -9,6 +9,16 @@ export function Footer() {
           </span>{" "}
           — Souviens-toi que tu développeras.
         </p>
+        <nav aria-label="Informations légales">
+          <ul class="m-0 flex list-none flex-wrap gap-4 p-0">
+            <li>
+              <a href="/mentions-legales">Mentions légales</a>
+            </li>
+            <li>
+              <a href="/politique-de-confidentialite">Politique de confidentialité</a>
+            </li>
+          </ul>
+        </nav>
         <p class="m-0">
           Réalisé par <a href="https://gauthierdaniels.fr">Gauthier Daniels</a>
         </p>
