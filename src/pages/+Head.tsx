@@ -1,3 +1,4 @@
+import criticalFonts from "virtual:font-preloads";
 import { AnalyticsScript } from "@/ui/analytics/AnalyticsScript";
 import { readAnalyticsConfig } from "@/ui/analytics/analytics-config";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/ui/theme/theme-preference";
@@ -9,12 +10,6 @@ const analyticsConfig = readAnalyticsConfig({
   VITE_E2E_FIXTURES: import.meta.env.VITE_E2E_FIXTURES,
 });
 
-/** Fonts needed for the first paint: body text and level-one titles. */
-const CRITICAL_FONTS = [
-  "/fonts/instrument-sans-latin-wght-normal.woff2",
-  "/fonts/instrument-serif-latin-400-normal.woff2",
-];
-
 export default function Head() {
   return (
     <>
@@ -25,7 +20,8 @@ export default function Head() {
       {/* Values of the bg token, so that the browser interface blends with the page. */}
       <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d0c" />
       <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ee" />
-      {CRITICAL_FONTS.map((href) => (
+      {/* Subsets needed for the first paint (body text, titles), see font-faces.ts. */}
+      {criticalFonts.map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
       ))}
       <AnalyticsScript config={analyticsConfig} />

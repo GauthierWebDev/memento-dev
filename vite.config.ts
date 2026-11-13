@@ -6,6 +6,7 @@ import vikeSolid from "vike-solid/vite";
 import { defineConfig } from "vite";
 import { imagetools } from "vite-imagetools";
 import { designTokens } from "./src/build/design-tokens/vite-plugin-design-tokens";
+import { fontSubsets } from "./src/build/fonts/vite-plugin-font-subsets";
 import { mdxOptions } from "./src/build/mdx/mdx-options";
 
 export default defineConfig(({ command }) => ({
@@ -13,6 +14,11 @@ export default defineConfig(({ command }) => ({
     designTokens({
       source: "design/tokens.json",
       output: "src/ui/theme/tokens.generated.css",
+    }),
+    fontSubsets({
+      fontsDir: "public/fonts",
+      subsetDir: "public/fonts/subset",
+      cssOutput: "src/ui/theme/fonts.generated.css",
     }),
     { enforce: "pre", ...mdx(mdxOptions) },
     imagetools(),

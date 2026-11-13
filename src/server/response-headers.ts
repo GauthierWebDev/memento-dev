@@ -14,6 +14,7 @@ const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 export function cacheControlFor(pathname: string, contentType: string | null): string {
   if (pathname.startsWith("/assets/")) return `public, max-age=${ONE_YEAR}, immutable`;
   if (contentType?.startsWith("text/html")) return "no-cache";
+  if (pathname.startsWith("/fonts/subset/")) return `public, max-age=${ONE_YEAR}, immutable`;
   if (pathname.startsWith("/fonts/")) return `public, max-age=${ONE_MONTH}`;
   return `public, max-age=${ONE_DAY}`;
 }
