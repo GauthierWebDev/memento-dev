@@ -82,6 +82,10 @@ describe("renderThemeCss", () => {
       expect(theme).toContain("--spacing-5: 24px;");
     });
 
+    test("keeps a zero spacing step for resets such as mt-0", () => {
+      expect(blockOf(render(), "@theme inline")).toContain("--spacing-0: 0px;");
+    });
+
     test("declares the radii without the family prefix", () => {
       const theme = blockOf(render(), "@theme inline");
 

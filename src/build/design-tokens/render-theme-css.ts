@@ -49,6 +49,7 @@ function renderTailwindTheme(tokens: DesignTokens): string {
         : [declaration(`--text-${style.name}--letter-spacing`, style.letterSpacing)]),
     ]),
     declaration("--spacing-*", "initial"),
+    declaration("--spacing-0", "0px"),
     ...tokens.spacing.map((step) =>
       declaration(`--spacing-${withoutPrefix(step.name, "space")}`, step.value),
     ),
