@@ -19,6 +19,12 @@ export default function Head() {
   return (
     <>
       <script innerHTML={THEME_BOOTSTRAP_SCRIPT} />
+      <link rel="icon" href="/favicon.ico" sizes="32x32" />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      {/* Values of the bg token, so that the browser interface blends with the page. */}
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d0c" />
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ee" />
       {CRITICAL_FONTS.map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
       ))}
