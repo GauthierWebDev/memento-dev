@@ -1,3 +1,3 @@
-import { startIslands } from "@/ui/islands/start-islands";
+import { startClient } from "@/ui/client/start-client";
 
-startIslands();
+startClient();

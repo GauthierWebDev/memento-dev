@@ -1,4 +1,5 @@
 import type { SearchDocument } from "@/modules/search/client";
+import { navigateTo } from "@/ui/navigation/page-swap";
 import { SearchPalette } from "./SearchPalette";
 
 async function fetchSearchIndex(): Promise<readonly SearchDocument[]> {
@@ -9,7 +10,5 @@ async function fetchSearchIndex(): Promise<readonly SearchDocument[]> {
 
 /** Island: the search palette, wired to the served index and to page navigation. */
 export default function Search() {
-  return (
-    <SearchPalette loadIndex={fetchSearchIndex} navigate={(url) => window.location.assign(url)} />
-  );
+  return <SearchPalette loadIndex={fetchSearchIndex} navigate={navigateTo} />;
 }

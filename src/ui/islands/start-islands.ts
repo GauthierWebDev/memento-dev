@@ -1,7 +1,7 @@
 import { mountIslands } from "./mount-islands";
 import { islandRegistry } from "./registry";
 
-/** Client entry of HTML-only pages: the only JavaScript loaded upfront. */
+/** Mounts the islands of the page not scheduled yet: on load, then after each page swap. */
 export function startIslands(): void {
   mountIslands({
     root: document,

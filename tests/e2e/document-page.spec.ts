@@ -30,7 +30,7 @@ test.describe("document page", () => {
     );
   });
 
-  test("loads only the island loader upfront, the framework waiting for an interaction", async ({
+  test("loads only the client entry upfront, the framework waiting for an interaction", async ({
     page,
   }) => {
     const scriptBytes: number[] = [];
@@ -45,7 +45,8 @@ test.describe("document page", () => {
     const upfrontBytes = scriptBytes.reduce((total, bytes) => total + bytes, 0);
     const upfrontScripts = scriptBytes.length;
 
-    expect(upfrontBytes).toBeLessThan(8_000);
+    // Island loader and page-swap router: about 9.4 kB (4.4 kB gzip) today.
+    expect(upfrontBytes).toBeLessThan(11_000);
 
     await page.getByRole("button", { name: "Thème sombre" }).hover();
     await expect.poll(() => scriptBytes.length).toBeGreaterThan(upfrontScripts);
