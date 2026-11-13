@@ -1,6 +1,9 @@
 import type { Component } from "solid-js";
+import siteNavigation from "../../../../content/navigation.json";
 import type { DocumentRepository } from "../application/document-repository";
+import type { NavigationRepository } from "../application/navigation-repository";
 import { CompositeDocumentRepository } from "./composite-document-repository";
+import { JsonNavigationRepository } from "./json-navigation-repository";
 import { MdxDocumentRepository, type MdxModule } from "./mdx-document-repository";
 
 /** Compiled MDX content; `components` maps elements and author components to the UI. */
@@ -33,4 +36,20 @@ export function createContentRepository(): DocumentRepository<DocumentBody> {
     return new CompositeDocumentRepository([siteDocuments(), fixtureDocuments()]);
   }
   return siteDocuments();
+}
+
+/** Wires content/navigation.json, followed by the fixture navigation in the end-to-end build. */
+export function createNavigationRepository(): NavigationRepository {
+  if (import.meta.env.VITE_E2E_FIXTURES === "true") {
+    const fixtureNavigation = import.meta.glob("/tests/e2e/fixtures/navigation.json", {
+      import: "default",
+      eager: true,
+    });
+    return new JsonNavigationRepository(
+      "navigation.json",
+      siteNavigation,
+      ...Object.values(fixtureNavigation),
+    );
+  }
+  return new JsonNavigationRepository("content/navigation.json", siteNavigation);
 }
