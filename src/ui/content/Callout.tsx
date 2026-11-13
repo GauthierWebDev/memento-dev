@@ -1,4 +1,4 @@
-import { type JSX, Show } from "solid-js";
+import { children, type JSX, Show } from "solid-js";
 import { Icon } from "../icons/Icon";
 import type { IconName } from "../icons/icon-paths";
 
@@ -38,14 +38,16 @@ export function Callout(props: CalloutProps) {
   const level = () => LEVELS[type()];
   // A question folds its answer by default; a quiz question (collapsible={false}) shows its choices.
   const isFolded = () => props.collapsible ?? type() === "question";
+  // Resolved once: reading props.title twice would render it twice and break hydration.
+  const title = children(() => props.title);
 
   return (
     <div class={`md-callout md-callout--${type()}`} role="note">
       <Icon name={level().icon} class="md-callout__icon" />
       <p class="md-callout__title">
-        <Show when={props.title} fallback={level().label}>
+        <Show when={title()} fallback={level().label}>
           <span class="sr-only">{level().label} : </span>
-          {props.title}
+          {title()}
         </Show>
       </p>
       <Show when={isFolded()} fallback={<div class="md-callout__body">{props.children}</div>}>
