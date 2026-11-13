@@ -4,10 +4,12 @@ let tabGroupCount = 0;
 
 const NAVIGATION_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
 
-function tabLabel(panel: Element, index: number): string {
+/** A text panel is named by its label, a code block by its file name or language. */
+function tabLabel(panel: HTMLElement, index: number): string {
+  const label = panel.dataset.tabLabel?.trim();
   const title = panel.querySelector(".md-codeblock__title")?.textContent?.trim();
   const language = panel.querySelector(".md-codeblock__lang")?.textContent?.trim();
-  return title || language || `Exemple ${index + 1}`;
+  return label || title || language || `Exemple ${index + 1}`;
 }
 
 function nextIndex(key: string, current: number, count: number): number {
@@ -24,12 +26,15 @@ function nextIndex(key: string, current: number, count: number): number {
 }
 
 /**
- * Island enhancer: turns sibling code blocks into tabs (WAI-ARIA tabs pattern,
- * automatic activation). Without JavaScript, the blocks simply follow each other.
+ * Island enhancer: turns the children of `.md-tabs__panels` (code blocks or text
+ * panels) into tabs (WAI-ARIA tabs pattern, automatic activation). Without
+ * JavaScript, the panels simply follow each other, each one showing its label.
  */
 export const enhance: IslandEnhancer = (element, props) => {
-  const panels = [...element.querySelectorAll<HTMLElement>("figure.md-codeblock")];
-  const container = panels[0]?.parentElement;
+  const container = element.querySelector<HTMLElement>(".md-tabs__panels");
+  const panels = [...(container?.children ?? [])].filter(
+    (child): child is HTMLElement => child instanceof HTMLElement,
+  );
   if (panels.length < 2 || !container) return;
 
   const groupId = `code-tabs-${++tabGroupCount}`;
@@ -46,6 +51,7 @@ export const enhance: IslandEnhancer = (element, props) => {
     tab.textContent = tabLabel(panel, index);
     tab.setAttribute("role", "tab");
 
+    panel.querySelector<HTMLElement>(":scope > .md-tab-panel__label")?.setAttribute("hidden", "");
     panel.id ||= `${groupId}-panel-${index}`;
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", tab.id);

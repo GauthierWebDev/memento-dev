@@ -5,6 +5,7 @@ import { ContentLink } from "./ContentLink";
 import { ContentTable } from "./ContentTable";
 import { Remember } from "./Remember";
 import { Steps } from "./Steps";
+import { Tab, Tabs } from "./Tabs";
 
 /**
  * Components used by every MDX document, without import: Markdown elements
@@ -18,4 +19,6 @@ export const mdxComponents = {
   CodeTabs,
   Remember,
   Steps,
+  Tab,
+  Tabs,
 };

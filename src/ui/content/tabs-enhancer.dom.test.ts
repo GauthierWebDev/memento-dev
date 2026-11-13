@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { enhance } from "./code-tabs";
+import { enhance } from "./tabs-enhancer";
 
 function codeBlock(title: string, code: string): string {
   return `<figure class="md-codeblock"><figcaption class="md-codeblock__bar"><span class="md-codeblock__title">${title}</span></figcaption><pre tabindex="0"><code>${code}</code></pre></figure>`;
 }
 
 function setUp(blocks: string[]): HTMLElement {
-  document.body.innerHTML = `<md-island><div class="md-code-tabs">${blocks.join("")}</div></md-island>`;
+  document.body.innerHTML = `<md-island><div class="md-tabs__panels">${blocks.join("")}</div></md-island>`;
   const island = document.querySelector("md-island") as HTMLElement;
   enhance(island, { label: "Fichiers de l'exemple" });
   return island;
@@ -25,7 +25,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("code-tabs enhancer", () => {
+describe("tabs enhancer", () => {
   test("turns the code blocks into tabs named after their files", () => {
     const island = setUp([codeBlock("App.tsx", "a"), codeBlock("TodoList.tsx", "b")]);
 
@@ -93,5 +93,15 @@ describe("code-tabs enhancer", () => {
     const island = setUp([codeBlock("App.tsx", "a")]);
 
     expect(island.querySelector('[role="tablist"]')).toBeNull();
+  });
+
+  test("names text panels after their label, hidden once the tabs exist", () => {
+    const island = setUp([
+      '<div class="md-tab-panel" data-tab-label="Livre"><p class="md-tab-panel__label">Livre</p><p>Un livre.</p></div>',
+      '<div class="md-tab-panel" data-tab-label="Arbre"><p class="md-tab-panel__label">Arbre</p><p>Un arbre.</p></div>',
+    ]);
+
+    expect(tabs(island).map((tab) => tab.textContent)).toEqual(["Livre", "Arbre"]);
+    expect(panels(island)[0]?.querySelector(".md-tab-panel__label")).toHaveAttribute("hidden");
   });
 });

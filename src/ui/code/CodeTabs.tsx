@@ -1,5 +1,5 @@
 import type { JSX } from "solid-js";
-import { Island } from "../islands/Island";
+import { Tabs } from "../content/Tabs";
 
 interface CodeTabsProps {
   /** Accessible name of the tab list. */
@@ -10,9 +10,5 @@ interface CodeTabsProps {
 
 /** Equivalent code blocks shown as tabs; stacked when JavaScript is unavailable. */
 export function CodeTabs(props: CodeTabsProps) {
-  return (
-    <Island name="code-tabs" props={{ label: props.label ?? "Fichiers de l'exemple" }} load="load">
-      <div class="md-code-tabs">{props.children}</div>
-    </Island>
-  );
+  return <Tabs label={props.label ?? "Fichiers de l'exemple"}>{props.children}</Tabs>;
 }
