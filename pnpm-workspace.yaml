@@ -1,3 +1,8 @@
 permissions:
   vike:
     skills: true
+
+# Approved agent skills are linked there (pnpm git-ignores the links itself).
+skills:
+  dirs:
+    - .claude/skills
