@@ -35,4 +35,13 @@ describe("mdxOptions", () => {
     expect(code).toContain('import ContentImage from "@/ui/content/ContentImage";');
     expect(code).toContain('"./mcd.png?w=380;760;1520&format=webp&as=img"');
   });
+
+  test("supports GitHub Flavored Markdown tables and strikethrough", async () => {
+    const code = await compileToJsx(
+      "| Outil | Rôle |\n| --- | --- |\n| pnpm | Paquets |\n\n~~obsolète~~",
+    );
+
+    expect(code).toContain("component={_components.table}");
+    expect(code).toContain("component={_components.del}");
+  });
 });

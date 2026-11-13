@@ -1,5 +1,6 @@
 import type { CompileOptions } from "@mdx-js/mdx";
 import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
 import { CONTENT_IMAGE_WIDTHS } from "../../ui/content/content-image-sizes";
 import { recmaSolidDynamic } from "./recma-solid-dynamic";
@@ -17,7 +18,7 @@ export const mdxOptions = {
   jsxImportSource: "solid-js",
   elementAttributeNameCase: "html",
   stylePropertyNameCase: "css",
-  remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
+  remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }], remarkGfm],
   rehypePlugins: [
     rehypeHeadings,
     codeHighlightPlugin,
