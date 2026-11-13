@@ -13,6 +13,7 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.dom.test.ts"],
         },
       },
       {
@@ -21,7 +22,7 @@ export default defineConfig({
         test: {
           name: "component",
           environment: "happy-dom",
-          include: ["src/**/*.test.tsx"],
+          include: ["src/**/*.test.tsx", "src/**/*.dom.test.ts"],
           setupFiles: ["./tests/setup/component.ts"],
         },
       },

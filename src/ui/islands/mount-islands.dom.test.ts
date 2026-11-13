@@ -1,0 +1,134 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { type IslandRenderer, mountIslands } from "./mount-islands";
+
+const TestComponent = () => null;
+
+let rendered: { element: HTMLElement; props: Record<string, unknown> }[];
+let renderer: IslandRenderer;
+let observers: { callback: IntersectionObserverCallback; elements: Element[] }[];
+
+function islandMarkup(load: string, props = "{}"): string {
+  return `<md-island data-island="test" data-load="${load}" data-props='${props}'><button>Secours</button></md-island>`;
+}
+
+function setUp(markup: string, registry = { test: async () => ({ default: TestComponent }) }) {
+  document.body.innerHTML = markup;
+  mountIslands({ root: document, registry, loadRenderer: async () => renderer });
+  return document.querySelector("md-island") as HTMLElement;
+}
+
+beforeEach(() => {
+  rendered = [];
+  renderer = (element, _component, props) => {
+    rendered.push({ element, props });
+  };
+  observers = [];
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      readonly entry: { callback: IntersectionObserverCallback; elements: Element[] };
+      constructor(callback: IntersectionObserverCallback) {
+        this.entry = { callback, elements: [] };
+        observers.push(this.entry);
+      }
+      observe(element: Element) {
+        this.entry.elements.push(element);
+      }
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+});
+
+describe("mountIslands", () => {
+  test("mounts an island loaded immediately, with its props", async () => {
+    const island = setUp(islandMarkup("load", '{"label":"Copier"}'));
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+    expect(rendered[0]).toEqual({ element: island, props: { label: "Copier" } });
+    expect(island).toHaveAttribute("data-mounted");
+  });
+
+  test("waits for the first interaction before mounting an interaction island", async () => {
+    const island = setUp(islandMarkup("interaction"));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(rendered).toHaveLength(0);
+
+    island.querySelector("button")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("also mounts an interaction island when the pointer comes over it", async () => {
+    const island = setUp(islandMarkup("interaction"));
+
+    island.dispatchEvent(new Event("pointerover", { bubbles: true }));
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("mounts a visible island once it enters the viewport", async () => {
+    const island = setUp(islandMarkup("visible"));
+    expect(rendered).toHaveLength(0);
+
+    const [observer] = observers;
+    observer?.callback(
+      [{ isIntersecting: true, target: island } as unknown as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("mounts an idle island when the browser is idle", async () => {
+    setUp(islandMarkup("idle"));
+
+    await vi.waitFor(() => expect(rendered).toHaveLength(1));
+  });
+
+  test("never mounts the same island twice", async () => {
+    setUp(islandMarkup("load"));
+    mountIslands({
+      root: document,
+      registry: { test: async () => ({ default: TestComponent }) },
+      loadRenderer: async () => renderer,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(rendered).toHaveLength(1);
+  });
+
+  test("replays a click made on the fallback while the island was loading", async () => {
+    const clicks: string[] = [];
+    renderer = (element) => {
+      element.innerHTML = '<button data-island-action="toggle">Vivant</button>';
+      element.querySelector("button")?.addEventListener("click", () => clicks.push("live"));
+    };
+    const island = setUp(
+      '<md-island data-island="test" data-load="interaction" data-props="{}"><button data-island-action="toggle">Secours</button></md-island>',
+    );
+
+    const fallbackButton = island.querySelector("button") as HTMLButtonElement;
+    fallbackButton.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    fallbackButton.click();
+
+    await vi.waitFor(() => expect(clicks).toEqual(["live"]));
+  });
+
+  test("keeps the fallback and reports an unknown island", async () => {
+    const reportError = vi.fn();
+    vi.stubGlobal("reportError", reportError);
+
+    const island = setUp(
+      '<md-island data-island="ghost" data-load="load" data-props="{}"><button>Secours</button></md-island>',
+    );
+
+    await vi.waitFor(() => expect(reportError).toHaveBeenCalledOnce());
+    expect(String(reportError.mock.calls[0]?.[0])).toContain('Unknown island "ghost"');
+    expect(island.querySelector("button")).toHaveTextContent("Secours");
+  });
+});
