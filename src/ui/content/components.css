@@ -3,7 +3,7 @@
   .md-callout {
     --callout-color: var(--md-info);
     --callout-soft: var(--md-info-soft);
-    @apply mb-4 grid grid-cols-[20px_1fr] gap-x-3 gap-y-1 rounded-md p-4 text-[15px] leading-6;
+    @apply mb-4 grid grid-cols-[20px_1fr] gap-x-3 gap-y-1 rounded-md p-4 text-[15px] leading-[24px];
     background: var(--callout-soft);
     border: 1px solid color-mix(in srgb, var(--callout-color) 40%, transparent);
 
@@ -13,7 +13,7 @@
     }
 
     & .md-callout__title {
-      @apply m-0 font-[650] text-[14px] leading-6;
+      @apply m-0 font-[650] text-[14px] leading-[24px];
       color: var(--callout-color);
     }
 
@@ -49,7 +49,7 @@
   /* Folded body: the answer of a question, or the rest of a long callout. */
   details.md-callout__body {
     & summary {
-      @apply w-max cursor-pointer list-none font-semibold text-[13px] leading-5;
+      @apply w-max cursor-pointer list-none font-semibold text-[13px] leading-[20px];
       color: var(--callout-color);
 
       &::-webkit-details-marker {
@@ -92,12 +92,12 @@
     }
 
     & li {
-      @apply relative m-0 py-3 ps-[44px] text-[15px] text-ink leading-6;
+      @apply relative m-0 py-3 ps-[44px] text-[15px] text-ink leading-[24px];
       counter-increment: remember;
       border-top: 1px dashed color-mix(in srgb, var(--md-bone) 35%, transparent);
 
       &::before {
-        @apply absolute top-3 left-0 w-[32px] text-center font-mono text-[13px] text-bone-ink leading-6;
+        @apply absolute top-3 left-0 w-[32px] text-center font-mono text-[13px] text-bone-ink leading-[24px];
         content: counter(remember, decimal-leading-zero);
       }
     }
@@ -135,7 +135,7 @@
   }
 
   .md-tab {
-    @apply h-[30px] cursor-pointer whitespace-nowrap rounded-xs px-3 font-semibold text-[13px] text-ink-muted leading-5 hover:text-ink;
+    @apply h-[30px] cursor-pointer whitespace-nowrap rounded-xs px-3 font-semibold text-[13px] text-ink-muted leading-[20px] hover:text-ink;
 
     &[aria-selected="true"] {
       @apply bg-surface text-ink shadow-[0_0_0_1px_var(--md-line)];
@@ -159,6 +159,11 @@
     .md-prose & {
       @apply text-ink no-underline;
     }
+  }
+
+  /* A card on its own, outside of a grid, keeps the spacing of a block. */
+  .md-prose > .md-card {
+    @apply mb-4;
   }
 
   .md-card--language {

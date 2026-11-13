@@ -36,25 +36,28 @@
       }
     }
 
-    & ul,
-    & ol {
+    /*
+     * Markdown lists only: the lists of components (md-grid…) have their own layout.
+     * :where() keeps the specificity of .md-prose ul, below the component rules.
+     */
+    & :where(ul, ol):where(:not([class^="md-"])) {
       @apply mb-4 ps-5;
+
+      & > li {
+        @apply my-1;
+
+        &::marker {
+          @apply text-ink-subtle;
+        }
+      }
     }
 
-    & ul {
+    & :where(ul):where(:not([class^="md-"])) {
       @apply list-disc;
     }
 
-    & ol {
+    & :where(ol):where(:not([class^="md-"])) {
       @apply list-decimal;
-    }
-
-    & li {
-      @apply my-1;
-
-      &::marker {
-        @apply text-ink-subtle;
-      }
     }
 
     & strong {

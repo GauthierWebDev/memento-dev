@@ -23,7 +23,7 @@
   }
 
   .md-codeblock__bar {
-    @apply flex h-[40px] items-center gap-2 border-line border-b bg-surface-raised ps-4 pe-2 font-mono text-[13px] text-ink-muted leading-5;
+    @apply flex h-[40px] items-center gap-2 border-line border-b bg-surface-raised ps-4 pe-2 font-mono text-[13px] text-ink-muted leading-[20px];
   }
 
   .md-codeblock__lang {

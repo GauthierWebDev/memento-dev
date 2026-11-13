@@ -103,7 +103,7 @@
   }
 
   .md-toc {
-    @apply text-[13px] leading-5;
+    @apply text-[13px] leading-[20px];
 
     & ol {
       @apply m-0 list-none border-line border-s p-0;
@@ -123,7 +123,7 @@
   }
 
   .md-crumbs {
-    @apply mb-5 flex list-none flex-wrap items-center gap-[6px] p-0 font-medium text-[13px] text-ink-subtle leading-5;
+    @apply mb-5 flex list-none flex-wrap items-center gap-[6px] p-0 font-medium text-[13px] text-ink-subtle leading-[20px];
 
     & li {
       @apply inline-flex items-center gap-[6px];
