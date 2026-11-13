@@ -14,7 +14,7 @@ export default function Layout(props: { children?: JSX.Element }) {
       >
         Aller au contenu
       </a>
-      <header class="sticky top-0 z-40 border-line border-b bg-bg">
+      <header class="md-site-header sticky top-0 z-40 border-line border-b bg-bg">
         <div class="mx-auto flex h-header max-w-[1320px] items-center justify-between gap-4 px-5">
           <a href="/" class="font-display text-[28px] text-ink leading-none">
             Memento <em class="text-bone-ink">Dev</em>
