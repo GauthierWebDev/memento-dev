@@ -4,8 +4,17 @@ import { DEFAULT_LOAD_STRATEGY, type IslandLoadStrategy } from "./load-strategy"
 // biome-ignore lint/suspicious/noExplicitAny: islands receive props parsed from JSON.
 export type IslandComponent = Component<any>;
 
-/** Makes the server markup interactive in place, without any framework. */
-export type IslandEnhancer = (element: HTMLElement, props: Record<string, unknown>) => void;
+/** Releases what an island holds outside its element (observers, window listeners…). */
+export type IslandDisposer = () => void;
+
+/**
+ * Makes the server markup interactive in place, without any framework; returns
+ * a disposer when it holds anything outside the element.
+ */
+export type IslandEnhancer = (
+  element: HTMLElement,
+  props: Record<string, unknown>,
+) => IslandDisposer | undefined;
 
 /**
  * An island is either a Solid component replacing the server fallback, or an
@@ -22,7 +31,7 @@ export type IslandRenderer = (
   element: HTMLElement,
   component: IslandComponent,
   props: Record<string, unknown>,
-) => void;
+) => IslandDisposer;
 
 export interface MountIslandsOptions {
   readonly root: ParentNode;
@@ -35,6 +44,9 @@ export interface MountIslandsOptions {
 const VISIBLE_ROOT_MARGIN = "300px";
 
 const INTERACTION_EVENTS = ["pointerover", "focusin", "touchstart"] as const;
+
+/** Disposers of the mounted islands, released when their part of the page is left. */
+const disposers = new WeakMap<HTMLElement, IslandDisposer>();
 
 /** Attribute shared by a fallback control and its live counterpart. */
 const ACTION_ATTRIBUTE = "data-island-action";
@@ -136,19 +148,23 @@ async function mountIsland(
   const stopRecording = recordInteractions(element, trigger);
   const module = await load();
   const props = JSON.parse(element.dataset.props ?? "{}") as Record<string, unknown>;
+  // The page may have changed while the island was loading.
+  if (!element.isConnected) return;
 
   if ("enhance" in module) {
     const { clickedAction } = stopRecording();
-    module.enhance(element, props);
+    const dispose = module.enhance(element, props);
+    if (dispose) disposers.set(element, dispose);
     element.dataset.mounted = "";
     if (clickedAction) element.querySelector<HTMLElement>(actionSelector(clickedAction))?.click();
     return;
   }
 
   const render = await options.loadRenderer();
+  if (!element.isConnected) return;
   const { clickedAction, focusedAction } = stopRecording();
 
-  render(element, module.default, props);
+  disposers.set(element, render(element, module.default, props));
   element.dataset.mounted = "";
 
   const liveControl = (action: string) =>
@@ -196,5 +212,13 @@ export function mountIslands(options: MountIslandsOptions): void {
     schedule(element, strategy, (trigger) => {
       mountIsland(element, options, trigger).catch((error: unknown) => reportError(error));
     });
+  }
+}
+
+/** Disposes the islands mounted within a part of the page about to be removed. */
+export function unmountIslands(root: ParentNode): void {
+  for (const element of root.querySelectorAll<HTMLElement>("md-island[data-mounted]")) {
+    disposers.get(element)?.();
+    disposers.delete(element);
   }
 }

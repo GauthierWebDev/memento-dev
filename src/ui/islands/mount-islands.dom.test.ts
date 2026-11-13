@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { type IslandRenderer, mountIslands } from "./mount-islands";
+import { type IslandRenderer, mountIslands, unmountIslands } from "./mount-islands";
 
 const TestComponent = () => null;
 
@@ -25,6 +25,7 @@ beforeEach(() => {
   rendered = [];
   renderer = (element, _component, props) => {
     rendered.push({ element, props });
+    return () => {};
   };
   observers = [];
   vi.stubGlobal(
@@ -117,6 +118,7 @@ describe("mountIslands", () => {
     renderer = (element) => {
       element.innerHTML = '<button data-island-action="toggle">Vivant</button>';
       element.querySelector("button")?.addEventListener("click", () => clicks.push("live"));
+      return () => {};
     };
     const island = setUp(
       '<md-island data-island="test" data-load="interaction" data-props="{}"><button data-island-action="toggle">Secours</button></md-island>',
@@ -132,6 +134,7 @@ describe("mountIslands", () => {
   test("moves the keyboard focus from the fallback to the live control", async () => {
     renderer = (element) => {
       element.innerHTML = '<button data-island-action="toggle">Vivant</button>';
+      return () => {};
     };
     const island = setUp(
       '<md-island data-island="test" data-load="interaction" data-props="{}"><button data-island-action="toggle">Secours</button></md-island>',
@@ -172,6 +175,7 @@ describe("mountIslands", () => {
     renderer = (element) => {
       element.innerHTML = '<button data-island-action="open">Vivant</button>';
       element.querySelector("button")?.addEventListener("click", () => clicks.push("live"));
+      return () => {};
     };
     setUp(
       '<md-island data-island="test" data-load="interaction" data-props="{}" data-shortcut="mod+k" data-shortcut-action="open"><button data-island-action="open">Secours</button></md-island>',
@@ -223,5 +227,42 @@ describe("mountIslands", () => {
     await vi.waitFor(() => expect(reportError).toHaveBeenCalledOnce());
     expect(String(reportError.mock.calls[0]?.[0])).toContain('Unknown island "ghost"');
     expect(island.querySelector("button")).toHaveTextContent("Secours");
+  });
+});
+
+describe("unmountIslands", () => {
+  test("disposes the components and enhancers mounted within a part of the page", async () => {
+    const disposed: string[] = [];
+    renderer = (element) => () => disposed.push(element.id);
+    document.body.innerHTML = `
+      <div id="leaving">
+        <md-island id="component" data-island="component" data-load="load" data-props="{}"></md-island>
+        <md-island id="enhancer" data-island="enhancer" data-load="load" data-props="{}"></md-island>
+      </div>
+      <md-island id="staying" data-island="component" data-load="load" data-props="{}"></md-island>`;
+    mountIslands({
+      root: document,
+      registry: {
+        component: async () => ({ default: TestComponent }),
+        enhancer: async () => ({
+          enhance: (element: HTMLElement) => () => disposed.push(element.id),
+        }),
+      },
+      loadRenderer: async () => renderer,
+    });
+    await vi.waitFor(() => expect(document.querySelectorAll("[data-mounted]")).toHaveLength(3));
+
+    unmountIslands(document.getElementById("leaving") as HTMLElement);
+
+    expect(disposed.sort()).toEqual(["component", "enhancer"]);
+  });
+
+  test("never mounts an island removed while it was loading", async () => {
+    const island = setUp(islandMarkup("load"));
+    island.remove();
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(rendered).toHaveLength(0);
   });
 });

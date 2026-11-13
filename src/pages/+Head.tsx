@@ -1,6 +1,5 @@
 import { AnalyticsScript } from "@/ui/analytics/AnalyticsScript";
 import { readAnalyticsConfig } from "@/ui/analytics/analytics-config";
-import { SPECULATION_RULES } from "@/ui/navigation/speculation-rules";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/ui/theme/theme-preference";
 
 // Variables are read one by one: Vite only replaces static `import.meta.env.NAME` accesses.
@@ -29,7 +28,6 @@ export default function Head() {
       {CRITICAL_FONTS.map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
       ))}
-      <script type="speculationrules" innerHTML={SPECULATION_RULES} />
       <AnalyticsScript config={analyticsConfig} />
     </>
   );

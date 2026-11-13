@@ -18,6 +18,8 @@ interface ResourceCardProps {
 /** Entry card towards a resource (design system ResourceCard). */
 export function ResourceCard(props: ResourceCardProps) {
   const monogram = () => props.monogram ?? props.title.slice(0, MONOGRAM_LENGTH);
+  // Resolved once: reading props.children twice would render it twice and break hydration.
+  const description = children(() => props.children);
 
   return (
     <a href={props.href} class={props.category ? `md-card md-card--${props.category}` : "md-card"}>
@@ -27,9 +29,9 @@ export function ResourceCard(props: ResourceCardProps) {
         </span>
         <span class="md-card__title">{props.title}</span>
       </span>
-      <Show when={props.children}>
+      <Show when={description()}>
         {/* A block: MDX wraps multi-line descriptions in paragraphs. */}
-        <div class="md-card__desc">{props.children}</div>
+        <div class="md-card__desc">{description()}</div>
       </Show>
     </a>
   );

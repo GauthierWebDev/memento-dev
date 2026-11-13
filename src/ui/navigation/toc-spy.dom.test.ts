@@ -3,6 +3,7 @@ import { enhance } from "./toc-spy";
 
 let observerCallback: IntersectionObserverCallback;
 let observed: Element[];
+let disconnected: boolean;
 
 beforeEach(() => {
   // A long page, read from its top.
@@ -22,9 +23,12 @@ beforeEach(() => {
       observe(element: Element) {
         observed.push(element);
       }
-      disconnect() {}
+      disconnect() {
+        disconnected = true;
+      }
     },
   );
+  disconnected = false;
   document.body.innerHTML = `
     <article><h2 id="intro">Intro</h2><p>…</p><h3 id="details">Détails</h3><h2 id="suite">Suite</h2></article>
     <md-island><nav><a href="#intro">Intro</a><a href="#details">Détails</a><a href="#suite">Suite</a></nav></md-island>`;
@@ -109,5 +113,16 @@ describe("toc-spy enhancer", () => {
     headingCrosses("intro", true);
 
     expect(currentLinks()).toEqual(["#suite"]);
+  });
+
+  test("stops following the reading once disposed, when the page is left", () => {
+    const dispose = enhance(document.querySelector("md-island") as HTMLElement, {});
+    dispose?.();
+
+    vi.stubGlobal("scrollY", 2_200);
+    window.dispatchEvent(new Event("scroll"));
+
+    expect(disconnected).toBe(true);
+    expect(currentLinks()).toEqual([]);
   });
 });

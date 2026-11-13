@@ -1,10 +1,14 @@
 import "@/ui/theme/app.css";
 import type { JSX } from "solid-js";
 import { Footer } from "@/ui/layout/Footer";
+import { PAGE_ID } from "@/ui/navigation/page-swap/apply-page";
 import { SearchIsland } from "@/ui/search/SearchIsland";
 import { ThemeToggleIsland } from "@/ui/theme/ThemeToggleIsland";
 
-/** Frame of every page; each page renders its own <main id="contenu">. */
+/**
+ * Frame of every page; each page renders its own <main id="contenu">, within
+ * the area the page-swap router replaces between the header and the footer.
+ */
 export default function Layout(props: { children?: JSX.Element }) {
   return (
     <>
@@ -14,7 +18,7 @@ export default function Layout(props: { children?: JSX.Element }) {
       >
         Aller au contenu
       </a>
-      <header class="md-site-header sticky top-0 z-40 border-line border-b bg-bg">
+      <header class="sticky top-0 z-40 border-line border-b bg-bg">
         <div class="mx-auto flex h-header max-w-[1320px] items-center justify-between gap-4 px-5">
           <a href="/" class="font-display text-[28px] text-ink leading-none">
             Memento <em class="text-bone-ink">Dev</em>
@@ -25,7 +29,9 @@ export default function Layout(props: { children?: JSX.Element }) {
           </div>
         </div>
       </header>
-      {props.children}
+      <div id={PAGE_ID} class="contents">
+        {props.children}
+      </div>
       <Footer />
     </>
   );

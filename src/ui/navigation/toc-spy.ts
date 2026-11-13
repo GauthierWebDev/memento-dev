@@ -52,4 +52,9 @@ export const enhance: IslandEnhancer = (element) => {
 
   window.addEventListener("scroll", markLastAtBottom, { passive: true });
   markLastAtBottom();
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("scroll", markLastAtBottom);
+  };
 };

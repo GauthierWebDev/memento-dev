@@ -183,31 +183,3 @@
     @apply ps-5;
   }
 }
-
-/*
- * Pages are full documents: cross-document view transitions cross-fade them
- * (design system motion: 150ms) while the header and the sidebar stay in place.
- */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-group(*) {
-  animation-duration: 150ms;
-}
-
-.md-site-header {
-  view-transition-name: site-header;
-}
-
-@variant nav {
-  .md-sidebar {
-    view-transition-name: site-navigation;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
