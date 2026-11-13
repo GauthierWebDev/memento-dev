@@ -17,6 +17,10 @@ export interface DocumentMetadata {
   readonly title: string;
   readonly description: string;
   readonly tags: readonly string[];
+  /** Last significant update, written YYYY-MM-DD. */
+  readonly updatedAt?: string | undefined;
+  /** Sharing image, as a path of the public folder. */
+  readonly image?: string | undefined;
 }
 
 /** A document whose renderable body is left to the adapter (a component, a string…). */

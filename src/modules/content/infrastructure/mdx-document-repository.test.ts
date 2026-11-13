@@ -80,6 +80,31 @@ describe("MdxDocumentRepository", () => {
     );
   });
 
+  test("reads the update date and the sharing image", async () => {
+    const repository = buildRepository({
+      [HOOKS_PATH]: { ...hooksFrontmatter, updatedAt: "2026-11-13", image: "/opengraph/react.png" },
+    });
+
+    expect((await repository.listMetadata())[1]).toMatchObject({
+      updatedAt: "2026-11-13",
+      image: "/opengraph/react.png",
+    });
+  });
+
+  test("accepts an update date parsed as a date by the YAML reader", async () => {
+    const repository = buildRepository({
+      [HOOKS_PATH]: { ...hooksFrontmatter, updatedAt: new Date("2026-11-13T00:00:00Z") },
+    });
+
+    expect((await repository.listMetadata())[1]?.updatedAt).toBe("2026-11-13");
+  });
+
+  test("rejects an update date that is not a calendar date", () => {
+    expect(() =>
+      buildRepository({ [HOOKS_PATH]: { ...hooksFrontmatter, updatedAt: "13/11/2026" } }),
+    ).toThrow(/Invalid frontmatter/);
+  });
+
   test("rejects a file outside of the content root", () => {
     expect(
       () =>

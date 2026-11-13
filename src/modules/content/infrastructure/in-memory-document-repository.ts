@@ -9,12 +9,9 @@ export class InMemoryDocumentRepository<Body> implements DocumentRepository<Body
   }
 
   async listMetadata(): Promise<readonly DocumentMetadata[]> {
-    return [...this.documentsBySlug.values()].map(({ slug, title, description, tags }) => ({
-      slug,
-      title,
-      description,
-      tags,
-    }));
+    return [...this.documentsBySlug.values()].map(
+      ({ headings: _headings, body: _body, ...metadata }) => metadata,
+    );
   }
 
   async findBySlug(slug: DocumentSlug): Promise<Document<Body> | undefined> {
