@@ -1,5 +1,11 @@
 import type { DocumentRepository } from "../application/document-repository";
-import type { Document, DocumentMetadata, DocumentSlug, Heading } from "../domain/document";
+import type {
+  Document,
+  DocumentMetadata,
+  DocumentSlug,
+  Heading,
+  TextSection,
+} from "../domain/document";
 import { parseFrontmatter } from "./frontmatter-schema";
 
 /** Shape of a compiled MDX document module (see the MDX build pipeline). */
@@ -7,6 +13,7 @@ export interface MdxModule<Body> {
   readonly default: Body;
   readonly frontmatter: unknown;
   readonly headings: readonly Heading[];
+  readonly textSections?: readonly TextSection[];
 }
 
 export interface MdxSources<Body> {
@@ -48,7 +55,12 @@ export class MdxDocumentRepository<Body> implements DocumentRepository<Body> {
     const { path: _path, ...documentMetadata } = metadata;
     const module = await load();
 
-    return { ...documentMetadata, headings: module.headings, body: module.default };
+    return {
+      ...documentMetadata,
+      headings: module.headings,
+      textSections: module.textSections ?? [],
+      body: module.default,
+    };
   }
 
   private toSlug(path: string): DocumentSlug {

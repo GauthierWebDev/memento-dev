@@ -7,6 +7,8 @@ interface IslandProps {
   /** Serializable props given to the component once mounted. */
   readonly props: Readonly<Record<string, unknown>>;
   readonly load?: IslandLoadStrategy;
+  /** Keyboard shortcut (`mod+k`) clicking the control of `shortcutAction`, mounting the island if needed. */
+  readonly shortcut?: { readonly keys: string; readonly action: string };
   /** Hides the fallback when JavaScript is unavailable, for controls that cannot work without it. */
   readonly requiresJavaScript?: boolean;
   /** Server-rendered fallback, replaced when the island mounts: it must work without JavaScript. */
@@ -25,6 +27,8 @@ export function Island(props: IslandProps) {
       attr:data-props={JSON.stringify(props.props)}
       attr:data-load={props.load ?? DEFAULT_LOAD_STRATEGY}
       attr:data-requires-js={props.requiresJavaScript ? "" : undefined}
+      attr:data-shortcut={props.shortcut?.keys}
+      attr:data-shortcut-action={props.shortcut?.action}
     >
       {props.children}
     </md-island>

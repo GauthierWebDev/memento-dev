@@ -158,12 +158,39 @@ async function mountIsland(
   if (clickedAction) liveControl(clickedAction)?.click();
 }
 
+/** Whether a key press matches a shortcut such as `mod+k` (mod: Command or Control). */
+function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean {
+  const [modifier, key] = shortcut.toLowerCase().split("+");
+  const hasModifier = modifier === "mod" ? event.metaKey || event.ctrlKey : false;
+  return hasModifier && event.key.toLowerCase() === key;
+}
+
+/**
+ * `data-shortcut` and `data-shortcut-action` on an island: the shortcut focuses
+ * then clicks the control of that action, which mounts the island first if
+ * needed (the click is then replayed on the live control).
+ */
+function bindShortcut(element: HTMLElement): void {
+  const { shortcut, shortcutAction } = element.dataset;
+  if (!(shortcut && shortcutAction)) return;
+
+  document.addEventListener("keydown", (event) => {
+    if (!matchesShortcut(event, shortcut)) return;
+    const control = element.querySelector<HTMLElement>(actionSelector(shortcutAction));
+    if (!control) return;
+    event.preventDefault();
+    control.focus();
+    control.click();
+  });
+}
+
 /** Mounts every island of the page according to its loading strategy. */
 export function mountIslands(options: MountIslandsOptions): void {
   for (const element of options.root.querySelectorAll<HTMLElement>(
     "md-island:not([data-scheduled])",
   )) {
     element.dataset.scheduled = "";
+    bindShortcut(element);
     const strategy = (element.dataset.load ?? DEFAULT_LOAD_STRATEGY) as IslandLoadStrategy;
 
     schedule(element, strategy, (trigger) => {

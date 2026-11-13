@@ -66,6 +66,7 @@ describe("MdxDocumentRepository", () => {
       description: "Gérer le state.",
       tags: ["React", "Frontend"],
       headings: hooksHeadings,
+      textSections: [],
       body: "hooks",
     });
   });

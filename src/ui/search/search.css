@@ -1,0 +1,83 @@
+/* Search: the header button (design system SearchField) and the palette. */
+@layer components {
+  .md-search-button {
+    @apply inline-flex h-[36px] items-center gap-2 rounded-sm border border-line-control bg-surface-sunken px-3 text-ink-subtle hover:text-ink;
+
+    @variant nav {
+      @apply w-[260px];
+    }
+  }
+
+  .md-search-button__label {
+    @apply sr-only;
+
+    @variant nav {
+      @apply not-sr-only flex-1 text-start text-[14px];
+    }
+  }
+
+  .md-search-button__shortcut {
+    @apply hidden;
+
+    @variant nav {
+      @apply inline-flex h-[22px] items-center rounded-xs border border-line-control border-b-2 bg-surface-raised px-[6px] font-mono text-ink text-kbd;
+    }
+  }
+
+  .md-search-dialog {
+    @apply mx-auto mt-[10vh] w-[min(640px,calc(100vw-2rem))] max-w-none overflow-hidden rounded-lg border-0 bg-surface p-0 text-ink shadow-pop;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.55);
+    }
+
+    & .md-search {
+      @apply flex h-[52px] items-center gap-2 border-line border-b px-4 text-ink-subtle;
+
+      & input {
+        @apply min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-subtle;
+
+        /* The native clear button looked like the close button. */
+        &::-webkit-search-cancel-button {
+          @apply appearance-none;
+        }
+      }
+    }
+  }
+
+  .md-search-dialog__shortcut {
+    @apply inline-flex h-[22px] items-center rounded-xs border border-line-control border-b-2 bg-surface-raised px-[6px] font-mono text-ink text-kbd;
+  }
+
+  .md-search-dialog__status {
+    @apply m-0 px-4 py-3 text-body-sm text-ink-muted;
+  }
+
+  .md-search-dialog__results {
+    @apply max-h-[60vh] overflow-y-auto p-2 pt-0;
+  }
+
+  .md-search-result {
+    @apply flex cursor-pointer flex-col gap-1 rounded-sm px-3 py-2;
+
+    &[aria-selected="true"] {
+      @apply bg-accent-soft shadow-[inset_2px_0_0_var(--md-accent)];
+    }
+
+    & mark {
+      @apply bg-transparent font-semibold text-accent-ink underline decoration-2 underline-offset-2;
+    }
+  }
+
+  .md-search-result__title {
+    @apply font-semibold text-[15px] text-ink;
+  }
+
+  .md-search-result__heading {
+    @apply font-normal text-ink-muted;
+  }
+
+  .md-search-result__excerpt {
+    @apply text-body-sm text-ink-muted;
+  }
+}

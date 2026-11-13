@@ -1,6 +1,7 @@
 import "@/ui/theme/app.css";
 import type { JSX } from "solid-js";
 import { Footer } from "@/ui/layout/Footer";
+import { SearchIsland } from "@/ui/search/SearchIsland";
 import { ThemeToggleIsland } from "@/ui/theme/ThemeToggleIsland";
 
 /** Frame of every page; each page renders its own <main id="contenu">. */
@@ -18,7 +19,10 @@ export default function Layout(props: { children?: JSX.Element }) {
           <a href="/" class="font-display text-[28px] text-ink leading-none">
             Memento <em class="text-bone-ink">Dev</em>
           </a>
-          <ThemeToggleIsland />
+          <div class="flex items-center gap-2">
+            <SearchIsland />
+            <ThemeToggleIsland />
+          </div>
         </div>
       </header>
       {props.children}

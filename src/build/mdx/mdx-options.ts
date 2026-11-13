@@ -7,6 +7,7 @@ import { recmaSolidDynamic } from "./recma-solid-dynamic";
 import { codeHighlightPlugin } from "./rehype-code-highlight";
 import { rehypeContentImages } from "./rehype-content-images";
 import { rehypeHeadings } from "./rehype-headings";
+import { rehypeTextSections } from "./rehype-text-sections";
 
 /**
  * MDX compilation for Solid: JSX is kept for vite-plugin-solid, and attributes and
@@ -21,6 +22,7 @@ export const mdxOptions = {
   remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }], remarkGfm],
   rehypePlugins: [
     rehypeHeadings,
+    rehypeTextSections,
     codeHighlightPlugin,
     [
       rehypeContentImages,

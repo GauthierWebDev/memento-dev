@@ -23,8 +23,18 @@ export interface DocumentMetadata {
   readonly image?: string | undefined;
 }
 
+/** Plain text of a document part, from one level-two or level-three heading to the next. */
+export interface TextSection {
+  /** Anchor of the heading; empty for the text before the first heading. */
+  readonly id: string;
+  readonly heading: string | undefined;
+  readonly text: string;
+}
+
 /** A document whose renderable body is left to the adapter (a component, a string…). */
 export interface Document<Body> extends DocumentMetadata {
   readonly headings: readonly Heading[];
+  /** Plain text split by section, for the search; absent when the source cannot provide it. */
+  readonly textSections?: readonly TextSection[];
   readonly body: Body;
 }
