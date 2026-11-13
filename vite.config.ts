@@ -20,6 +20,10 @@ export default defineConfig({
     vike(),
     vikeSolid({ extensions: [".mdx"] }),
   ],
+  // Server dependencies are bundled: the production image needs no node_modules.
+  ssr: {
+    noExternal: true,
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
