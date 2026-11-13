@@ -175,6 +175,9 @@ importers:
       solid-js:
         specifier: ^1.9.19
         version: 1.9.19
+      valibot:
+        specifier: ^1.5.0
+        version: 1.5.0(typescript@6.0.3)
       vike:
         specifier: ^0.4.270
         version: 0.4.270(hono@4.13.18)(srvx@1.0.8)(vite@8.3.8(@types/node@24.19.2))
@@ -1360,6 +1363,14 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
+  valibot@1.5.0:
+    resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   vike-solid@0.8.8:
     resolution: {integrity: sha512-TNv7pZqnkdCv4W2zlEDQmY695fijKwuZyI2wve76SoEa6kJ9TZMQShcCMsPNQ2d06+z5cyX5wsYss+nWyZCiig==}
     peerDependencies:
@@ -2487,6 +2498,10 @@ snapshots:
       browserslist: 4.29.5
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  valibot@1.5.0(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
 
   vike-solid@0.8.8(solid-js@1.9.19)(vike@0.4.270(hono@4.13.18)(srvx@1.0.8)(vite@8.3.8(@types/node@24.19.2)))(vite-plugin-solid@2.11.16(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(solid-js@1.9.19)(vite@8.3.8(@types/node@24.19.2))):
     dependencies:
