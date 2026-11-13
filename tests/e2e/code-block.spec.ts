@@ -5,7 +5,7 @@ const FIXTURE = "/e2e/composants";
 test.describe("code block", () => {
   test("is captioned with its file name and language", async ({ page }) => {
     await page.goto(FIXTURE);
-    const block = page.getByRole("figure").filter({ hasText: "App.tsx" });
+    const block = page.getByRole("figure").filter({ hasText: "Bonjour" });
 
     await expect(block.locator("figcaption")).toContainText("tsx");
   });
@@ -13,7 +13,7 @@ test.describe("code block", () => {
   test("copies its code and announces it", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto(FIXTURE);
-    const block = page.getByRole("figure").filter({ hasText: "App.tsx" });
+    const block = page.getByRole("figure").filter({ hasText: "Bonjour" });
 
     await block.getByRole("button", { name: "Copier le code" }).click();
 

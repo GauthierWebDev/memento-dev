@@ -3,6 +3,7 @@
 @import "./tokens.generated.css";
 @import "./code.css";
 @import "../content/prose.css";
+@import "../content/components.css";
 
 @layer base {
   html {

@@ -23,3 +23,50 @@ Un [lien interne](/), un [lien externe](https://developer.mozilla.org/fr/), du `
 | Outil | Rôle    |
 | ----- | ------- |
 | pnpm  | Paquets |
+
+## Onglets de code
+
+<CodeTabs label="Fichiers du composant">
+
+```tsx title="App.tsx"
+export const App = () => <TodoList />;
+```
+
+```tsx title="TodoList.tsx"
+export const TodoList = () => <ul />;
+```
+
+```css title="todo-list.css"
+ul { margin: 0; }
+```
+
+</CodeTabs>
+
+## Encadrés
+
+<Callout>Une note sans titre.</Callout>
+
+<Callout type="tip" title="Raccourci">Une astuce avec un titre.</Callout>
+
+<Callout type="warning" title="Pour aller plus loin" collapsible>
+Un contenu replié par défaut.
+</Callout>
+
+<Callout type="danger">Une perte de données possible.</Callout>
+
+## Procédure
+
+<Steps>
+
+1. **Installer Docker** : télécharge l'installateur.
+2. **Lancer le conteneur** : exécute `docker compose up`.
+
+</Steps>
+
+<Remember>
+
+- Un bloc de code se copie avec son bouton.
+- Les onglets se parcourent avec les flèches.
+- Un encadré porte toujours un mot et une icône.
+
+</Remember>

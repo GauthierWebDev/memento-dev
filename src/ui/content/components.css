@@ -1,0 +1,130 @@
+/* Design system content components: Callout, Remember, Steps and code tabs. */
+@layer components {
+  .md-callout {
+    --callout-color: var(--md-info);
+    --callout-soft: var(--md-info-soft);
+    @apply mb-4 grid grid-cols-[20px_1fr] gap-x-3 gap-y-1 rounded-md p-4 text-[15px] leading-6;
+    background: var(--callout-soft);
+    border: 1px solid color-mix(in srgb, var(--callout-color) 40%, transparent);
+
+    & .md-callout__icon {
+      @apply mt-[2px] size-[20px];
+      color: var(--callout-color);
+    }
+
+    & .md-callout__title {
+      @apply m-0 font-[650] text-[14px] leading-6;
+      color: var(--callout-color);
+    }
+
+    & .md-callout__body {
+      @apply col-start-2 text-ink;
+
+      & > :last-child {
+        @apply mb-0;
+      }
+    }
+  }
+
+  .md-callout--tip {
+    --callout-color: var(--md-tip);
+    --callout-soft: var(--md-tip-soft);
+  }
+
+  .md-callout--warning {
+    --callout-color: var(--md-warning);
+    --callout-soft: var(--md-warning-soft);
+  }
+
+  .md-callout--danger {
+    --callout-color: var(--md-danger);
+    --callout-soft: var(--md-danger-soft);
+  }
+
+  /* Collapsible callout: the summary spans the icon and title columns. */
+  details.md-callout {
+    & summary {
+      @apply col-span-2 flex cursor-pointer list-none items-center gap-3;
+
+      &::-webkit-details-marker {
+        @apply hidden;
+      }
+
+      &::after {
+        @apply ms-auto text-ink-subtle transition-transform content-['›'];
+      }
+    }
+
+    &[open] summary::after {
+      @apply rotate-90;
+    }
+
+    & .md-callout__body {
+      @apply mt-2;
+    }
+  }
+
+  .md-remember {
+    @apply relative mb-4 max-w-content rounded-lg bg-bone-soft px-5 pt-5 pb-4;
+    border: 1px solid color-mix(in srgb, var(--md-bone) 45%, transparent);
+
+    & .md-remember__head {
+      @apply mb-3 flex items-center gap-3;
+    }
+
+    & .md-remember__mark {
+      @apply grid size-[32px] shrink-0 place-items-center rounded-pill bg-bone text-on-bone;
+    }
+
+    & .md-remember__title {
+      @apply m-0 font-display text-bone-ink text-remember-title italic;
+    }
+
+    & :is(ul, ol) {
+      @apply m-0 list-none p-0;
+      counter-reset: remember;
+    }
+
+    & li {
+      @apply relative m-0 py-3 ps-[44px] text-[15px] text-ink leading-6;
+      counter-increment: remember;
+      border-top: 1px dashed color-mix(in srgb, var(--md-bone) 35%, transparent);
+
+      &::before {
+        @apply absolute top-3 left-0 w-[32px] text-center font-mono text-[13px] text-bone-ink leading-6;
+        content: counter(remember, decimal-leading-zero);
+      }
+    }
+  }
+
+  .md-steps > ol {
+    @apply m-0 list-none p-0;
+    counter-reset: step;
+
+    & > li {
+      @apply relative m-0 ps-[44px] pb-5;
+      counter-increment: step;
+
+      &::before {
+        @apply absolute top-0 left-0 grid size-[28px] place-items-center rounded-pill border border-line-control bg-surface-raised font-mono text-[13px] text-ink;
+        content: counter(step);
+      }
+
+      &:not(:last-child)::after {
+        @apply absolute top-[34px] bottom-[6px] left-[14px] w-px bg-line content-[''];
+      }
+    }
+  }
+
+  .md-tabs__list {
+    @apply mb-3 flex w-max max-w-full gap-[2px] overflow-x-auto rounded-sm bg-surface-raised p-[3px];
+  }
+
+  .md-tab {
+    @apply h-[30px] cursor-pointer whitespace-nowrap rounded-xs px-3 font-semibold text-[13px] text-ink-muted leading-5 hover:text-ink;
+
+    &[aria-selected="true"] {
+      @apply bg-surface text-ink shadow-[0_0_0_1px_var(--md-line)];
+    }
+  }
+}
