@@ -22,6 +22,10 @@ export default defineConfig({
         test: {
           name: "component",
           environment: "happy-dom",
+          // External scripts (such as the analytics one) are never fetched in tests.
+          environmentOptions: {
+            happyDOM: { settings: { handleDisabledFileLoadingAsSuccess: true } },
+          },
           include: ["src/**/*.test.tsx", "src/**/*.dom.test.ts"],
           setupFiles: ["./tests/setup/component.ts"],
         },
