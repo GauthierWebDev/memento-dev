@@ -83,5 +83,7 @@ docker compose -f compose.prod.yml up -d --build --remove-orphans
 - L'image (`Dockerfile`) sert les pages pré-rendues, les assets et l'application SSR avec Node.js 24, sous l'utilisateur `node`.
 - Le port publié sur l'hôte vient de `PORT` dans le `.env` du VPS ; le conteneur écoute sur 3000.
 - Les assets versionnés sont mis en cache un an, les pages sont revalidées à chaque visite (ETag) ; chaque réponse porte des en-têtes de sécurité.
+- Les pages HTML portent une Content-Security-Policy : leurs scripts inline sont autorisés par empreinte SHA-256, calculée à partir de chaque page servie. Un script inline ajouté au `<head>` est donc couvert sans configuration.
+- Le bundle serveur embarque ses dépendances : l'image ne contient pas de `node_modules`.
 - Secrets Gitea attendus : `SSH_PRIVATE_KEY`, `VPS_USER`, `VPS_HOST`, `VPS_PORT`, `VPS_PATH`.
 - Mesure d'audience : Umami, configuré par `VITE_UMAMI_SCRIPT_URL` et `VITE_UMAMI_WEBSITE_ID` (`.env.production`).
