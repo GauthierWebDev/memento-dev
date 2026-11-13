@@ -1,0 +1,28 @@
+{
+  "name": "memento-dev",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vike dev",
+    "build": "vike build",
+    "preview": "vike preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vikejs/hono": "^0.4.1",
+    "hono": "^4.13.18",
+    "solid-js": "^1.9.19",
+    "vike": "^0.4.270",
+    "vike-solid": "^0.8.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vite-plugin-solid": "^2.11.16"
+  }
+}
