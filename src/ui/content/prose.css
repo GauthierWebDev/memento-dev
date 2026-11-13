@@ -86,6 +86,10 @@
   .md-table-wrap {
     @apply mb-4 overflow-x-auto rounded-md border border-line bg-surface;
 
+    & caption {
+      @apply border-line border-b bg-surface-raised px-4 py-[10px] text-start text-eyebrow text-ink-subtle uppercase;
+    }
+
     & table {
       @apply w-full border-collapse text-body-sm;
     }
