@@ -134,6 +134,29 @@ describe("mountIslands", () => {
     expect(document.activeElement?.textContent).toBe("Vivant");
   });
 
+  test("enhances the server markup in place, without loading the renderer", async () => {
+    const loadRenderer = vi.fn(async () => renderer);
+    const enhanced: { element: HTMLElement; props: Record<string, unknown> }[] = [];
+    document.body.innerHTML = islandMarkup("load", '{"label":"Code"}');
+
+    mountIslands({
+      root: document,
+      registry: {
+        test: async () => ({
+          enhance: (element: HTMLElement, props: Record<string, unknown>) => {
+            enhanced.push({ element, props });
+          },
+        }),
+      },
+      loadRenderer,
+    });
+
+    await vi.waitFor(() => expect(enhanced).toHaveLength(1));
+    expect(enhanced[0]?.props).toEqual({ label: "Code" });
+    expect(document.querySelector("md-island button")).toHaveTextContent("Secours");
+    expect(loadRenderer).not.toHaveBeenCalled();
+  });
+
   test("keeps the fallback and reports an unknown island", async () => {
     const reportError = vi.fn();
     vi.stubGlobal("reportError", reportError);

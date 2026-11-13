@@ -4,7 +4,18 @@ import { DEFAULT_LOAD_STRATEGY, type IslandLoadStrategy } from "./load-strategy"
 // biome-ignore lint/suspicious/noExplicitAny: islands receive props parsed from JSON.
 export type IslandComponent = Component<any>;
 
-export type IslandRegistry = Readonly<Record<string, () => Promise<{ default: IslandComponent }>>>;
+/** Makes the server markup interactive in place, without any framework. */
+export type IslandEnhancer = (element: HTMLElement, props: Record<string, unknown>) => void;
+
+/**
+ * An island is either a Solid component replacing the server fallback, or an
+ * enhancer wiring behaviour onto the server markup.
+ */
+export type IslandModule =
+  | { readonly default: IslandComponent }
+  | { readonly enhance: IslandEnhancer };
+
+export type IslandRegistry = Readonly<Record<string, () => Promise<IslandModule>>>;
 
 /** Renders a component in place of the island fallback (see render-island.ts). */
 export type IslandRenderer = (
@@ -24,6 +35,10 @@ const INTERACTION_EVENTS = ["pointerover", "focusin", "touchstart"] as const;
 
 /** Attribute shared by a fallback control and its live counterpart. */
 const ACTION_ATTRIBUTE = "data-island-action";
+
+function actionSelector(action: string): string {
+  return `[${ACTION_ATTRIBUTE}="${CSS.escape(action)}"]`;
+}
 
 function actionOf(target: EventTarget | null): string | undefined {
   if (!(target instanceof Element)) return undefined;
@@ -113,15 +128,25 @@ async function mountIsland(
   if (!load) throw new Error(`Unknown island "${name}".`);
 
   const stopRecording = recordInteractions(element, trigger);
-  const [{ default: component }, render] = await Promise.all([load(), options.loadRenderer()]);
+  const module = await load();
   const props = JSON.parse(element.dataset.props ?? "{}") as Record<string, unknown>;
+
+  if ("enhance" in module) {
+    const { clickedAction } = stopRecording();
+    module.enhance(element, props);
+    element.dataset.mounted = "";
+    if (clickedAction) element.querySelector<HTMLElement>(actionSelector(clickedAction))?.click();
+    return;
+  }
+
+  const render = await options.loadRenderer();
   const { clickedAction, focusedAction } = stopRecording();
 
-  render(element, component, props);
+  render(element, module.default, props);
   element.dataset.mounted = "";
 
   const liveControl = (action: string) =>
-    element.querySelector<HTMLElement>(`[${ACTION_ATTRIBUTE}="${CSS.escape(action)}"]`);
+    element.querySelector<HTMLElement>(actionSelector(action));
 
   if (focusedAction) liveControl(focusedAction)?.focus();
   if (clickedAction) liveControl(clickedAction)?.click();
