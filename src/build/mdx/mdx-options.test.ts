@@ -28,4 +28,11 @@ describe("mdxOptions", () => {
     expect(code).toMatch(/export const frontmatter = \{\s*"?title"?: "Essai"/);
     expect(code).toContain("export const headings");
   });
+
+  test("serves local images through the content image component at the column widths", async () => {
+    const code = await compileToJsx("![Un MCD](./mcd.png)");
+
+    expect(code).toContain('import ContentImage from "@/ui/content/ContentImage";');
+    expect(code).toContain('"./mcd.png?w=380;760;1520&format=webp&as=img"');
+  });
 });

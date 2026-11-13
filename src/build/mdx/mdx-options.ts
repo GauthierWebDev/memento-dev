@@ -1,8 +1,10 @@
 import type { CompileOptions } from "@mdx-js/mdx";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
+import { CONTENT_IMAGE_WIDTHS } from "../../ui/content/content-image-sizes";
 import { recmaSolidDynamic } from "./recma-solid-dynamic";
 import { codeHighlightPlugin } from "./rehype-code-highlight";
+import { rehypeContentImages } from "./rehype-content-images";
 import { rehypeHeadings } from "./rehype-headings";
 
 /**
@@ -16,6 +18,16 @@ export const mdxOptions = {
   elementAttributeNameCase: "html",
   stylePropertyNameCase: "css",
   remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
-  rehypePlugins: [rehypeHeadings, codeHighlightPlugin],
+  rehypePlugins: [
+    rehypeHeadings,
+    codeHighlightPlugin,
+    [
+      rehypeContentImages,
+      {
+        widths: CONTENT_IMAGE_WIDTHS,
+        component: { name: "ContentImage", source: "@/ui/content/ContentImage" },
+      },
+    ],
+  ],
   recmaPlugins: [recmaSolidDynamic],
 } satisfies CompileOptions;
