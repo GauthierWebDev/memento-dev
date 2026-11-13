@@ -1,0 +1,10 @@
+# Production on the VPS: `docker compose -f compose.prod.yml up -d --build`.
+# The host port comes from PORT in .env (5500 on the VPS), the container listens on 3000.
+services:
+  memento:
+    container_name: memento-prod
+    build:
+      context: .
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
