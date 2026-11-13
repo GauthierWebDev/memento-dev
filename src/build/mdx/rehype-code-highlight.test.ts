@@ -41,6 +41,16 @@ describe("codeHighlightPlugin", () => {
     expect(html.match(/class="line highlighted"/g)).toHaveLength(1);
   });
 
+  test("asks for line numbers when the meta string says so", async () => {
+    const html = await toHtml("```js showLineNumbers\nconst first = 1;\n```");
+
+    expect(html).toMatch(/<pre[^>]* data-line-numbers/);
+  });
+
+  test("does not number the lines by default", async () => {
+    expect(await toHtml("```js\nconst first = 1;\n```")).not.toContain("data-line-numbers");
+  });
+
   test("renders a block without language as plain text", async () => {
     const html = await toHtml("```\n+++\n```");
 

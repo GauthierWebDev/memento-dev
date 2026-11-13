@@ -52,10 +52,29 @@
       @apply min-h-[23px] px-4;
     }
 
+    /* Line numbers: generated content, neither copied nor read aloud. */
+    .md-codeblock--numbered & {
+      counter-reset: line;
+
+      & .line {
+        @apply ps-0;
+        counter-increment: line;
+
+        &::before {
+          @apply me-4 inline-block w-[3ch] select-none ps-3 text-end text-ink-subtle;
+          content: counter(line) / "";
+        }
+      }
+    }
+
     & .line.highlighted {
       @apply bg-accent-soft shadow-[inset_2px_0_0_var(--md-accent)];
-      /* ink-subtle comments fall under 4.5:1 on accent-soft (RGAA 3.2). */
+      /* ink-subtle comments and line numbers fall under 4.5:1 on accent-soft (RGAA 3.2). */
       --shiki-token-comment: var(--md-ink-muted);
+
+      &::before {
+        @apply text-ink-muted;
+      }
     }
   }
 }

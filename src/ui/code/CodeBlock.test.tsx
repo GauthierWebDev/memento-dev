@@ -43,4 +43,16 @@ describe("CodeBlock", () => {
 
     expect(screen.getByRole("button", { name: "Copier le code" })).toBeInTheDocument();
   });
+
+  test("numbers its lines when asked", () => {
+    renderCodeBlock({ "data-language": "tsx", "data-line-numbers": "" });
+
+    expect(screen.getByRole("figure")).toHaveClass("md-codeblock--numbered");
+  });
+
+  test("does not number its lines by default", () => {
+    renderCodeBlock({ "data-language": "tsx" });
+
+    expect(screen.getByRole("figure")).not.toHaveClass("md-codeblock--numbered");
+  });
 });

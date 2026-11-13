@@ -33,15 +33,18 @@ const LANGUAGES: BundledLanguage[] = [
 ];
 
 const TITLE_META = /(?:^|\s)title="([^"]+)"/;
+const LINE_NUMBERS_META = /(?:^|\s)showLineNumbers(?:\s|$)/;
 
-/** Exposes the requested language and the optional `title="…"` meta on the <pre>. */
+/** Exposes the language and the optional `title="…"` and `showLineNumbers` meta on the <pre>. */
 const transformerCodeMetadata: ShikiTransformer = {
   name: "memento:code-metadata",
   pre(element) {
     element.properties["data-language"] = this.options.lang;
 
-    const title = TITLE_META.exec(this.options.meta?.__raw ?? "")?.[1];
+    const meta = this.options.meta?.__raw ?? "";
+    const title = TITLE_META.exec(meta)?.[1];
     if (title) element.properties["data-title"] = title;
+    if (LINE_NUMBERS_META.test(meta)) element.properties["data-line-numbers"] = "";
   },
 };
 
