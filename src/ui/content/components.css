@@ -206,4 +206,62 @@
       @apply m-0;
     }
   }
+
+  /* Quiz: a question callout whose choices become buttons. */
+  .md-quiz__choices {
+    @apply m-0 grid list-none gap-2 p-0;
+  }
+
+  ol.md-quiz__choices > li {
+    @apply m-0 flex items-baseline gap-2;
+  }
+
+  .md-quiz__letter {
+    @apply font-bold font-mono text-[13px];
+  }
+
+  .md-quiz__choice {
+    @apply flex w-full cursor-pointer items-baseline gap-2 rounded-sm border border-line-control bg-surface px-3 py-2 text-start text-ink transition-colors hover:bg-surface-raised;
+
+    &[aria-pressed="true"] {
+      @apply border-2;
+    }
+
+    [data-result="correct"] > & {
+      @apply border-tip bg-tip-soft;
+    }
+
+    [data-result="incorrect"] > & {
+      @apply border-danger bg-danger-soft;
+    }
+  }
+
+  .md-quiz__verdict {
+    @apply ms-auto shrink-0 font-semibold text-label;
+
+    [data-result="correct"] & {
+      @apply text-tip;
+    }
+
+    [data-result="incorrect"] & {
+      @apply text-danger;
+    }
+  }
+
+  .md-quiz__result {
+    @apply mt-3 mb-0 font-semibold empty:hidden;
+  }
+
+  .md-quiz__answer {
+    @apply mt-3;
+
+    & .md-quiz__solution {
+      @apply font-semibold;
+    }
+  }
+
+  .md-quiz__reveal {
+    @apply cursor-pointer font-semibold text-[13px];
+    color: var(--callout-color);
+  }
 }

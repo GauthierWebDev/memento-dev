@@ -3,6 +3,7 @@ import { CodeTabs } from "../code/CodeTabs";
 import { Callout } from "./Callout";
 import { ContentLink } from "./ContentLink";
 import { ContentTable } from "./ContentTable";
+import { Quiz } from "./Quiz";
 import { Remember } from "./Remember";
 import { ResourceCard, ResourceGrid } from "./ResourceCard";
 import { Steps } from "./Steps";
@@ -18,6 +19,7 @@ export const mdxComponents = {
   table: ContentTable,
   Callout,
   CodeTabs,
+  Quiz,
   Remember,
   ResourceCard,
   ResourceGrid,
