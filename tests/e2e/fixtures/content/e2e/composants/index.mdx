@@ -1,0 +1,25 @@
+---
+title: Composants de contenu
+description: Document de test qui utilise chaque composant de contenu, pour les tests de bout en bout.
+---
+
+## Blocs de code
+
+```tsx title="App.tsx" {2}
+import { render } from "solid-js/web";
+const App = () => <h1>Bonjour</h1>; // commentaire
+
+render(() => <App />, document.body);
+```
+
+```bash
+pnpm install
+```
+
+## Texte
+
+Un [lien interne](/), un [lien externe](https://developer.mozilla.org/fr/), du `code` et <kbd>Ctrl</kbd>.
+
+| Outil | Rôle    |
+| ----- | ------- |
+| pnpm  | Paquets |

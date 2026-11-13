@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "light", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
   ],
   webServer: {
-    command: `pnpm build && PORT=${PORT} pnpm start`,
+    command: `VITE_E2E_FIXTURES=true pnpm build && PORT=${PORT} pnpm start`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCi,
     timeout: 120_000,

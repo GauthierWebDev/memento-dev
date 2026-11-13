@@ -1,14 +1,36 @@
 import type { Component } from "solid-js";
+import type { DocumentRepository } from "../application/document-repository";
+import { CompositeDocumentRepository } from "./composite-document-repository";
 import { MdxDocumentRepository, type MdxModule } from "./mdx-document-repository";
 
 /** Compiled MDX content; `components` maps elements and author components to the UI. */
 export type DocumentBody = Component<{ components?: Readonly<Record<string, unknown>> }>;
 
-/** Wires the MDX files of the `content/` folder, through Vite's import.meta.glob. */
-export function createContentRepository(): MdxDocumentRepository<DocumentBody> {
+function siteDocuments(): DocumentRepository<DocumentBody> {
   return new MdxDocumentRepository<DocumentBody>({
     contentRoot: "/content",
     frontmatters: import.meta.glob("/content/**/index.mdx", { import: "frontmatter", eager: true }),
     loaders: import.meta.glob<MdxModule<DocumentBody>>("/content/**/index.mdx"),
   });
+}
+
+/** Documents exercising every component, served by the end-to-end test build only. */
+function fixtureDocuments(): DocumentRepository<DocumentBody> {
+  return new MdxDocumentRepository<DocumentBody>({
+    contentRoot: "/tests/e2e/fixtures/content",
+    frontmatters: import.meta.glob("/tests/e2e/fixtures/content/**/index.mdx", {
+      import: "frontmatter",
+      eager: true,
+    }),
+    loaders: import.meta.glob<MdxModule<DocumentBody>>("/tests/e2e/fixtures/content/**/index.mdx"),
+  });
+}
+
+/** Wires the MDX files of `content/`, through Vite's import.meta.glob. */
+export function createContentRepository(): DocumentRepository<DocumentBody> {
+  // Statically replaced by Vite: the fixtures are absent from the production bundle.
+  if (import.meta.env.VITE_E2E_FIXTURES === "true") {
+    return new CompositeDocumentRepository([siteDocuments(), fixtureDocuments()]);
+  }
+  return siteDocuments();
 }
