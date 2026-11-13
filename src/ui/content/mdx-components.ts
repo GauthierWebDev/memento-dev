@@ -4,6 +4,7 @@ import { Callout } from "./Callout";
 import { ContentLink } from "./ContentLink";
 import { ContentTable } from "./ContentTable";
 import { Remember } from "./Remember";
+import { ResourceCard, ResourceGrid } from "./ResourceCard";
 import { Steps } from "./Steps";
 import { Tab, Tabs } from "./Tabs";
 
@@ -18,6 +19,8 @@ export const mdxComponents = {
   Callout,
   CodeTabs,
   Remember,
+  ResourceCard,
+  ResourceGrid,
   Steps,
   Tab,
   Tabs,

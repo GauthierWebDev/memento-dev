@@ -141,4 +141,64 @@
       @apply bg-surface text-ink shadow-[0_0_0_1px_var(--md-line)];
     }
   }
+
+  /* Design system ResourceCard, in a grid. */
+  .md-grid {
+    @apply mb-5 grid list-none gap-4 p-0;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  ul.md-grid > li {
+    @apply m-0 flex;
+  }
+
+  .md-card {
+    --card-color: var(--md-accent);
+    @apply relative flex w-full flex-col gap-3 rounded-lg border border-line bg-surface p-5 text-ink no-underline transition-[border-color,translate] duration-150 hover:-translate-y-[2px] hover:border-line-control;
+
+    .md-prose & {
+      @apply text-ink no-underline;
+    }
+  }
+
+  .md-card--language {
+    --card-color: var(--md-cat-language);
+  }
+
+  .md-card--tech {
+    --card-color: var(--md-cat-tech);
+  }
+
+  .md-card--tool {
+    --card-color: var(--md-cat-tool);
+  }
+
+  .md-card--cert {
+    --card-color: var(--md-cat-cert);
+  }
+
+  .md-card--concept {
+    --card-color: var(--md-cat-concept);
+  }
+
+  .md-card__head {
+    @apply flex items-center gap-3;
+  }
+
+  .md-card__mono {
+    @apply grid size-[40px] shrink-0 place-items-center rounded-sm font-bold font-mono text-[15px] text-surface leading-none tracking-[-0.04em];
+    background: var(--card-color);
+  }
+
+  .md-card__title {
+    @apply text-h3;
+  }
+
+  .md-card__desc {
+    @apply text-body-sm text-ink-muted;
+
+    & > p {
+      @apply m-0;
+    }
+  }
 }
