@@ -4,6 +4,7 @@
 @import "./code.css";
 @import "../content/prose.css";
 @import "../content/components.css";
+@import "../layout/layout.css";
 
 @layer base {
   html {

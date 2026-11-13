@@ -1,7 +1,9 @@
 import "@/ui/theme/app.css";
 import type { JSX } from "solid-js";
+import { Footer } from "@/ui/layout/Footer";
 import { ThemeToggleIsland } from "@/ui/theme/ThemeToggleIsland";
 
+/** Frame of every page; each page renders its own <main id="contenu">. */
 export default function Layout(props: { children?: JSX.Element }) {
   return (
     <>
@@ -19,9 +21,8 @@ export default function Layout(props: { children?: JSX.Element }) {
           <ThemeToggleIsland />
         </div>
       </header>
-      <main id="contenu" tabindex="-1" class="mx-auto max-w-content px-5 py-8 focus:outline-none">
-        {props.children}
-      </main>
+      {props.children}
+      <Footer />
     </>
   );
 }
