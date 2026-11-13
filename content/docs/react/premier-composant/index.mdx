@@ -33,7 +33,7 @@ Pourquoi ? Déjà parce que la documentation officielle recommande désormais de
 
 Allez c'est parti, occupons-nous de notre premier composant React !
 
-```jsx title="Composant Button"
+```jsx title="Composant Button" showLineNumbers
 import React from "react";
 
 export function Button() {
@@ -56,7 +56,7 @@ Avant d'aller plus loin, décortiquons un peu ce code :
 
 C'est bien beau d'avoir un composant, mais maintenant il faut l'utiliser !
 
-```jsx title="Utilisation du composant Button"
+```jsx title="Utilisation du composant Button" showLineNumbers
 import { Button } from "./Button";
 import React from "react";
 
@@ -89,7 +89,7 @@ Imaginons ici que l'on veut rajouter :
 
 Avant de t'expliquer comment faire, je vais te montrer ce que ça donne pour son utilisation :
 
-```jsx title="Ajout de la prop onClick"
+```jsx title="Ajout de la prop onClick" showLineNumbers
 import { Button } from "./Button";
 import React from "react";
 
@@ -117,7 +117,7 @@ Mais alors, comment on fait pour récupérer ces props dans notre composant Butt
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 import React from "react";
 
 export function Button(props) {
@@ -125,7 +125,7 @@ export function Button(props) {
 }
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import React from "react";
 
 type ButtonProps = {

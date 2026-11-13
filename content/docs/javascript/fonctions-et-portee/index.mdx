@@ -137,7 +137,7 @@ Seules les variables déclarées avec `let` et `const` peuvent avoir une portée
 
 <CodeTabs>
 
-```js title="Exemple avec let"
+```js title="Exemple avec let" showLineNumbers
 let x = 10;
 
 if (true) {
@@ -148,7 +148,7 @@ if (true) {
 console.log(x); // 10
 ```
 
-```js title="Exemple avec const"
+```js title="Exemple avec const" showLineNumbers
 const x = 10;
 
 if (true) {
@@ -159,7 +159,7 @@ if (true) {
 console.log(x); // 10
 ```
 
-```js title="Exemple avec var"
+```js title="Exemple avec var" showLineNumbers
 var x = 10;
 
 if (true) {
@@ -265,7 +265,7 @@ Les trois mots-clés `var`, `let` et `const` peuvent être utilisés pour décla
 
 <CodeTabs>
 
-```js title="Exemple avec let"
+```js title="Exemple avec let" showLineNumbers
 let x = 10;
 		
 function example() {
@@ -285,7 +285,7 @@ console.log(x); // 10
 console.log(y); // ReferenceError: y is not defined
 ```
 
-```js title="Exemple avec const"
+```js title="Exemple avec const" showLineNumbers
 const x = 10;
 
 function example() {
@@ -306,7 +306,7 @@ console.log(x); // 10
 console.log(y); // ReferenceError: y is not defined
 ```
 
-```js title="Exemple avec var"
+```js title="Exemple avec var" showLineNumbers
 var x = 10;
 
 function example() {
@@ -349,21 +349,21 @@ Petit exemple pour illustrer ça :
 
 <CodeTabs>
 
-```js title="Exemple avec let"
+```js title="Exemple avec let" showLineNumbers
 console.log(x); // ReferenceError: Cannot access 'x' before initialization
 
 let x = 10;
 console.log(x); // 10
 ```
 
-```js title="Exemple avec const"
+```js title="Exemple avec const" showLineNumbers
 console.log(x); // ReferenceError: Cannot access 'x' before initialization
 
 const x = 10;
 console.log(x); // 10
 ```
 
-```js title="Exemple avec var"
+```js title="Exemple avec var" showLineNumbers
 console.log(x); // undefined
 
 var x = 10;

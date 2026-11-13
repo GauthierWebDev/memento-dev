@@ -67,7 +67,7 @@ Sans rentrer dans les détails de configuration d'une tâche cron, on va devoir 
 - **Le compte utilisateur** : qui va exécuter la tâche, généralement le compte de l'utilisateur qui a les droits d'accès à la base de données
 
 <Callout type="note" title={<>{"Exemple de script "}<code>{"bash"}</code>{" pour sauvegarder une base de données PostgreSQL"}</>}>
-  ```bash title="pg_cron.sh"
+  ```bash title="pg_cron.sh" showLineNumbers
 #!/bin/bash
 
 # Variables
@@ -88,7 +88,7 @@ pg_dump -U $DB_USER $DB_NAME > $BACKUP_DIR/$DB_NAME-$DATE.sql
 
   Une fois ce script créé, il suffira de le rendre exécutable et de le planifier dans une tâche cron pour automatiser la sauvegarde de ta base de données.
 
-  ```bash title="pg_cron_register.sh"
+  ```bash title="pg_cron_register.sh" showLineNumbers
 # Ouvrir le fichier de tâches cron
 crontab -e
 

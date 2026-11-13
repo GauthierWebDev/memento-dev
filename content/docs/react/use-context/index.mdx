@@ -11,7 +11,7 @@ Pour faire simple, imaginons une arborescence de plusieurs composants imbriqués
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 import { useState } from "react";
 
 const App = () => {
@@ -29,7 +29,7 @@ const B = ({ theme, setTheme }) => {
 };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import type { Dispatch, SetStateAction } from "react";
 
 import { useState } from "react";
@@ -67,7 +67,7 @@ On va donc préparer le terrain en créant un fichier `ThemeContext.jsx` _(ou `T
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 import { createContext } from "react";
 
 // On crée notre contexte, avec une valeur par défaut : un thème clair
@@ -77,7 +77,7 @@ const ThemeContext = createContext({
 });
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import type { Dispatch, SetStateAction } from "react";
 
 import { createContext } from "react";
@@ -117,7 +117,7 @@ Le `Consumer` est un composant qui va permettre de récupérer les données du c
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 import { useState } from "react";
 
 const App = () => {
@@ -131,7 +131,7 @@ const App = () => {
 };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import type { Theme } from "./ThemeContext";
 
 import { useState } from "react";
@@ -154,7 +154,7 @@ Cela permettra de simplifier l'arborescence de composants et de rendre le code p
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 import { createContext, useState } from "react";
 
 const ThemeContext = createContext({
@@ -171,7 +171,7 @@ const ThemeProvider = ({ children }) => {
 export { ThemeContext, ThemeProvider };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import type { ReactNode } from "react";
 
 import { createContext, useState } from "react";
@@ -205,7 +205,7 @@ export { ThemeContext, ThemeProvider };
 
 Et pour terminer, on va maintenant pouvoir directement imbriquer notre `ThemeProvider` dans notre `App` :
 
-```jsx title="App.jsx"
+```jsx title="App.jsx" showLineNumbers
 import { ThemeProvider } from "./ThemeContext";
 import A from "./A";
 
@@ -228,7 +228,7 @@ Et bien, il est temps de le mettre en pratique ! 😁
 Pour commencer, nous allons avoir besoin du hook `useContext` de React.  
 Ce hook va nous permettre de récupérer les données du contexte, et ce, directement dans nos composants.
 
-```jsx title="Utilisation du hook useContext"
+```jsx title="Utilisation du hook useContext" showLineNumbers
 import { ThemeContext } from "./ThemeContext";
 import { useContext } from "react";
 
@@ -262,7 +262,7 @@ On va se retrouver avec une arborescence de composants qui va devenir de plus en
 
 Et c'est ça, le **context hell**.
 
-```jsx title="Exemple de contexte imbriqué"
+```jsx title="Exemple de contexte imbriqué" showLineNumbers
 root.render(
   <StrictMode>
     <UserProvider>
@@ -340,7 +340,7 @@ Et si on créait un composant Providers qui va nous permettre de faire tout ça 
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 const Providers = ({ providers, children }) => {
   return (
     <>
@@ -352,7 +352,7 @@ const Providers = ({ providers, children }) => {
 };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 import type { ReactNode } from "react";
 
 type ProvidersProps = {

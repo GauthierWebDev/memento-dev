@@ -44,7 +44,7 @@ les contraintes d'intégrité, ainsi que les clés primaires et étrangères qui
 Une fois le MPD créé, il est possible de le traduire en **SQL** pour créer les tables dans le SGBD.
 Voici un exemple de code SQL pour créer les tables correspondantes au MPD ci-dessus :
 
-```sql title="Exemple de LDD"
+```sql title="Exemple de LDD" showLineNumbers
 CREATE TABLE "table_1" (
 	"id_table_1" INTEGER NOT NULL UNIQUE,
 	"column_2" VARCHAR(50) NOT NULL,
@@ -173,7 +173,7 @@ depuis [Looping](https://looping.fr/) !
 
 De notre côté, voici à quoi ressemble le LDD pour le MPD ci-dessus :
 
-```sql title="LDD final"
+```sql title="LDD final" showLineNumbers
 CREATE TABLE "musician" (
 	"id_musician" SERIAL NOT NULL,
 	"lastname" VARCHAR(30) NOT NULL,

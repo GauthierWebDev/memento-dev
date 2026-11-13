@@ -47,7 +47,7 @@ Parlons dans un premier temps de la signature d'un reducer :
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 const reducer = (state, action) => {
   switch (action.type) {
     case "TYPE_1":
@@ -60,7 +60,7 @@ const reducer = (state, action) => {
 };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 const reducer = (state: State, action: Action) => {
   switch (action.type) {
     case "TYPE_1":
@@ -94,7 +94,7 @@ On fera donc des `return` de l'état actuel avec les modifications nécessaires.
 
   Par exemple :
 
-  ```jsx title="Retour sans déversement de l'état"
+  ```jsx title="Retour sans déversement de l'état" showLineNumbers
 const initialState = { count: 0, message: "Hello" };
 
 const reducer = (state, action) => {
@@ -141,7 +141,7 @@ On peut maintenant définir notre reducer :
 
 <CodeTabs>
 
-```jsx title="JSX"
+```jsx title="JSX" showLineNumbers
 const reducer = (state, action) => {
   switch (action.type) {
     case "INCREMENT":
@@ -158,7 +158,7 @@ const reducer = (state, action) => {
 };
 ```
 
-```tsx title="TSX"
+```tsx title="TSX" showLineNumbers
 type State = {
   count: number;
 };
