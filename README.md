@@ -1,48 +1,47 @@
-Generated with [vike.dev/new](https://vike.dev/new) ([version 429](https://www.npmjs.com/package/create-vike/v/0.0.429)) using this command:
+# Memento Dev
 
-```sh
-bun create vike@latest --solid --tailwindcss --authjs --telefunc --fastify --eslint --prettier --biome
+> Souviens-toi que tu développeras.
+
+Synthèses et ressources open-source sur le développement informatique.
+
+## Stack
+
+- [Vike](https://vike.dev) + [SolidJS](https://www.solidjs.com) (SSR), serveur [Hono](https://hono.dev) déclaré dans `+server.ts`
+- [Tailwind CSS v4](https://tailwindcss.com), thème généré depuis le design system (`design/tokens.json`)
+- [Vitest](https://vitest.dev) (unitaires et composants), [Playwright](https://playwright.dev) + axe-core + html-validate (audit RGAA)
+- [Biome](https://biomejs.dev) pour le lint et le formatage
+- pnpm, Node.js 24
+
+## Commandes
+
+| Commande                      | Rôle                                                     |
+| ----------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                    | Serveur de développement                                 |
+| `pnpm build`                  | Build de production                                      |
+| `pnpm start`                  | Lance le serveur de production (`dist/server/index.mjs`) |
+| `pnpm lint` / `pnpm lint:fix` | Vérifie / corrige lint et formatage                      |
+| `pnpm typecheck`              | Vérification TypeScript                                  |
+| `pnpm test`                   | Tests unitaires et de composants                         |
+| `pnpm test:e2e`               | Audit RGAA de bout en bout (thèmes sombre et clair)      |
+| `pnpm verify`                 | Toutes les vérifications de la CI, en local              |
+
+## Organisation
+
+```
+design/            Sources du design system (tokens.json, fichiers de conception)
+src/
+├─ build/          Outillage de build (plugins Vite, génération du thème)
+├─ modules/        Domaines métier, en architecture hexagonale
+├─ pages/          Couche Vike : routes, layouts, hooks de données
+├─ server/         Application Hono
+└─ ui/             Composants et thème du design system
+tests/e2e/         Audit d'accessibilité et de validité HTML
 ```
 
-## Contents
+## Design system
 
-- [`/pages/+config.ts`](#pagesconfigts)
-- [Routing](#routing)
-- [`/pages/_error/+Page.jsx`](#pages_errorpagejsx)
-- [`/pages/+onPageTransitionStart.ts` and `/pages/+onPageTransitionEnd.ts`](#pagesonpagetransitionstartts-and-pagesonpagetransitionendts)
-- [SSR](#ssr)
-- [HTML Streaming](#html-streaming)
+Les couleurs, typographies, espacements, rayons et gabarits viennent de `design/tokens.json`. Le plugin `memento:design-tokens` les transforme en thème Tailwind (`src/ui/theme/tokens.generated.css`, non versionné) à chaque build et à chaque modification en développement.
 
-This app is ready to start. It's powered by [Vike](https://vike.dev) and [SolidJS](https://www.solidjs.com/guides/getting-started).
+Seuls les tokens du design system existent comme utilitaires : `bg-surface`, `text-ink-muted`, `text-body`, `p-5` (24 px, soit `space-5`), `w-sidebar`, `rounded-md`, `shadow-pop`… Le thème sombre est appliqué par défaut, le thème clair suit `prefers-color-scheme`, et l'attribut `data-theme` sur `<html>` force l'un ou l'autre.
 
-### `/pages/+config.ts`
-
-Such `+` files are [the interface](https://vike.dev/config) between Vike and your code. It defines:
-
-- A default [`<Layout>` component](https://vike.dev/Layout) (that wraps your [`<Page>` components](https://vike.dev/Page)).
-- A default [`title`](https://vike.dev/title).
-- Global [`<head>` tags](https://vike.dev/head-tags).
-
-### Routing
-
-[Vike's built-in router](https://vike.dev/routing) lets you choose between:
-
-- [Filesystem Routing](https://vike.dev/filesystem-routing) (the URL of a page is determined based on where its `+Page.jsx` file is located on the filesystem)
-- [Route Strings](https://vike.dev/route-string)
-- [Route Functions](https://vike.dev/route-function)
-
-### `/pages/_error/+Page.jsx`
-
-The [error page](https://vike.dev/error-page) which is rendered when errors occur.
-
-### `/pages/+onPageTransitionStart.ts` and `/pages/+onPageTransitionEnd.ts`
-
-The [`onPageTransitionStart()` hook](https://vike.dev/onPageTransitionStart), together with [`onPageTransitionEnd()`](https://vike.dev/onPageTransitionEnd), enables you to implement page transition animations.
-
-### SSR
-
-SSR is enabled by default. You can [disable it](https://vike.dev/ssr) for all your pages or only for some pages.
-
-### HTML Streaming
-
-You can enable/disable [HTML streaming](https://vike.dev/stream) for all your pages, or only for some pages while still using it for others.
+Un test vérifie, dans chaque thème, le contraste de tous les couples texte/fond prévus par le design system (RGAA 3.2 et 3.3).
