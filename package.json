@@ -21,9 +21,6 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
     "@vikejs/hono": "^0.4.1",
     "hono": "^4.13.18",
     "solid-js": "^1.9.19",
