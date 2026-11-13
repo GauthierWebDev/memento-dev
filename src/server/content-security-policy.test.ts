@@ -17,6 +17,14 @@ describe("inlineScriptHashes", () => {
     expect(inlineScriptHashes(html)).toEqual([sha256("console.log(1)"), sha256('var a = "<b>";')]);
   });
 
+  test("hashes inline speculation rules, which browsers check against script-src", () => {
+    const rules = '{"prefetch":[{"where":{"href_matches":"/*"}}]}';
+
+    expect(inlineScriptHashes(`<script type="speculationrules">${rules}</script>`)).toEqual([
+      sha256(rules),
+    ]);
+  });
+
   test("skips external scripts and data blocks such as JSON-LD", () => {
     const html = `<script src="/assets/app.js" type="module" async></script><script type="application/ld+json">{"@type":"WebSite"}</script>`;
 

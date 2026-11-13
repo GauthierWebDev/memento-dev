@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
 import type { ServerMiddleware } from "./response-headers";
 
-/** Inline scripts: no src attribute, and an executable type (JSON-LD data blocks are not). */
+/** Inline scripts: no src attribute, and a type checked against script-src (JSON-LD data blocks are not). */
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 const EXECUTABLE_TYPE =
-  /\btype\s*=\s*["']?(?:module|text\/javascript|application\/javascript)["']?/i;
+  /\btype\s*=\s*["']?(?:module|text\/javascript|application\/javascript|speculationrules)["']?/i;
 
 function isExecutableInline(attributes: string): boolean {
   if (/\bsrc\s*=/i.test(attributes)) return false;
