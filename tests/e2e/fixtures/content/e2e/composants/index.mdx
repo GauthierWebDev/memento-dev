@@ -1,0 +1,96 @@
+---
+title: Composants de contenu
+description: Document de test qui utilise chaque composant de contenu, pour les tests de bout en bout.
+---
+
+## Blocs de code
+
+```tsx title="App.tsx" {2} showLineNumbers
+import { render } from "solid-js/web";
+const App = () => <h1>Bonjour</h1>; // commentaire
+
+render(() => <App />, document.body);
+```
+
+```bash
+pnpm install
+```
+
+## Texte
+
+Un [lien interne](/), un [lien externe](https://developer.mozilla.org/fr/), du `code` et <kbd>Ctrl</kbd>.
+
+| Outil | Rôle    |
+| ----- | ------- |
+| pnpm  | Paquets |
+
+## Onglets de code
+
+<CodeTabs label="Fichiers du composant">
+
+```tsx title="App.tsx"
+export const App = () => <TodoList />;
+```
+
+```tsx title="TodoList.tsx"
+export const TodoList = () => <ul />;
+```
+
+```css title="todo-list.css"
+ul { margin: 0; }
+```
+
+</CodeTabs>
+
+<Tabs label="Analogies du DOM">
+  <Tab label="Livre">
+    Le **document** est le livre, les **éléments** ses chapitres.
+  </Tab>
+  <Tab label="Arbre">
+    Les branches sont les **éléments**, le tronc est le **document**.
+  </Tab>
+</Tabs>
+
+## Encadrés
+
+<Callout>Une note sans titre.</Callout>
+
+<Callout type="tip" title="Raccourci">Une astuce avec un titre.</Callout>
+
+<Callout type="warning" title="Pour aller plus loin" collapsible>
+Un contenu replié par défaut.
+</Callout>
+
+<Callout type="question" title="Pourquoi un hook commence-t-il par use ?">
+Pour que les outils reconnaissent ses règles d'appel.
+</Callout>
+
+<Callout type="danger">Une perte de données possible.</Callout>
+
+## Ressources
+
+<ResourceGrid>
+  <ResourceCard href="/e2e/sommaire" title="Sommaire">
+    Document de test dont les sections alimentent le sommaire.
+  </ResourceCard>
+  <ResourceCard href="/e2e" title="Fixtures" monogram="Fx" category="concept">
+    Introduction des documents de test.
+  </ResourceCard>
+</ResourceGrid>
+
+## Procédure
+
+<Steps>
+
+1. **Installer Docker** : télécharge l'installateur.
+2. **Lancer le conteneur** : exécute `docker compose up`.
+
+</Steps>
+
+<Remember>
+
+- Un bloc de code se copie avec son bouton.
+- Les onglets se parcourent avec les flèches.
+- Un encadré porte toujours un mot et une icône.
+
+</Remember>

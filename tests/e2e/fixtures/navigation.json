@@ -1,0 +1,16 @@
+[
+  {
+    "label": "Tests de bout en bout",
+    "items": [
+      {
+        "label": "Fixtures",
+        "href": "/e2e",
+        "children": [
+          { "label": "Introduction", "href": "/e2e" },
+          { "label": "Composants", "href": "/e2e/composants" },
+          { "label": "Sommaire", "href": "/e2e/sommaire" }
+        ]
+      }
+    ]
+  }
+]

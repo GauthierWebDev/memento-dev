@@ -1,0 +1,80 @@
+/*
+ * Build-time syntax highlighting (Shiki css-variables theme) bound to the design
+ * system syntax tokens, so code blocks follow the active theme without JavaScript.
+ */
+:root {
+  --shiki-foreground: var(--md-syn-plain);
+  --shiki-background: var(--md-surface-sunken);
+  --shiki-token-keyword: var(--md-syn-keyword);
+  --shiki-token-string: var(--md-syn-string);
+  --shiki-token-string-expression: var(--md-syn-string);
+  --shiki-token-function: var(--md-syn-function);
+  --shiki-token-constant: var(--md-syn-number);
+  --shiki-token-comment: var(--md-syn-comment);
+  --shiki-token-parameter: var(--md-syn-plain);
+  --shiki-token-punctuation: var(--md-syn-plain);
+  --shiki-token-link: var(--md-accent-ink);
+}
+
+/* Design system CodeBlock. */
+@layer components {
+  .md-codeblock {
+    @apply mb-4 overflow-hidden rounded-md border border-line bg-surface-sunken;
+  }
+
+  .md-codeblock__bar {
+    @apply flex h-[40px] items-center gap-2 border-line border-b bg-surface-raised ps-4 pe-2 font-mono text-[13px] text-ink-muted leading-5;
+  }
+
+  .md-codeblock__lang {
+    @apply text-eyebrow text-ink-subtle uppercase;
+  }
+
+  .md-codeblock__title {
+    @apply min-w-0 flex-1 truncate;
+  }
+
+  .md-copy {
+    @apply inline-flex size-[28px] items-center justify-center rounded-sm text-ink-subtle hover:bg-surface hover:text-ink data-copied:text-accent-ink;
+  }
+
+  .md-codeblock pre {
+    @apply m-0 overflow-x-auto py-3 font-mono text-code;
+    /* Learners copy what they read: "=>" must not be drawn as an arrow glyph. */
+    font-variant-ligatures: none;
+
+    & code {
+      /* One grid row per line: the newlines between lines are ignored for layout. */
+      @apply grid;
+    }
+
+    & .line {
+      @apply min-h-[23px] px-4;
+    }
+
+    /* Line numbers: generated content, neither copied nor read aloud. */
+    .md-codeblock--numbered & {
+      counter-reset: line;
+
+      & .line {
+        @apply ps-0;
+        counter-increment: line;
+
+        &::before {
+          @apply me-4 inline-block w-[3ch] select-none ps-3 text-end text-ink-subtle;
+          content: counter(line) / "";
+        }
+      }
+    }
+
+    & .line.highlighted {
+      @apply bg-accent-soft shadow-[inset_2px_0_0_var(--md-accent)];
+      /* ink-subtle comments and line numbers fall under 4.5:1 on accent-soft (RGAA 3.2). */
+      --shiki-token-comment: var(--md-ink-muted);
+
+      &::before {
+        @apply text-ink-muted;
+      }
+    }
+  }
+}
