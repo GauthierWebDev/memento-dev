@@ -1,0 +1,27 @@
+/*
+ * Build-time syntax highlighting (Shiki css-variables theme) bound to the design
+ * system syntax tokens, so code blocks follow the active theme without JavaScript.
+ */
+:root {
+  --shiki-foreground: var(--md-syn-plain);
+  --shiki-background: var(--md-surface-sunken);
+  --shiki-token-keyword: var(--md-syn-keyword);
+  --shiki-token-string: var(--md-syn-string);
+  --shiki-token-string-expression: var(--md-syn-string);
+  --shiki-token-function: var(--md-syn-function);
+  --shiki-token-constant: var(--md-syn-number);
+  --shiki-token-comment: var(--md-syn-comment);
+  --shiki-token-parameter: var(--md-syn-plain);
+  --shiki-token-punctuation: var(--md-syn-plain);
+  --shiki-token-link: var(--md-accent-ink);
+}
+
+@layer components {
+  pre.shiki {
+    @apply overflow-x-auto rounded-md p-4 font-mono text-code;
+  }
+
+  pre.shiki .line.highlighted {
+    @apply -mx-4 inline-block w-[calc(100%+2rem)] border-l-2 border-accent bg-accent-soft px-4;
+  }
+}
