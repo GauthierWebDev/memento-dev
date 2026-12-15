@@ -61,4 +61,14 @@ if ! curl -sI "http://localhost:$PORT/$asset" | grep -qi "cache-control:.*immuta
 fi
 
 docker exec "$CONTAINER" nginx -t >/dev/null 2>&1 || { echo "ÉCHEC nginx -t"; failures=$((failures + 1)); }
+
+# Le bloc server de production doit être valide tel quel, avant certbot.
+if docker run --rm \
+	-v "$ROOT/deploy/nginx/memento-dev.conf:/etc/nginx/conf.d/default.conf:ro" \
+	-v "$ROOT/deploy/nginx/memento-dev.rules.conf:/etc/nginx/sites-available/memento-dev.rules.conf:ro" \
+	nginx:stable-alpine nginx -t >/dev/null 2>&1; then
+	echo "ok    bloc server de production valide (nginx -t)"
+else
+	echo "ÉCHEC bloc server de production invalide"; failures=$((failures + 1))
+fi
 [ "$failures" -eq 0 ] && echo "Règles nginx : tout est conforme." || { echo "$failures échec(s)"; exit 1; }

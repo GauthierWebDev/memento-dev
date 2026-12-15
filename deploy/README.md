@@ -5,15 +5,22 @@ Nginx tourne directement sur l'hôte, avec des certificats certbot.
 
 ## Première installation
 
-1. Copier les deux fichiers de configuration :
+1. Copier les deux fichiers de configuration et activer le site :
    ```sh
    sudo cp deploy/nginx/memento-dev.conf deploy/nginx/memento-dev.rules.conf /etc/nginx/sites-available/
    sudo ln -s /etc/nginx/sites-available/memento-dev.conf /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
    ```
-2. Obtenir les certificats : `sudo certbot --nginx -d memento-dev.fr -d www.memento-dev.fr`.
-3. Vérifier puis recharger : `sudo nginx -t && sudo systemctl reload nginx`.
-
-`http2 on;` demande nginx 1.25.1 ou plus récent. Sur une version plus ancienne, remplacer par `listen 443 ssl http2;`.
+2. Obtenir les certificats ; certbot ajoute le bloc HTTPS et la redirection depuis HTTP :
+   ```sh
+   sudo certbot --nginx -d memento-dev.fr -d www.memento-dev.fr --redirect
+   ```
+3. Dans le bloc `listen 443` créé par certbot, ajouter une origine unique (www vers le domaine nu) et HSTS :
+   ```nginx
+   if ($host = www.memento-dev.fr) { return 301 https://memento-dev.fr$request_uri; }
+   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+   ```
+   puis `sudo nginx -t && sudo systemctl reload nginx`.
 
 ## Mise en ligne d'une version
 
