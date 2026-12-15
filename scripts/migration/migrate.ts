@@ -135,7 +135,9 @@ function assertProsePreserved(route: string, originalBody: string, migratedBody:
 		if (found === -1) throw new Error(`${route} : ligne perdue ou modifiée → ${line}`);
 		cursor = found + 1;
 	}
-	for (const snippet of Object.values(tabs).flat()) {
+	// Seuls les onglets utilisés par la page sont vérifiés : un tabs.tsx peut en définir d'autres.
+	const usedKeys = [...originalBody.matchAll(/<tabs\.(\w+)\s*\/>/g)].map((match) => match[1] ?? "");
+	for (const snippet of usedKeys.flatMap((key) => tabs[key] ?? [])) {
 		const codePresent = (code: string) => ["", "  ", "    "].some((indent) => migratedBody.includes(indentLines(code, indent)));
 		if ("code" in snippet && !codePresent(snippet.code)) throw new Error(`${route} : code de l'onglet « ${snippet.name} » altéré`);
 		if ("children" in snippet) {
