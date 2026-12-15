@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import Footer from "../components/layout/Footer.astro";
+import ConsentBanner from "../components/layout/ConsentBanner.astro";
 import Header from "../components/layout/Header.astro";
 import { canonicalUrl, serializeJsonLd } from "../domain/seo";
 import { SITE_NAME } from "../site";
@@ -67,6 +68,7 @@ const hasAside = Astro.slots.has("aside");
 			{hasAside && <slot name="aside" />}
 		</div>
 		<Footer />
+		<ConsentBanner />
 	</body>
 </html>
 

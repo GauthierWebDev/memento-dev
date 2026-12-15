@@ -10,6 +10,7 @@ import { REPOSITORY_URL } from "../../site";
 		<ul>
 			<li><a href="/mentions-legales">Mentions légales</a></li>
 			<li><a href="/politique-de-confidentialite">Politique de confidentialité</a></li>
+			<li><button type="button" class="footer-button" data-consent-manage hidden>Gérer les statistiques</button></li>
 		</ul>
 	</nav>
 </footer>
@@ -28,6 +29,16 @@ import { REPOSITORY_URL } from "../../site";
 
 	.site-footer p {
 		margin: 0;
+	}
+
+	.footer-button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	.site-footer ul {
