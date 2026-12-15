@@ -1,0 +1,14 @@
+flowchart TB
+  accTitle: Schéma MVC pour une application web basique
+  client[Client]
+  subgraph serveur [Serveur]
+    controleur[Contrôleur]
+    modeles[Modèles]
+    vues[Vues]
+  end
+  client -->|1| controleur
+  controleur -->|2| modeles
+  modeles -->|3| controleur
+  controleur -->|4| vues
+  vues -->|5| controleur
+  controleur -->|6| client

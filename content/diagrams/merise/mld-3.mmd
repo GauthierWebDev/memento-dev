@@ -1,0 +1,7 @@
+flowchart LR
+  accTitle: Exemple de MLD avec relation Many to Many
+  musician_participates_event["<div class='table'><b>musician_participates_event</b><hr><i><u>#event_id</u></i><br><i><u>#musician_id</u></i></div>"]
+  event["<div class='table'><b>event</b><hr><b><u>id_event</u></b><br>datetime<br>location</div>"]
+  musician["<div class='table'><b>musician</b><hr><b><u>id_musician</u></b><br>lastname<br>firstname<br>instruments<br><b>email</b><br>password</div>"]
+  musician_participates_event --> event
+  musician_participates_event --> musician

@@ -1,0 +1,7 @@
+flowchart BT
+  accTitle: Exemple de MLD avec relation One to Many
+  event["<div class='table'><b>event</b><hr><b><u>id_event</u></b><br>datetime<br>location</div>"]
+  concert["<div class='table'><b>concert</b><hr><b><u>id_concert</u></b><br>price<br><i>#event_id</i></div>"]
+  rehearsal["<div class='table'><b>rehearsal</b><hr><b><u>id_rehearsal</u></b><br><i>#event_id</i></div>"]
+  concert --> event
+  rehearsal --> event

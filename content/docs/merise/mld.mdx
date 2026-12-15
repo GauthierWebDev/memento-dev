@@ -45,7 +45,7 @@ On a ici un MCD qui représente trois **entités** :
 À partir de ce MCD, on va pouvoir créer un MLD.  
 Voici à quoi il ressemble :
 
-![Exemple de MLD](/images/merise/mld-basic.webp)
+<Diagram name="merise/mld-basic" />
 
 On a ici un MLD qui représente trois **tables** :
 - **table_1**
@@ -100,7 +100,7 @@ Les seules choses que nous avons à faire sont :
 
 Voici donc les tables et colonnes que l'on obtient :
 
-![Exemple de MLD sans relations](/images/merise/mld-1.webp)
+<Diagram name="merise/mld-1" />
 
 Pour l'instant, on a juste remplacé les **entités** par des **tables** et les **attributs** par des **colonnes**. Il nous reste plus qu'à ajouter les **clés primaires** et les **clés étrangères** !
 
@@ -134,7 +134,7 @@ Dans notre cas, on a une relation **One to Many** entre **Événement** et l'hé
 
 On va donc ajouter une **clé étrangère** dans les tables **concert** et **rehearsal** qui va faire référence à la **clé primaire** de la table **event**.
 
-![Exemple de MLD avec relation One to Many](/images/merise/mld-2.webp)
+<Diagram name="merise/mld-2" />
 
 Et là : tu remarqueras que les **clés étrangères** sont en italique et sont préfixées par un `#` !  
 
@@ -155,7 +155,7 @@ Cette table se caractérise par :
   - Deux colonnes qui vont faire référence aux **clés primaires** des deux tables qu'elle relie
   - Les potentielles autres colonnes qui sont spécifiques à la relation
 
-![Exemple de MLD avec relation Many to Many](/images/merise/mld-3.webp)
+<Diagram name="merise/mld-3" />
 
 Ici, nous avons une relation **Many to Many** entre les tables **musician** et **event**.  
 Une table de jointure a donc été créée, qui s'appelle `musician_participates_event`.
@@ -185,7 +185,7 @@ Cette relation est définie avec une cardinalité **0,1** - **0,N**.
 On appliquera la même logique que pour une relation **One to Many** que l'on a vu plus haut.  
 On retrouvera donc une **clé étrangère** dans la table **table_3** qui va faire référence à la **clé primaire** de la même table.
 
-![Exemple de MLD avec relation réflexive](/images/merise/mld-4.webp)
+<Diagram name="merise/mld-4" />
 
 ### 🎉 MLD final
 
@@ -194,7 +194,7 @@ Oui, pour de vrai 😁
 
 Voici à quoi il ressemble :
 
-![Exemple de MLD final](/images/merise/mld-5.webp)
+<Diagram name="merise/mld-5" />
 
 ## MLD et MRD
 

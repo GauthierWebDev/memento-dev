@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Exemple de MLD
+  table_1["<div class='table'><b>table_1</b><hr><b><u>id_table_1</u></b><br>column_2<br>column_3<br><i>#table_3_id</i></div>"]
+  table_1_contains_table_2["<div class='table'><b>table_1_contains_table_2</b><hr><i><u>#table_1_id</u></i><br><i><u>#table_2_id</u></i></div>"]
+  table_2["<div class='table'><b>table_2</b><hr><b><u>id_table_2</u></b><br>column_2<br>column_3</div>"]
+  table_3["<div class='table'><b>table_3</b><hr><b><u>id_table_3</u></b><br>column_2<br>column_3<br><i>#table_3_id</i></div>"]
+  table_1_contains_table_2 --> table_1
+  table_1_contains_table_2 --> table_2
+  table_1 --> table_3
+  table_3 --> table_3
