@@ -77,19 +77,20 @@ test.describe("Accueil", () => {
 
 	test("liste trois dernières documentations, étiquetées par techno, avec horloge et sans flèche", async ({ page }) => {
 		await page.goto("/");
-		const latest = page.getByRole("region", { name: "Dernières documentations" }).getByRole("listitem");
+		const latest = page.getByRole("region", { name: "Dernières documentations" }).locator(".doc-item");
 		await expect(latest).toHaveCount(3);
 		const first = latest.first();
-		await expect(first).toContainText(/\d+ min de lecture · Mis à jour le/);
+		// Temps de lecture et date de mise à jour sur deux lignes distinctes, chacune avec son icône.
+		await expect(first.locator(".doc-item-meta li")).toHaveText([/^\d+ min de lecture$/, /^Mis à jour le \d+ \S+ \d{4}$/]);
 		await expect(first.locator(".techno-tag")).toHaveText(/^(HTML|JavaScript|React|Merise)$/);
-		// Seule l'horloge du temps de lecture : pas de flèche.
-		await expect(first.locator("svg[aria-hidden='true']")).toHaveCount(1);
+		// L'horloge et le calendrier, mais pas de flèche.
+		await expect(first.locator("svg[aria-hidden='true']")).toHaveCount(2);
 	});
 
 	test("allume les dernières documentations d'une lueur de la couleur de leur techno", async ({ page }) => {
 		await page.goto("/");
 		await page.getByRole("button", { name: "Refuser" }).click();
-		const card = page.getByRole("region", { name: "Dernières documentations" }).getByRole("listitem").first();
+		const card = page.getByRole("region", { name: "Dernières documentations" }).locator(".doc-item").first();
 		const tagColor = await card.locator(".techno-tag").evaluate((element) => getComputedStyle(element).backgroundColor);
 		// La bordure prend au survol la couleur de l'étiquette (canaux 0-255 contre 0-1, au centième près).
 		const tagChannels = (tagColor.match(/\d+/g) ?? []).slice(0, 3).map((channel) => Number(channel) / 255);
