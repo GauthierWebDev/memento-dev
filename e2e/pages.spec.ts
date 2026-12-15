@@ -51,6 +51,17 @@ test.describe("Accueil", () => {
 		}
 	});
 
+	test("fait monter le reflet des séries progressivement au survol", async ({ page }) => {
+		await page.goto("/");
+		await page.getByRole("button", { name: "Refuser" }).click();
+		const card = page.getByRole("region", { name: "Séries à suivre" }).getByRole("listitem").first();
+		expect(await card.evaluate((element) => getComputedStyle(element).transitionProperty)).toContain("--edge-glow");
+		const edge = () => card.evaluate((element) => getComputedStyle(element).getPropertyValue("--edge-glow"));
+		const resting = await edge();
+		await card.hover();
+		await expect.poll(edge).not.toBe(resting);
+	});
+
 	test("annonce le Back-end à venir, sans lien vers une page vide", async ({ page }) => {
 		await page.goto("/");
 		const backEnd = page.locator(".domain-card").filter({ has: page.getByRole("heading", { name: "Back-end", exact: true }) });

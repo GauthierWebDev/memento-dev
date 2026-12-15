@@ -359,12 +359,20 @@ const sectionCards = [
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	}
 
+	/* Déclarée en couleur pour que la transition du reflet soit progressive. */
+	@property --edge-glow {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: transparent;
+	}
+
 	.series-card {
 		--edge-glow: color-mix(in srgb, var(--color-accent-text) 30%, var(--color-border));
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
 		padding: var(--space-4);
+		transition: --edge-glow 0.3s;
 	}
 
 	/* Reflet discret sur les bords haut et bas : il part juste après l'arrondi gauche et s'estompe vers la droite. */
@@ -410,7 +418,9 @@ const sectionCards = [
 	.series-card :global(.series-arrow) {
 		flex: none;
 		color: var(--color-text-muted);
-		transition: translate 0.2s;
+		transition:
+			translate 0.3s,
+			color 0.3s;
 	}
 
 	.series-card:hover :global(.series-arrow),
@@ -420,6 +430,7 @@ const sectionCards = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.series-card,
 		.series-card :global(.series-arrow) {
 			transition: none;
 		}
