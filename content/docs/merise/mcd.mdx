@@ -30,7 +30,7 @@ On devra également indiquer les **cardinalités** de chaque relation entre les 
 Tout comme le dictionnaire de données, ce schéma doit rester compréhensible par le client.  
 Il doit donc être le plus simple possible, et ne pas contenir de détails techniques.
 
-Pour ce schéma _(ainsi que les suivants)_, on va utiliser le logiciel **Looping**.
+Pour ce schéma _(ainsi que les suivants)_, on va utiliser le logiciel **[ModelIt](https://github.com/GauthierWebDev/modelit)**.
 
 ## Définitions
 
@@ -46,9 +46,9 @@ C'est tout un lexique à apprendre, mais pas de panique tu vas vite t'y habituer
 ## Exemple de MCD
 
 Forcément, les définitions sans donner un exemple ça n'aide pas beaucoup à comprendre...  
-Voici un petit exemple tout simple de MCD pour illustrer tout ça :
+Voici un exemple volontairement abstrait, juste pour mettre un nom sur chaque élément _(on passera au concret juste après !)_ :
 
-![Exemple de MCD](/images/merise/mcd-basic.webp)
+<ModelDiagram name="merise/mcd-termes" alt="Exemple abstrait de MCD : trois entités reliées par les relations Contenir, Posséder et Diriger" />
 
 On a ici un MCD qui représente trois **entités** :
 
@@ -96,14 +96,17 @@ Une cardinalité est définie par deux valeurs :
 
 On va donc avoir des cardinalités de la forme : **X,Y**.
 
-Toujours dans l'exemple précédent, on comprend donc que :
+Pour que ce soit plus parlant, prenons deux relations de l'application bancaire que l'on va modéliser juste après :
 
-- **Entité 1** peut contenir entre 0 et N **Entité 2**
-- **Entité 2** peut être contenue entre 0 et N **Entité 1**
-- **Entité 1** doit posséder 1 et 1 seule **Entité 3**
-- **Entité 3** peut être possédée entre 0 et N **Entité 1**
-- **Entité 3** peut diriger entre 0 et N **Entité 3**
-- **Entité 3** peut être dirigée par 0 ou 1 **Entité 3**
+- **Agence** 0,N - Gérer - 1,1 **Client**
+- **Client** 1,N - Détenir - 1,N **Compte**
+
+On comprend donc que :
+
+- Une **agence** peut gérer entre 0 et N **clients** _(une agence qui vient d'ouvrir n'en a encore aucun)_
+- Un **client** doit être géré par 1 et 1 seule **agence**
+- Un **client** doit détenir entre 1 et N **comptes**
+- Un **compte** doit être détenu par 1 à N **clients** _(à plusieurs, c'est un compte joint)_
 
 <Callout type="note" title="Les différentes valeurs">
   La plupart du temps, nous allons retrouver les valeurs suivantes :
@@ -130,11 +133,15 @@ sans avoir à créer une nouvelle entité.
 
 ### Situation concrète
 
-Prenons un exemple concret avec une entité **Catégorie**.  
-Si l'on souhaite qu'une catégorie puisse regrouper plusieurs sous-catégories _(et que ces sous-catégories puissent elles-mêmes regrouper d'autres sous-catégories)_,
-on va créer une relation réflexive entre la catégorie et elle-même.
+Prenons le programme de parrainage de notre banque : un **client** peut parrainer d'autres **clients**, et il peut lui-même avoir été parrainé par un autre **client**.
 
-De cette manière, on va pouvoir créer une hiérarchie entre les catégories.
+Plutôt que de créer une entité **Parrain** qui contiendrait exactement les mêmes attributs que **Client**,
+on va créer une relation réflexive **"Parrainer"** entre le client et lui-même :
+
+- Un **client** peut parrainer entre 0 et N **clients**
+- Un **client** peut être parrainé par 0 ou 1 **client**
+
+Pour savoir quel côté de la relation correspond à quoi, on peut indiquer un **rôle** sur chaque patte : ici, **parrain** et **filleul**.
 
 ## Retour sur notre dictionnaire de données
 
@@ -146,16 +153,17 @@ Pour rappel, voici notre dictionnaire de données :
 
 ### Les entités
 
-On va donc créer trois entités :
+On va donc créer quatre entités :
 
-- **Musicien**
-- **Concert**
-- **Répétition**
+- **Client**
+- **Agence**
+- **Compte courant**
+- **Compte épargne**
 
-Ces entités vont contenir les attributs que l'on a récupérés dans le dictionnaire de données.
+Ces entités vont contenir les attributs que l'on a récupérés dans le dictionnaire de données, ainsi qu'un **discriminant** _(le code)_ pour chacune d'entre elles.
 
 On se retrouve pour le moment avec un MCD qui ressemble à ça :
-![MCD avec uniquement les entités](/images/merise/mcd-1.webp)
+<ModelDiagram name="merise/mcd-entites" alt="MCD avec uniquement les entités Client, Agence, Compte courant et Compte épargne" />
 
 On est déjà pas trop mal, il nous reste plus qu'à ajouter les relations entre les entités et les cardinalités !
 
@@ -163,16 +171,21 @@ On est déjà pas trop mal, il nous reste plus qu'à ajouter les relations entre
 
 On va donc ajouter les relations entre les entités.
 
-Sachant qu'un musicien peut participer à plusieurs concerts, et qu'un concert peut avoir plusieurs musiciens, on va créer une relation entre les deux entités.
-On va donc créer une relation **"Participer"** entre les entités **Musicien** et **Concert**.
+Sachant que chaque client est rattaché à une seule agence, et qu'une agence peut gérer plusieurs clients, on va créer une relation entre les deux entités.
+On va donc créer une relation **"Gérer"** entre les entités **Agence** et **Client**.
 
-On en fera une relation **0,N** - **1,N**.
+On en fera une relation **0,N** - **1,1**.
 
-Pour la répétition, on va faire la même chose !
-On va créer une relation **"Répéter"** entre les entités **Musicien** et **Répétition**.
+Un client peut détenir plusieurs comptes courants, et un compte courant peut appartenir à plusieurs clients _(compte joint)_.
+On va donc créer une relation **"Détenir"** entre les entités **Client** et **Compte courant**, en **0,N** - **1,N** _(un client peut très bien n'avoir qu'un compte épargne)_.
+
+Pour le compte épargne, on va faire la même chose !
+On va créer une relation **"Épargner"** entre les entités **Client** et **Compte épargne**.
+
+Et pour le parrainage, on ajoute la relation réflexive **"Parrainer"** que l'on a vue plus haut.
 
 À la fin, on se retrouve avec un MCD qui ressemble à ça :
-![MCD avec les relations](/images/merise/mcd-2.webp)
+<ModelDiagram name="merise/mcd-relations" alt="MCD avec les relations Gérer, Détenir, Épargner et Parrainer" />
 
 Et c'est tout ! Notre MCD est terminé... enfin presque !
 
@@ -186,31 +199,37 @@ Si on souhaite aller plus loin, on peut ajouter de l'héritage.
   Les entités qui héritent de l'entité générique sont appelées **entités spécialisées** _(ou **sous-types**)_.
 </Callout>
 
-En regardant bien notre MCD, on se rend compte que les entités **Concert** et **Répétition** ont des attributs communs :
+En regardant bien notre MCD, on se rend compte que les entités **Compte courant** et **Compte épargne** ont des attributs communs :
 
-- Date et heure
-- Lieu
+- Numéro
+- Solde
+- Date d'ouverture
 
-La seule différence est que le concert a un tarif, contrairement à la répétition.  
-On va donc pouvoir créer une entité **générique** que l'on appelera **Événement**.
+La seule différence est que le compte courant a un découvert autorisé, alors que le compte épargne a un taux d'intérêt.  
+On va donc pouvoir créer une entité **générique** que l'on appelera **Compte**.
 
-Cette entité générique va contenir les attributs communs aux deux entités, et on va faire hériter les entités **Concert** et **Répétition** de cette entité.  
-On se retrouve donc avec ces trois entités _(**Événement**, **Concert** et **Répétition**)_ :
-![MCD avec héritage](/images/merise/mcd-3.webp)
+Cette entité générique va contenir les attributs communs aux deux entités, et on va faire hériter les entités **Compte courant** et **Compte épargne** de cette entité.  
+Le discriminant fait partie des attributs hérités : les entités spécialisées n'ont plus besoin du leur, elles reprennent celui de **Compte**.
 
-<Callout type="question" title="Pourquoi ne pas stocker le type d'événement ?">
-  Effectivement, on aurait pu stocker le type d'événement dans l'entité **Événement** !  
+On se retrouve donc avec ces trois entités _(**Compte**, **Compte courant** et **Compte épargne**)_ :
+<ModelDiagram name="merise/mcd-heritage" alt="MCD avec héritage : Compte courant et Compte épargne spécialisent Compte" />
+
+Le **XT** dans le triangle précise qu'un compte est soit un compte courant, soit un compte épargne _(**X** pour exclusion)_, et qu'il est forcément l'un des deux _(**T** pour totalité)_.
+
+Au passage, les relations **"Détenir"** et **"Épargner"** se regroupent en une seule relation **"Détenir"** entre **Client** et **Compte**.  
+On peut même la rendre plus précise : **1,N** côté client, car un client de la banque détient au moins un compte.
+
+<Callout type="question" title="Pourquoi ne pas stocker le type de compte ?">
+  Effectivement, on aurait pu stocker le type de compte dans l'entité **Compte** !  
   Il s'agit d'une autre approche qui est tout à fait valable.
 
-  Cependant, il est plus simple de créer une entité générique qui va nous permettre de factoriser les attributs communs et éviter de devoir rendre plusieurs attributs nullables en fonction du type d'événement.
+  Cependant, il est plus simple de créer une entité générique qui va nous permettre de factoriser les attributs communs et éviter de devoir rendre plusieurs attributs nullables en fonction du type de compte.
 
   On renforce ainsi l'intégrité de la base de données.
 </Callout>
 
 Le MCD final ressemble donc à ça :
-![MCD final](/images/merise/mcd-4.webp)
-
-Si tu souhaites télécharger le MCD que l'on vient de créer, tu peux le faire ici : [MCD Merise pour Looping](/downloads/merise/band-manager.loo).
+<ModelDiagram name="merise/mcd-final" alt="MCD final de la banque" />
 
 ## Conclusion
 

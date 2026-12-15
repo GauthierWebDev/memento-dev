@@ -9,17 +9,21 @@ test.describe("Schémas", () => {
 		await expect(diagram.getByRole("listitem").filter({ hasText: "1. Client → Contrôleur" })).toBeVisible();
 	});
 
-	test("plusieurs schémas sur une page n'ont aucun identifiant en double", async ({ page }) => {
+	test("un schéma ModelIt affiche la version du thème courant", async ({ page }) => {
 		await page.goto("/docs/merise/mld");
-		await expect(page.locator("figure.diagram")).toHaveCount(6);
-		const ids = await page.locator("[id]").evaluateAll((elements) => elements.map((element) => element.id));
-		expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+		const figure = page.locator("figure.model-diagram").first();
+		await expect(figure.locator("img.model-diagram-dark")).toBeVisible();
+		await expect(figure.locator("img.model-diagram-light")).toBeHidden();
+		await expect(figure.locator("img.model-diagram-dark")).toHaveAttribute("alt", "MCD final de la banque");
+		await page.getByRole("button", { name: "Thème clair" }).click();
+		await expect(figure.locator("img.model-diagram-light")).toBeVisible();
+		await expect(figure.locator("img.model-diagram-dark")).toBeHidden();
 	});
 
-	test("le contenu d'un schéma est trouvable par la recherche", async ({ page }) => {
+	test("le MLD textuel de la banque est trouvable par la recherche", async ({ page }) => {
 		await page.goto("/");
 		await page.getByRole("button", { name: /Rechercher/ }).click();
-		await page.getByRole("combobox", { name: /Rechercher/ }).fill("table_1_contains_table_2");
+		await page.getByRole("combobox", { name: /Rechercher/ }).fill("customer_holds_account");
 		await expect(page.getByRole("listbox", { name: "Résultats de recherche" }).getByRole("option", { name: /MLD/ })).toBeVisible();
 	});
 });
