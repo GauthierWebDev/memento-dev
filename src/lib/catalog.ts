@@ -82,7 +82,9 @@ async function loadCatalog() {
 		readingTime: readingTimeInMinutes(entry.body ?? ""),
 		filePath: entry.filePath ?? "",
 		entry,
-	}));
+	}))
+		// Les titres s'affichent dans l'ordre de leur champ « order » (DWWM, CDA, CDUI), pas dans celui des dossiers.
+		.sort((first, second) => first.order - second.order);
 
 	return { domains, technos, docs, certifications };
 }
