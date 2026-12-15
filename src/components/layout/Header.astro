@@ -1,4 +1,5 @@
 ---
+import Search from "../search/Search.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { REPOSITORY_URL } from "../../site";
 
@@ -23,6 +24,7 @@ const { hasMenu = false } = Astro.props;
 		</svg>
 		<span>Memento <span class="brand-accent">Dev</span></span>
 	</a>
+	<Search />
 	<div class="header-actions">
 		<slot name="actions" />
 		<ThemeToggle />
