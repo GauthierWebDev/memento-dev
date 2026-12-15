@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+
+interface Props {
+	kind: "influencer" | "school";
+	group?: "favorite" | "inspiring";
+}
+
+const { kind, group } = Astro.props;
+const members = await getCollection("community", ({ data }) => data.kind === kind && (!group || data.group === group));
+---
+<ul>
+	{members.map(({ data }) => <li><a href={data.url}>{data.name}</a></li>)}
+</ul>

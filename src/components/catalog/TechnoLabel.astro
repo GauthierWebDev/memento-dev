@@ -1,0 +1,28 @@
+---
+interface Props {
+	title: string;
+	color: string;
+}
+
+const { title, color } = Astro.props;
+---
+<span class="techno-label" style={`--techno-color: ${color}`}>{title}</span>
+
+<style>
+	.techno-label {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		font-weight: 700;
+	}
+
+	.techno-label::before {
+		content: "";
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: 50%;
+		background: var(--techno-color);
+	}
+</style>
