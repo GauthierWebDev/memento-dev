@@ -1,0 +1,19 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import EditorialPage from "../components/layout/EditorialPage.astro";
+
+export async function getStaticPaths() {
+	// Les pages hub (accueil, docs, certifications) ont leur propre route.
+	const hubPages = new Set(["accueil", "docs", "certifications"]);
+	const pages = await getCollection("pages", (page) => !hubPages.has(page.id));
+	return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+interface Props {
+	page: CollectionEntry<"pages">;
+}
+
+const { page } = Astro.props;
+const parents = page.id.startsWith("communaute/") ? [{ label: "Communauté", href: "/communaute/influenceurs" }] : [];
+---
+<EditorialPage page={page} parents={parents} />

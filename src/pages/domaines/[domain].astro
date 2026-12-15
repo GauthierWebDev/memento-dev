@@ -1,0 +1,68 @@
+---
+import DocList from "../../components/catalog/DocList.astro";
+import Breadcrumb from "../../components/navigation/Breadcrumb.astro";
+import Sidebar from "../../components/navigation/Sidebar.astro";
+import { seriesDocs, visibleDomains, type Domain } from "../../domain/catalog";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCatalog } from "../../lib/catalog";
+import { pluralize } from "../../lib/format";
+
+export async function getStaticPaths() {
+	const { domains, docs, technos } = await getCatalog();
+	return visibleDomains(domains, docs, technos).map((domain) => ({ params: { domain: domain.id }, props: { domain } }));
+}
+
+interface Props {
+	domain: Domain;
+}
+
+const { domain } = Astro.props;
+const { docs, technos } = await getCatalog();
+const domainDocs = docs.filter((doc) => doc.domainIds.includes(domain.id));
+const sections = technos
+	.filter((techno) => techno.status === "published")
+	.map((techno) => ({ techno, docs: seriesDocs(domainDocs, techno.id) }))
+	.filter((section) => section.docs.length > 0);
+const planned = technos.filter((techno) => techno.status === "planned" && techno.domains.includes(domain.id));
+---
+<BaseLayout title={domain.title} description={domain.description}>
+	<Sidebar slot="sidebar" />
+	<Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: domain.title }]} />
+	<h1 class="page-title">{domain.title}</h1>
+	<p class="page-lead">{domain.description} {pluralize(domainDocs.length, "documentation")}.</p>
+	{sections.map(({ techno, docs: technoDocs }) => (
+		<section class="domain-section" aria-labelledby={`serie-${techno.id}`}>
+			<h2 id={`serie-${techno.id}`}><a href={`/docs/${techno.id}`}>{techno.title}</a></h2>
+			<DocList docs={technoDocs} technos={technos} showTechno={false} />
+		</section>
+	))}
+	{planned.length > 0 && (
+		<section class="domain-section" aria-labelledby="bientot">
+			<h2 id="bientot">Bientôt</h2>
+			<ul>
+				{planned.map((techno) => <li>{techno.title}</li>)}
+			</ul>
+		</section>
+	)}
+</BaseLayout>
+
+<style>
+	.page-title {
+		margin: var(--space-2) 0 var(--space-4);
+		font-size: var(--font-size-3xl);
+	}
+
+	.page-lead {
+		margin: 0 0 var(--space-8);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-lg);
+	}
+
+	.domain-section {
+		margin-bottom: var(--space-12);
+	}
+
+	.domain-section h2 a {
+		color: inherit;
+	}
+</style>

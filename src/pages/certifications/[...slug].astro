@@ -1,0 +1,60 @@
+---
+import { render } from "astro:content";
+import { mdxComponents } from "../../components/mdx";
+import DocHeader from "../../components/docs/DocHeader.astro";
+import EditLink from "../../components/docs/EditLink.astro";
+import SeriesNavigation from "../../components/docs/SeriesNavigation.astro";
+import Breadcrumb from "../../components/navigation/Breadcrumb.astro";
+import Sidebar from "../../components/navigation/Sidebar.astro";
+import TableOfContents from "../../components/navigation/TableOfContents.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCatalog, type CertificationEntry } from "../../lib/catalog";
+
+export async function getStaticPaths() {
+	const { certifications } = await getCatalog();
+	return certifications
+		.filter((certification) => certification.status === "published")
+		.map((certification) => ({ params: { slug: certification.id }, props: { certification } }));
+}
+
+interface Props {
+	certification: CertificationEntry;
+}
+
+const { certification } = Astro.props;
+const { certifications } = await getCatalog();
+const rootId = certification.id.split("/")[0] ?? certification.id;
+const root = certifications.find((entry) => entry.id === rootId);
+const acronym = root?.acronym ?? rootId.toUpperCase();
+
+// Parcours de lecture : titre, AT1, CP1…CP4, AT2, CP5… (les ids suivent cet ordre une fois triés par AT puis CP).
+const path = certifications
+	.filter((entry) => entry.status === "published" && (entry.id === rootId || entry.id.startsWith(`${rootId}/`)))
+	.sort((first, second) => first.id.localeCompare(second.id, "fr", { numeric: true }));
+const index = path.findIndex((entry) => entry.id === certification.id);
+
+const ancestors = certification.id
+	.split("/")
+	.slice(0, -1)
+	.map((_, position, segments) => segments.slice(0, position + 1).join("/"))
+	.map((id) => certifications.find((entry) => entry.id === id))
+	.filter((entry) => entry !== undefined)
+	.map((entry) => ({ label: entry.kind === "certification" ? acronym : `Activité type ${entry.order}`, href: entry.url }));
+
+const { Content, headings } = await render(certification.entry);
+---
+<BaseLayout title={certification.title} description={certification.description}>
+	<Sidebar slot="sidebar" />
+	<Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Certifications", href: "/certifications" }, ...ancestors, { label: certification.title }]} />
+	<article data-pagefind-body>
+		<meta data-pagefind-filter="domaine[content]" content="Certifications" />
+		<meta data-pagefind-filter="techno[content]" content={acronym} />
+		<DocHeader title={certification.title} description={certification.description} eyebrow={acronym} readingTime={certification.readingTime} updatedAt={certification.updatedAt} />
+		<div class="prose">
+			<Content components={mdxComponents} />
+		</div>
+	</article>
+	<SeriesNavigation previous={path[index - 1]} next={path[index + 1]} label={`Navigation dans le titre ${acronym}`} />
+	<EditLink filePath={certification.filePath} />
+	<TableOfContents slot="aside" headings={headings} />
+</BaseLayout>
