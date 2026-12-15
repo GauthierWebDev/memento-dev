@@ -1,14 +1,23 @@
-import { readFile } from "node:fs/promises";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import expressiveCode from "astro-expressive-code";
 import { defineConfig, fontProviders } from "astro/config";
 
-// Polices lues depuis node_modules (Fontsource) : aucun appel réseau au build.
-const fontsourceProvider = fontProviders.npm({
-	remote: false,
-	readFile: (path) => readFile(path, "utf-8").catch(() => null),
-});
+type FontStyle = "normal" | "italic";
+
+// Fichiers woff2 Fontsource (sous-ensemble latin, qui couvre le français) servis par Astro : aucun appel réseau.
+function fontsourceVariable(slug: string, styles: FontStyle[] = ["normal"]) {
+	return {
+		provider: fontProviders.local(),
+		options: {
+			variants: styles.map((style) => ({
+				src: [`./node_modules/@fontsource-variable/${slug}/files/${slug}-latin-wght-${style}.woff2`],
+				weight: "200 800",
+				style,
+			})),
+		},
+	} as const;
+}
 
 export default defineConfig({
 	site: "https://memento-dev.fr",
@@ -20,29 +29,19 @@ export default defineConfig({
 		{
 			name: "Bricolage Grotesque",
 			cssVariable: "--font-heading",
-			provider: fontsourceProvider,
-			options: { package: "@fontsource-variable/bricolage-grotesque" },
-			weights: ["200 800"],
-			subsets: ["latin"],
+			...fontsourceVariable("bricolage-grotesque"),
 			fallbacks: ["sans-serif"],
 		},
 		{
 			name: "Atkinson Hyperlegible Next",
 			cssVariable: "--font-body",
-			provider: fontsourceProvider,
-			options: { package: "@fontsource-variable/atkinson-hyperlegible-next" },
-			weights: ["200 800"],
-			styles: ["normal", "italic"],
-			subsets: ["latin"],
+			...fontsourceVariable("atkinson-hyperlegible-next", ["normal", "italic"]),
 			fallbacks: ["sans-serif"],
 		},
 		{
 			name: "Atkinson Hyperlegible Mono",
 			cssVariable: "--font-mono",
-			provider: fontsourceProvider,
-			options: { package: "@fontsource-variable/atkinson-hyperlegible-mono" },
-			weights: ["200 800"],
-			subsets: ["latin"],
+			...fontsourceVariable("atkinson-hyperlegible-mono"),
 			fallbacks: ["monospace"],
 		},
 	],

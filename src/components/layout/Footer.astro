@@ -1,0 +1,40 @@
+---
+import { REPOSITORY_URL } from "../../site";
+---
+<footer class="site-footer">
+	<p>
+		Contenu sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license">CC BY-NC-SA 4.0</a>,
+		code sous licence MIT, <a href={REPOSITORY_URL}>disponible sur GitHub</a>.
+	</p>
+	<nav aria-label="Informations légales">
+		<ul>
+			<li><a href="/mentions-legales">Mentions légales</a></li>
+			<li><a href="/politique-de-confidentialite">Politique de confidentialité</a></li>
+		</ul>
+	</nav>
+</footer>
+
+<style>
+	.site-footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-6);
+		border-top: 1px solid var(--color-border);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.site-footer p {
+		margin: 0;
+	}
+
+	.site-footer ul {
+		display: flex;
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>
