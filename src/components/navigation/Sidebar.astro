@@ -1,5 +1,7 @@
 ---
+import ChevronDown from "@lucide/astro/icons/chevron-down";
 import { seriesDocs, visibleDomains } from "../../domain/catalog";
+import CategoryIcon from "../icons/CategoryIcon.astro";
 import { getCatalog } from "../../lib/catalog";
 
 interface Props {
@@ -8,7 +10,8 @@ interface Props {
 }
 
 const { currentTechno } = Astro.props;
-const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+// Le build produit « /index.html » pour l'accueil : on le ramène à « / ».
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/(index)?$/, "") || "/";
 const { domains, technos, docs, certifications } = await getCatalog();
 
 const navigationDomains = visibleDomains(domains, docs, technos).map((domain) => ({
@@ -42,9 +45,9 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 ---
 <nav id="navigation" class="sidebar" aria-label="Navigation principale" popover>
 	<ul class="nav-list nav-primary">
-		<li><a href="/" aria-current={current("/")}>Accueil</a></li>
-		<li><a href="/docs" aria-current={current("/docs")}>Documentation</a></li>
-		<li><a href="/certifications" aria-current={current("/certifications")}>Certifications</a></li>
+		<li><a href="/" aria-current={current("/")}><CategoryIcon name="accueil" />Accueil</a></li>
+		<li><a href="/docs" aria-current={current("/docs")}><CategoryIcon name="documentation" />Documentation</a></li>
+		<li><a href="/certifications" aria-current={current("/certifications")}><CategoryIcon name="certifications" />Certifications</a></li>
 	</ul>
 
 	<p class="nav-heading" id="nav-themes">Thèmes</p>
@@ -52,7 +55,7 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		{navigationDomains.map((domain) => (
 			<li>
 				<details open={isOpen(domain.id)}>
-					<summary>{domain.title}</summary>
+					<summary><span class="theme-icon"><CategoryIcon name={domain.id} /></span>{domain.title}<ChevronDown class="chevron" size={18} /></summary>
 					<ul class="nav-list nav-nested">
 						{domain.technos.map((techno) => (
 							<li>
@@ -75,7 +78,7 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		))}
 		<li>
 			<details open={!primaryDomain}>
-				<summary>Certifications</summary>
+				<summary><span class="theme-icon"><CategoryIcon name="certifications" /></span>Certifications<ChevronDown class="chevron" size={18} /></summary>
 				<ul class="nav-list nav-nested">
 					{publishedCertifications.map((certification) => (
 						<li>
@@ -101,7 +104,7 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		</li>
 		<li>
 			<details open={!primaryDomain}>
-				<summary>Communauté</summary>
+				<summary><span class="theme-icon theme-icon-community"><CategoryIcon name="communaute" /></span>Communauté<ChevronDown class="chevron" size={18} /></summary>
 				<ul class="nav-list nav-nested">
 					{communityLinks.map((link) => (
 						<li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
@@ -155,7 +158,7 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 	summary {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--space-3);
 		min-height: 2.5rem;
 		padding: var(--space-1) var(--space-3);
 		border-radius: var(--radius-sm);
@@ -168,9 +171,12 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		background: var(--color-surface-raised);
 	}
 
+	/* Entrée active : pastille violette bordée, comme sur la maquette. */
 	.nav-list a[aria-current="page"] {
-		background: var(--color-surface-raised);
-		color: var(--color-accent-text);
+		outline: 1px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+		outline-offset: -1px;
+		background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+		color: var(--color-text);
 		font-weight: 700;
 	}
 
@@ -189,9 +195,38 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 	}
 
 	summary {
-		justify-content: space-between;
-		font-weight: 700;
+		list-style: none;
 		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.theme-icon {
+		display: inline-flex;
+		color: var(--color-accent-text);
+	}
+
+	.theme-icon-community {
+		color: var(--color-community);
+	}
+
+	/* Le chevron est poussé à droite et pivote à l'ouverture. */
+	summary :global(.chevron) {
+		margin-inline-start: auto;
+		color: var(--color-text-muted);
+		transition: rotate 0.15s;
+	}
+
+	details[open] > summary :global(.chevron) {
+		rotate: 180deg;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		summary :global(.chevron) {
+			transition: none;
+		}
 	}
 
 	.nav-nested {
@@ -205,8 +240,8 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 
 	.techno-dot {
 		flex: none;
-		width: 0.625rem;
-		height: 0.625rem;
+		width: 0.75rem;
+		height: 0.75rem;
 		border-radius: 50%;
 		background: var(--techno-color);
 	}

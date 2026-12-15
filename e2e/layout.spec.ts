@@ -39,3 +39,27 @@ test.describe("Layout", () => {
 		await expect(navigation).toBeHidden();
 	});
 });
+
+test.describe("Icônes de navigation", () => {
+	test("chaque entrée principale et chaque thème porte une icône décorative", async ({ page }) => {
+		await page.goto("/");
+		const navigation = page.getByRole("navigation", { name: "Navigation principale" });
+		await expect(navigation.getByRole("link", { name: "Accueil", exact: true })).toHaveAttribute("aria-current", "page");
+		for (const name of ["Accueil", "Documentation", "Certifications"]) {
+			await expect(navigation.getByRole("link", { name, exact: true }).locator("svg[aria-hidden='true']")).toHaveCount(1);
+		}
+		const summaries = navigation.locator("summary");
+		await expect(summaries).toHaveText(["Front-end", "Base de données", "Conception", "Certifications", "Communauté"]);
+		for (const summary of await summaries.all()) {
+			// Une icône de thème et un chevron d'ouverture.
+			await expect(summary.locator("svg[aria-hidden='true']")).toHaveCount(2);
+		}
+	});
+
+	test("les cartes de l'accueil reprennent les icônes des thèmes", async ({ page }) => {
+		await page.goto("/");
+		for (const card of await page.locator(".domain-card").all()) {
+			await expect(card.locator("svg[aria-hidden='true']")).toHaveCount(1);
+		}
+	});
+});

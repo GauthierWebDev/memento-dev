@@ -2,6 +2,7 @@
 import { getEntry, render } from "astro:content";
 import { pageComponents } from "../components/catalog";
 import DocList from "../components/catalog/DocList.astro";
+import CategoryIcon from "../components/icons/CategoryIcon.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
 import { countDocsByDomain, latestDocs, seriesDocs } from "../domain/catalog";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -44,6 +45,7 @@ const plannedTechnos = technos.filter((techno) => techno.status === "planned");
 const sectionCards = [
 	{
 		title: "Certifications",
+		icon: "certifications",
 		href: "/certifications",
 		count: pluralize(certifications.filter((certification) => certification.status === "published").length, "synthèse"),
 		details: [...publishedCertifications, ...inProgressCertifications].map((certification) => certification.acronym).join(", "),
@@ -69,6 +71,7 @@ const sectionCards = [
 		<ul class="domain-cards">
 			{domainCards.map((domain) => (
 				<li class:list={["domain-card", { "domain-card-upcoming": domain.count === 0 }]}>
+					<span class="domain-icon"><CategoryIcon name={domain.id} size={32} /></span>
 					<h3>{domain.count > 0 ? <a href={`/domaines/${domain.id}`}>{domain.title}</a> : domain.title}</h3>
 					<p class="domain-count">{domain.count > 0 ? pluralize(domain.count, "documentation") : "À venir"}</p>
 					<p class="domain-technos">{domain.technoTitles.join(", ")}</p>
@@ -76,6 +79,7 @@ const sectionCards = [
 			))}
 			{sectionCards.map((card) => (
 				<li class="domain-card">
+					<span class="domain-icon"><CategoryIcon name={card.icon} size={32} /></span>
 					<h3><a href={card.href}>{card.title}</a></h3>
 					<p class="domain-count">{card.count}</p>
 					<p class="domain-technos">{card.details}</p>
@@ -354,6 +358,12 @@ const sectionCards = [
 		.domain-cards {
 			grid-template-columns: 1fr;
 		}
+	}
+
+	.domain-icon {
+		display: flex;
+		margin-bottom: var(--space-2);
+		color: var(--color-accent-text);
 	}
 
 	/* Après les règles communes des cartes, pour les remplacer. */

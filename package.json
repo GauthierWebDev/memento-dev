@@ -29,6 +29,7 @@
     "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@lucide/astro": "^1.91.0",
     "astro": "^7.5.1",
     "astro-expressive-code": "^0.44.4"
   },

@@ -1,0 +1,35 @@
+---
+import ClipboardCheck from "@lucide/astro/icons/clipboard-check";
+import Database from "@lucide/astro/icons/database";
+import DraftingCompass from "@lucide/astro/icons/drafting-compass";
+import FileText from "@lucide/astro/icons/file-text";
+import House from "@lucide/astro/icons/house";
+import Server from "@lucide/astro/icons/server";
+import Settings from "@lucide/astro/icons/settings";
+import Users from "@lucide/astro/icons/users";
+
+// Une icône par entrée de navigation : la sidebar et l'accueil partagent cette table, d'après la maquette.
+const ICONS = {
+	accueil: { icon: House },
+	documentation: { icon: FileText },
+	certifications: { icon: Settings },
+	communaute: { icon: Users, filled: true },
+	"front-end": { icon: ClipboardCheck },
+	"back-end": { icon: Server },
+	"base-de-donnees": { icon: Database },
+	conception: { icon: DraftingCompass },
+} as const;
+
+export type CategoryIconName = keyof typeof ICONS;
+
+interface Props {
+	name: string;
+	size?: number;
+}
+
+const { name, size = 22 } = Astro.props;
+if (!(name in ICONS)) throw new Error(`Aucune icône pour « ${name} » : l'ajouter dans CategoryIcon.astro`);
+const entry: { icon: (typeof ICONS)[CategoryIconName]["icon"]; filled?: boolean } = ICONS[name as CategoryIconName];
+const Icon = entry.icon;
+---
+<Icon size={size} fill={entry.filled ? "currentColor" : "none"} />
