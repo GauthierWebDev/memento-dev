@@ -1,15 +1,17 @@
 ---
-import { getCollection, getEntry, render } from "astro:content";
+import { getEntry, render } from "astro:content";
 import { pageComponents } from "../components/catalog";
 import DocList from "../components/catalog/DocList.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
-import { countDocsByDomain, latestDocs, seriesDocs, visibleDomains } from "../domain/catalog";
+import { countDocsByDomain, latestDocs, seriesDocs } from "../domain/catalog";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getCatalog } from "../lib/catalog";
 import { pluralize } from "../lib/format";
 import { REPOSITORY_URL } from "../site";
 
 const LATEST_DOCS_COUNT = 6;
+// Domaines mis en avant sur l'accueil, avec la carte Certifications ; un domaine encore vide y est annoncé « À venir ».
+const SPOTLIGHT_DOMAINS = ["front-end", "back-end", "base-de-donnees"];
 
 const page = await getEntry("pages", "accueil");
 if (!page) throw new Error("Page « accueil » introuvable dans content/pages");
@@ -17,11 +19,18 @@ const { Content } = await render(page);
 
 const { domains, technos, docs, certifications } = await getCatalog();
 const domainCounts = countDocsByDomain(docs, technos);
-const domainCards = visibleDomains(domains, docs, technos).map((domain) => ({
-	...domain,
-	count: domainCounts.get(domain.id) ?? 0,
-	technoTitles: technos.filter((techno) => techno.status === "published" && techno.domains.includes(domain.id)).map((techno) => techno.title),
-}));
+const domainCards = domains
+	.filter((domain) => SPOTLIGHT_DOMAINS.includes(domain.id))
+	.map((domain) => {
+		const count = domainCounts.get(domain.id) ?? 0;
+		// Domaine vide : on annonce les technos prévues plutôt que les publiées.
+		const status = count > 0 ? "published" : "planned";
+		return {
+			...domain,
+			count,
+			technoTitles: technos.filter((techno) => techno.status === status && techno.domains.includes(domain.id)).map((techno) => techno.title),
+		};
+	});
 const series = technos
 	.filter((techno) => techno.status === "published")
 	.map((techno) => ({ techno, count: seriesDocs(docs, techno.id).length }))
@@ -31,23 +40,13 @@ const rootCertifications = certifications.filter((certification) => certificatio
 const publishedCertifications = rootCertifications.filter((certification) => certification.status === "published");
 const inProgressCertifications = rootCertifications.filter((certification) => certification.status === "in-progress");
 const plannedTechnos = technos.filter((techno) => techno.status === "planned");
-const community = await getCollection("community");
-// Certifications et communauté rejoignent les cartes de domaines : doublon assumé avec la colonne, pour valoriser ces contenus.
+// Les certifications rejoignent les cartes de domaines : doublon assumé avec la colonne, pour valoriser ces contenus.
 const sectionCards = [
 	{
 		title: "Certifications",
 		href: "/certifications",
 		count: pluralize(certifications.filter((certification) => certification.status === "published").length, "synthèse"),
 		details: [...publishedCertifications, ...inProgressCertifications].map((certification) => certification.acronym).join(", "),
-	},
-	{
-		title: "Communauté",
-		href: "/communaute/influenceurs",
-		count: [
-			pluralize(community.filter((member) => member.data.kind === "influencer").length, "créateur de contenu", "créateurs de contenu"),
-			pluralize(community.filter((member) => member.data.kind === "school").length, "école"),
-		].join(", "),
-		details: "Influenceurs, partages et réutilisations",
 	},
 ];
 ---
@@ -65,13 +64,13 @@ const sectionCards = [
 		</ul>
 	</section>
 
-	<section aria-labelledby="domaines-title">
+	<section class="domain-section" aria-labelledby="domaines-title">
 		<h2 id="domaines-title" class="visually-hidden">Explorer le Memento</h2>
 		<ul class="domain-cards">
 			{domainCards.map((domain) => (
-				<li class="domain-card">
-					<h3><a href={`/domaines/${domain.id}`}>{domain.title}</a></h3>
-					<p class="domain-count">{pluralize(domain.count, "documentation")}</p>
+				<li class:list={["domain-card", { "domain-card-upcoming": domain.count === 0 }]}>
+					<h3>{domain.count > 0 ? <a href={`/domaines/${domain.id}`}>{domain.title}</a> : domain.title}</h3>
+					<p class="domain-count">{domain.count > 0 ? pluralize(domain.count, "documentation") : "À venir"}</p>
 					<p class="domain-technos">{domain.technoTitles.join(", ")}</p>
 				</li>
 			))}
@@ -334,5 +333,32 @@ const sectionCards = [
 
 	.soon-list {
 		color: var(--color-text-muted);
+	}
+
+	/* Quatre catégories en vedette : quatre colonnes ou deux, jamais une ligne incomplète de trois. */
+	.domain-section {
+		container-type: inline-size;
+	}
+
+	.domain-cards {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	@container (min-width: 48rem) {
+		.domain-cards {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	@container (max-width: 24rem) {
+		.domain-cards {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* Après les règles communes des cartes, pour les remplacer. */
+	.domain-card-upcoming {
+		border-style: dashed;
+		background: transparent;
 	}
 </style>

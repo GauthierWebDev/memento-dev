@@ -10,20 +10,23 @@ test.describe("Accueil", () => {
 		}
 	});
 
-	test("calcule les compteurs par domaine, Merise comptant dans deux domaines", async ({ page }) => {
+	test("met en avant quatre catégories, dans l'ordre, avec des compteurs calculés", async ({ page }) => {
 		await page.goto("/");
-		const card = (name: string) => page.locator(".domain-card", { has: page.getByRole("link", { name, exact: true }) });
+		const cards = page.locator(".domain-card");
+		await expect(cards.getByRole("heading")).toHaveText(["Front-end", "Back-end", "Base de données", "Certifications"]);
+		const card = (name: string) => cards.filter({ has: page.getByRole("heading", { name, exact: true }) });
 		await expect(card("Front-end")).toContainText("19 documentations");
 		await expect(card("Base de données")).toContainText("5 documentations");
-		await expect(card("Conception")).toContainText("5 documentations");
-	});
-
-	test("présente aussi les certifications et la communauté en cartes, avec des compteurs calculés", async ({ page }) => {
-		await page.goto("/");
-		const card = (name: string) => page.locator(".domain-card", { has: page.getByRole("link", { name, exact: true }) });
 		await expect(card("Certifications")).toContainText("11 synthèses");
 		await expect(card("Certifications")).toContainText("DWWM, CDA, CDUI");
-		await expect(card("Communauté")).toContainText("6 créateurs de contenu, 3 écoles");
+	});
+
+	test("annonce le Back-end à venir, sans lien vers une page vide", async ({ page }) => {
+		await page.goto("/");
+		const backEnd = page.locator(".domain-card").filter({ has: page.getByRole("heading", { name: "Back-end", exact: true }) });
+		await expect(backEnd).toContainText("À venir");
+		await expect(backEnd).toContainText("Express.js, Node.js, PHP");
+		await expect(backEnd.getByRole("link")).toHaveCount(0);
 	});
 
 	test("n'affiche le bloc Bientôt qu'une seule fois", async ({ page }) => {
