@@ -44,7 +44,7 @@ const { Content, headings } = await render(doc.entry);
 	<article data-pagefind-body>
 		<meta data-pagefind-filter="techno[content]" content={techno.title} />
 		{docDomains.map((domain) => <meta data-pagefind-filter="domaine[content]" content={domain.title} />)}
-		<DocHeader title={doc.title} description={doc.description} eyebrow={techno.title} readingTime={doc.readingTime} updatedAt={doc.updatedAt} domains={docDomains} />
+		<DocHeader url={doc.url} title={doc.title} description={doc.description} eyebrow={techno.title} readingTime={doc.readingTime} updatedAt={doc.updatedAt} domains={docDomains} />
 		{series.length > 1 && (
 			<nav class="series-summary" aria-labelledby="series-summary-title" data-pagefind-ignore>
 				<h2 id="series-summary-title">Sommaire de la série {techno.title}</h2>

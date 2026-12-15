@@ -1,0 +1,60 @@
+---
+interface Props {
+	url: string;
+	title: string;
+	label: string;
+}
+
+const { url, title, label } = Astro.props;
+---
+<button type="button" class="bookmark-button" aria-pressed="false" data-bookmark-url={url} data-bookmark-title={title} data-bookmark-label={label} hidden>
+	<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+	Mettre en favori
+</button>
+
+<script>
+	import { LocalStorageBookmarkStore } from "../../domain/bookmarks";
+
+	const store = new LocalStorageBookmarkStore(localStorage);
+	document.querySelectorAll<HTMLButtonElement>("[data-bookmark-url]").forEach((button) => {
+		const { bookmarkUrl: url = "", bookmarkTitle: title = "", bookmarkLabel: label = "" } = button.dataset;
+		const sync = () => button.setAttribute("aria-pressed", String(store.has(url)));
+		sync();
+		button.hidden = false;
+		button.addEventListener("click", () => {
+			if (store.has(url)) store.remove(url);
+			else store.add({ url, title, label, addedAt: new Date().toISOString() });
+			sync();
+		});
+	});
+</script>
+
+<style>
+	.bookmark-button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 2.75rem;
+		padding-inline: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		font-size: var(--font-size-sm);
+		cursor: pointer;
+	}
+
+	.bookmark-button:hover {
+		border-color: var(--color-border-strong);
+	}
+
+	.bookmark-button[aria-pressed="true"] {
+		border-color: var(--color-accent-text);
+		color: var(--color-accent-text);
+	}
+
+	.bookmark-button[aria-pressed="true"] svg {
+		fill: currentColor;
+	}
+</style>

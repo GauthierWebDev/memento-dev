@@ -1,5 +1,6 @@
 ---
 import { formatDate, isoDay } from "../../lib/format";
+import BookmarkButton from "../bookmarks/BookmarkButton.astro";
 
 interface Props {
 	title: string;
@@ -9,9 +10,11 @@ interface Props {
 	readingTime: number;
 	updatedAt: Date;
 	domains?: { id: string; title: string }[];
+	/** URL publique de la page, pour l'enregistrer dans les favoris. */
+	url: string;
 }
 
-const { title, description, eyebrow, readingTime, updatedAt, domains = [] } = Astro.props;
+const { title, description, eyebrow, readingTime, updatedAt, domains = [], url } = Astro.props;
 ---
 <header class="doc-header">
 	{eyebrow && <p class="doc-eyebrow">{eyebrow}</p>}
@@ -31,6 +34,7 @@ const { title, description, eyebrow, readingTime, updatedAt, domains = [] } = As
 			</li>
 		)}
 	</ul>
+	<BookmarkButton url={url} title={title} label={eyebrow ?? ""} />
 </header>
 
 <style>
@@ -58,6 +62,7 @@ const { title, description, eyebrow, readingTime, updatedAt, domains = [] } = As
 	}
 
 	.doc-meta {
+		margin-bottom: var(--space-4) !important;
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2) var(--space-6);

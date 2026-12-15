@@ -28,6 +28,10 @@ const { hasMenu = false } = Astro.props;
 	<div class="header-actions">
 		<slot name="actions" />
 		<ThemeToggle />
+		<a href="/favoris" class="icon-link">
+			<span class="visually-hidden">Mes favoris</span>
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+		</a>
 		<a href={REPOSITORY_URL} class="icon-link">
 			<span class="visually-hidden">Dépôt GitHub de Memento Dev</span>
 			<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">

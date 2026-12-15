@@ -49,7 +49,7 @@ const { Content, headings } = await render(certification.entry);
 	<article data-pagefind-body>
 		<meta data-pagefind-filter="domaine[content]" content="Certifications" />
 		<meta data-pagefind-filter="techno[content]" content={acronym} />
-		<DocHeader title={certification.title} description={certification.description} eyebrow={acronym} readingTime={certification.readingTime} updatedAt={certification.updatedAt} />
+		<DocHeader url={certification.url} title={certification.title} description={certification.description} eyebrow={acronym} readingTime={certification.readingTime} updatedAt={certification.updatedAt} />
 		<div class="prose">
 			<Content components={mdxComponents} />
 		</div>

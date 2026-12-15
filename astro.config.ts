@@ -45,7 +45,8 @@ export default defineConfig({
 			},
 		}),
 		mdx(),
-		sitemap(),
+		// Les favoris sont propres à chaque navigateur : rien à indexer.
+		sitemap({ filter: (page) => !page.endsWith("/favoris") }),
 	],
 	fonts: [
 		{
