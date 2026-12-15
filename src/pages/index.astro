@@ -3,6 +3,9 @@ import { getEntry, render } from "astro:content";
 import { pageComponents } from "../components/catalog";
 import DocList from "../components/catalog/DocList.astro";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ClipboardPenLine from "@lucide/astro/icons/clipboard-pen-line";
+import Settings from "@lucide/astro/icons/settings";
+import User from "@lucide/astro/icons/user";
 import CategoryIcon from "../components/icons/CategoryIcon.astro";
 import TechnoLogo from "../components/icons/TechnoLogo.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
@@ -69,9 +72,9 @@ const sectionCards = [
 		<p class="signature">« Souviens-toi que tu développeras. »</p>
 		<p class="hero-lead">Des documentations concises et claires pour t'aider à comprendre les bases, progresser et construire tes projets web.</p>
 		<ul class="audiences" aria-label="Pour qui ?">
-			<li>Apprenants</li>
-			<li>Reconversion</li>
-			<li>Titre pro DWWM</li>
+			<li><ClipboardPenLine size={20} />Apprenants</li>
+			<li><User size={20} />Reconversion</li>
+			<li><Settings size={20} />Titre pro DWWM</li>
 		</ul>
 	</section>
 
@@ -193,9 +196,20 @@ const sectionCards = [
 	}
 
 	.signature {
-		margin: 0 0 var(--space-4);
+		margin: 0 0 var(--space-6);
 		font-family: var(--font-heading);
 		font-size: var(--font-size-xl);
+	}
+
+	/* Trait de séparation violet entre la devise et la description. */
+	.signature::after {
+		content: "";
+		display: block;
+		width: 2.5rem;
+		height: 0.25rem;
+		margin-top: var(--space-4);
+		border-radius: 999px;
+		background: var(--color-accent);
 	}
 
 	.hero-lead {
@@ -207,16 +221,16 @@ const sectionCards = [
 	.audiences {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: var(--space-2) var(--space-8);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.audiences li {
-		padding: var(--space-1) var(--space-3);
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 		color: var(--color-accent-text);
 		font-size: var(--font-size-sm);
 	}

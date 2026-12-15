@@ -37,6 +37,15 @@ test.describe("Accueil", () => {
 		await expect.poll(() => card.locator(".domain-count").evaluate((element) => getComputedStyle(element).color)).toContain("color(srgb");
 	});
 
+	test("présente les trois publics avec une icône chacun", async ({ page }) => {
+		await page.goto("/");
+		const audiences = page.getByRole("list", { name: "Pour qui ?" }).getByRole("listitem");
+		await expect(audiences).toHaveText(["Apprenants", "Reconversion", "Titre pro DWWM"]);
+		for (const audience of await audiences.all()) {
+			await expect(audience.locator("svg[aria-hidden='true']")).toHaveCount(1);
+		}
+	});
+
 	test("met en avant trois séries, avec logo, compteur et flèche", async ({ page }) => {
 		await page.goto("/");
 		const series = page.getByRole("region", { name: "Séries à suivre" });
