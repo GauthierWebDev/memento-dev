@@ -1,0 +1,66 @@
+---
+// Barre de progression de lecture de l'article qui la contient. Purement visuelle : masquée aux lecteurs d'écran.
+---
+<div class="reading-progress" aria-hidden="true" data-reading-progress>
+	<div class="reading-progress-bar"></div>
+</div>
+
+<script>
+	import { readingProgress } from "../../domain/reading-progress";
+
+	const track = document.querySelector<HTMLElement>("[data-reading-progress]");
+	const bar = track?.querySelector<HTMLElement>(".reading-progress-bar");
+	const article = track?.closest("article");
+	if (bar && article) {
+		let scheduled = false;
+		const update = () => {
+			scheduled = false;
+			const bounds = article.getBoundingClientRect();
+			const progress = readingProgress({ contentTop: bounds.top, contentHeight: bounds.height, viewportHeight: window.innerHeight });
+			bar.style.transform = `scaleX(${progress})`;
+		};
+		// Un calcul par image au plus, même si le défilement émet beaucoup d'événements.
+		const schedule = () => {
+			if (scheduled) return;
+			scheduled = true;
+			requestAnimationFrame(update);
+		};
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule);
+		update();
+	}
+</script>
+
+<style>
+	/* En bas de l'écran sur mobile, sous le bandeau sur grand écran, comme sur la v1. */
+	.reading-progress {
+		position: fixed;
+		inset-inline: 0;
+		bottom: 0;
+		z-index: 10;
+		height: 0.25rem;
+		background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+		pointer-events: none;
+	}
+
+	@media (min-width: 64rem) {
+		.reading-progress {
+			top: var(--header-height);
+			bottom: auto;
+		}
+	}
+
+	.reading-progress-bar {
+		height: 100%;
+		background: var(--color-accent-text);
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.15s ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.reading-progress-bar {
+			transition: none;
+		}
+	}
+</style>

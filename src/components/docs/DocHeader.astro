@@ -4,6 +4,7 @@ import Clock from "@lucide/astro/icons/clock";
 import Layers from "@lucide/astro/icons/layers";
 import { formatDate, isoDay } from "../../lib/format";
 import BookmarkButton from "../bookmarks/BookmarkButton.astro";
+import ReadingProgress from "./ReadingProgress.astro";
 
 interface Props {
 	title: string;
@@ -20,6 +21,7 @@ interface Props {
 const { title, description, eyebrow, readingTime, updatedAt, domains = [], url } = Astro.props;
 ---
 <header class="doc-header">
+	<ReadingProgress />
 	{eyebrow && <p class="doc-eyebrow">{eyebrow}</p>}
 	<h1>{title}</h1>
 	<p class="doc-lead">{description}</p>

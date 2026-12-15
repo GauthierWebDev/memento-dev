@@ -50,3 +50,24 @@ test.describe("Page de documentation", () => {
 	});
 
 });
+
+test.describe("Progression de lecture", () => {
+	const progress = (page: import("@playwright/test").Page) =>
+		page.locator(".reading-progress-bar").evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
+
+	test("la barre se remplit au fil du défilement de l'article", async ({ page }) => {
+		await page.goto("/docs/react/hooks");
+		await expect(page.locator(".reading-progress")).toHaveAttribute("aria-hidden", "true");
+		await expect.poll(() => progress(page)).toBeLessThan(0.05);
+		await page.locator("article").evaluate((article: HTMLElement) => window.scrollTo(0, article.offsetTop + article.offsetHeight / 2 - window.innerHeight / 2));
+		await expect.poll(() => progress(page)).toBeGreaterThan(0.3);
+		await expect.poll(() => progress(page)).toBeLessThan(0.7);
+		await page.locator("article").evaluate((article: HTMLElement) => window.scrollTo(0, article.offsetTop + article.offsetHeight));
+		await expect.poll(() => progress(page)).toBe(1);
+	});
+
+	test("n'apparaît pas sur les pages qui ne sont pas des articles", async ({ page }) => {
+		await page.goto("/");
+		await expect(page.locator(".reading-progress")).toHaveCount(0);
+	});
+});
