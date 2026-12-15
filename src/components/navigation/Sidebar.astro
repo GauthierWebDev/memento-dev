@@ -104,7 +104,7 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		</li>
 		<li>
 			<details open={!primaryDomain}>
-				<summary><span class="theme-icon theme-icon-community"><CategoryIcon name="communaute" /></span>Communauté<ChevronDown class="chevron" size={18} /></summary>
+				<summary><span class="theme-icon"><CategoryIcon name="communaute" /></span>Communauté<ChevronDown class="chevron" size={18} /></summary>
 				<ul class="nav-list nav-nested">
 					{communityLinks.map((link) => (
 						<li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
@@ -206,10 +206,6 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 	.theme-icon {
 		display: inline-flex;
 		color: var(--color-accent-text);
-	}
-
-	.theme-icon-community {
-		color: var(--color-community);
 	}
 
 	/* Le chevron est poussé à droite et pivote à l'ouverture. */
