@@ -1,8 +1,9 @@
 ---
+import Clock from "@lucide/astro/icons/clock";
 import type { Techno } from "../../domain/catalog";
 import type { DocEntry } from "../../lib/catalog";
 import { formatDate, isoDay } from "../../lib/format";
-import TechnoLabel from "./TechnoLabel.astro";
+import { readableTextOn } from "../../styles/contrast";
 
 interface Props {
 	docs: DocEntry[];
@@ -19,17 +20,22 @@ const Heading = `h${headingLevel}` as const;
 	{docs.map((doc) => {
 		const techno = technos.find((candidate) => candidate.id === doc.techno);
 		return (
-			<li class="doc-item">
-				{showTechno && techno && <TechnoLabel title={techno.title} color={techno.color} />}
+			<li class="doc-item glow-card" style={techno && `--card-glow: ${techno.color}; --tag-text: ${readableTextOn(techno.color)}`}>
+				{showTechno && techno && <span class="techno-tag">{techno.title}</span>}
 				<Heading class="doc-item-title"><a href={doc.url}>{doc.title}</a></Heading>
 				<p class="doc-item-description">{doc.description}</p>
 				<p class="doc-item-meta">
-					{doc.readingTime} min de lecture · Mis à jour le <time datetime={isoDay(doc.updatedAt)}>{formatDate(doc.updatedAt)}</time>
+					<Clock size={16} />
+					<span>{doc.readingTime} min de lecture · Mis à jour le <time datetime={isoDay(doc.updatedAt)}>{formatDate(doc.updatedAt)}</time></span>
 				</p>
 			</li>
 		);
 	})}
 </ul>
+
+<script>
+	import "../../scripts/glow-card";
+</script>
 
 <style>
 	.doc-list {
@@ -49,12 +55,25 @@ const Heading = `h${headingLevel}` as const;
 		padding: var(--space-4) var(--space-6);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		background: var(--color-surface);
+		background-color: var(--color-surface);
+		/* Les couleurs de techno sont vives : une lueur plus légère garde la description lisible. */
+		--glow-peak: 18%;
 	}
 
-	.doc-item:hover,
-	.doc-item:focus-within {
-		border-color: var(--color-accent-text);
+	/* Étiquette pleine de la couleur de la techno, texte blanc ou foncé selon le contraste. */
+	.doc-item-meta :global(svg) {
+		flex: none;
+		margin-top: 0.2em;
+	}
+
+	.techno-tag {
+		align-self: flex-start;
+		padding: 0.125rem var(--space-2);
+		border-radius: var(--radius-sm);
+		background: var(--card-glow);
+		color: var(--tag-text);
+		font-size: var(--font-size-sm);
+		font-weight: 700;
 	}
 
 	.doc-item-title {
@@ -81,7 +100,11 @@ const Heading = `h${headingLevel}` as const;
 		font-size: var(--font-size-sm);
 	}
 
+	/* L'horloge reste alignée sur la première ligne quand la date passe à la ligne. */
 	.doc-item-meta {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
 		margin: 0;
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);

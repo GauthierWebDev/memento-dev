@@ -11,3 +11,11 @@ export function contrastRatio(foreground: string, background: string): number {
 	const [lighter, darker] = [relativeLuminance(foreground), relativeLuminance(background)].sort((first, second) => second - first);
 	return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
 }
+
+const LIGHT_TEXT = "#ffffff";
+const DARK_TEXT = "#10111f";
+
+/** Couleur de texte (blanc ou quasi noir) la plus lisible sur un fond donné, pour les étiquettes colorées. */
+export function readableTextOn(background: string): string {
+	return contrastRatio(LIGHT_TEXT, background) >= contrastRatio(DARK_TEXT, background) ? LIGHT_TEXT : DARK_TEXT;
+}

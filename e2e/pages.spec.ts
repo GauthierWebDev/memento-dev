@@ -75,11 +75,33 @@ test.describe("Accueil", () => {
 		await expect(page.getByText("Express.js", { exact: true })).toHaveCount(1);
 	});
 
-	test("liste six dernières documentations avec temps de lecture et date", async ({ page }) => {
+	test("liste trois dernières documentations, étiquetées par techno, avec horloge et sans flèche", async ({ page }) => {
 		await page.goto("/");
 		const latest = page.getByRole("region", { name: "Dernières documentations" }).getByRole("listitem");
-		await expect(latest).toHaveCount(6);
-		await expect(latest.first()).toContainText(/\d+ min de lecture · Mis à jour le/);
+		await expect(latest).toHaveCount(3);
+		const first = latest.first();
+		await expect(first).toContainText(/\d+ min de lecture · Mis à jour le/);
+		await expect(first.locator(".techno-tag")).toHaveText(/^(HTML|JavaScript|React|Merise)$/);
+		// Seule l'horloge du temps de lecture : pas de flèche.
+		await expect(first.locator("svg[aria-hidden='true']")).toHaveCount(1);
+	});
+
+	test("allume les dernières documentations d'une lueur de la couleur de leur techno", async ({ page }) => {
+		await page.goto("/");
+		await page.getByRole("button", { name: "Refuser" }).click();
+		const card = page.getByRole("region", { name: "Dernières documentations" }).getByRole("listitem").first();
+		const tagColor = await card.locator(".techno-tag").evaluate((element) => getComputedStyle(element).backgroundColor);
+		// La bordure prend au survol la couleur de l'étiquette (canaux 0-255 contre 0-1, au centième près).
+		const tagChannels = (tagColor.match(/\d+/g) ?? []).slice(0, 3).map((channel) => Number(channel) / 255);
+		await card.hover();
+		await expect
+			.poll(async () => {
+				const border = await card.evaluate((element) => getComputedStyle(element).borderTopColor);
+				const channels = (border.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+				return channels.every((channel, index) => Math.abs(channel - (tagChannels[index] ?? -1)) < 0.01);
+			})
+			.toBe(true);
+		await expect.poll(() => card.evaluate((element) => getComputedStyle(element).backgroundImage)).toMatch(/radial-gradient\(.*color\(srgb/);
 	});
 });
 
