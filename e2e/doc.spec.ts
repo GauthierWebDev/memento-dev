@@ -71,3 +71,62 @@ test.describe("Progression de lecture", () => {
 		await expect(page.locator(".reading-progress")).toHaveCount(0);
 	});
 });
+
+test.describe("Quiz", () => {
+	const quiz = (page: import("@playwright/test").Page, question: string) =>
+		page.locator("[data-quiz]").filter({ has: page.getByRole("group", { name: question }) });
+
+	test("signale une mauvaise réponse, révèle la bonne et l'explique, puis félicite", async ({ page }) => {
+		await page.goto("/docs/react/use-reducer");
+		const signature = quiz(page, "Quelle est la signature d'un reducer ?");
+		await signature.getByRole("radio", { name: "(action, state) => { /* ... */ }" }).check();
+		await signature.getByRole("button", { name: "Valider" }).click();
+		await expect(signature.getByRole("status")).toHaveText("Ce n'est pas ça : la bonne réponse est la A.");
+		await expect(signature.locator("[data-state='incorrect']")).toContainText("Ta réponse");
+		await expect(signature.locator("[data-state='correct']")).toContainText("Bonne réponse");
+		await expect(signature.locator("details")).toHaveAttribute("open", "");
+		await expect(signature.getByText("un reducer est une fonction", { exact: false })).toBeVisible();
+		await signature.getByRole("radio", { name: "(state, action) => { /* ... */ }" }).check();
+		await expect(signature.getByRole("status")).toHaveText("");
+		await signature.getByRole("button", { name: "Valider" }).click();
+		await expect(signature.getByRole("status")).toHaveText("Bravo, c'est la bonne réponse !");
+	});
+
+	test("demande de choisir avant de valider", async ({ page }) => {
+		await page.goto("/docs/react/use-reducer");
+		const first = page.locator("[data-quiz]").first();
+		await first.getByRole("button", { name: "Valider" }).click();
+		await expect(first.getByRole("status")).toHaveText("Choisis une réponse avant de valider.");
+	});
+
+	test("garde chaque quiz indépendant des autres sur la page", async ({ page }) => {
+		await page.goto("/docs/react/use-reducer");
+		const quizzes = page.locator("[data-quiz]");
+		await expect(quizzes).toHaveCount(4);
+		await quizzes.nth(0).getByRole("radio").nth(1).check();
+		await quizzes.nth(1).getByRole("radio").nth(0).check();
+		await expect(quizzes.nth(0).getByRole("radio").nth(1)).toBeChecked();
+	});
+
+	test("reste accessible une fois la réponse validée", async ({ page }) => {
+		await page.goto("/docs/react/hooks");
+		const order = page.locator("[data-quiz]").first();
+		await order.getByRole("radio").first().check();
+		await order.getByRole("button", { name: "Valider" }).click();
+		const { default: AxeBuilder } = await import("@axe-core/playwright");
+		const results = await new AxeBuilder({ page }).include("[data-quiz]").analyze();
+		expect(results.violations).toEqual([]);
+	});
+});
+
+test.describe("Quiz sans JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
+
+	test("cache le bouton Valider mais laisse voir la réponse", async ({ page }) => {
+		await page.goto("/docs/react/hooks");
+		const order = page.locator("[data-quiz]").first();
+		await expect(order.getByRole("button", { name: "Valider" })).toBeHidden();
+		await order.getByText("Voir la réponse").click();
+		await expect(order.getByText("Bonne réponse : B")).toBeVisible();
+	});
+});

@@ -535,28 +535,40 @@ export default Counter;
 
 ## C'est l'heure des questions !
 
-<Callout type="question" title="Quand utiliser `useReducer` ?">
-  - **A** - Pour des états simples
-  - **B** - Pour des états complexes ou des états qui dépendent les uns des autres
-</Callout>
+<Quiz question="Quand utiliser `useReducer` ?">
+  <QuizChoice>Pour des états simples</QuizChoice>
+  <QuizChoice correct>Pour des états complexes ou des états qui dépendent les uns des autres</QuizChoice>
+  <QuizExplanation>
+    Dès que l'on a des états complexes ou des états qui dépendent les uns des autres, il est recommandé d'utiliser `useReducer`. Pour un état simple, comme un booléen, un nombre ou une chaîne de caractères, `useState` est parfait.
+  </QuizExplanation>
+</Quiz>
 
-<Callout type="question" title="Quelle est la signature d'un reducer ?">
-  - **A** - `(state, action) => { /* ... */ }`
-  - **B** - `(action, state) => { /* ... */ }`
-  - **C** - `(state) => { /* ... */ }`
-  - **D** - `(action) => { /* ... */ }`
-</Callout>
+<Quiz question="Quelle est la signature d'un reducer ?">
+  <QuizChoice correct>`(state, action) => { /* ... */ }`</QuizChoice>
+  <QuizChoice>`(action, state) => { /* ... */ }`</QuizChoice>
+  <QuizChoice>`(state) => { /* ... */ }`</QuizChoice>
+  <QuizChoice>`(action) => { /* ... */ }`</QuizChoice>
+  <QuizExplanation>
+    Un reducer est une fonction qui prend en paramètre un état et une action, et qui retourne un nouvel état : l'état d'abord, l'action ensuite.
+  </QuizExplanation>
+</Quiz>
 
-<Callout type="question" title="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?">
-  - **A** - Pour rendre le code plus lisible
-  - **B** - Pour ne pas perdre les propriétés qui ne sont pas modifiées par l'action
-</Callout>
+<Quiz question="Pourquoi déverser le contenu de l'état actuel dans le nouvel état ?">
+  <QuizChoice>Pour rendre le code plus lisible</QuizChoice>
+  <QuizChoice correct>Pour ne pas perdre les propriétés qui ne sont pas modifiées par l'action</QuizChoice>
+  <QuizExplanation>
+    Si on ne déverse pas le contenu de l'état actuel, on perdrait les propriétés qui ne sont pas modifiées par l'action : le nouvel état ne contiendrait que ce que l'action a changé.
+  </QuizExplanation>
+</Quiz>
 
-<Callout type="question" title="Pourquoi utiliser des constantes pour les types d'actions ?">
-  - **A** - Pour rendre le code plus lisible
-  - **B** - Pour alourdir inutillement le code
-  - **C** - Pour éviter de se tromper dans le type de l'action
-</Callout>
+<Quiz question="Pourquoi utiliser des constantes pour les types d'actions ?">
+  <QuizChoice>Pour rendre le code plus lisible</QuizChoice>
+  <QuizChoice>Pour alourdir inutillement le code</QuizChoice>
+  <QuizChoice correct>Pour éviter de se tromper dans le type de l'action</QuizChoice>
+  <QuizExplanation>
+    Une faute de frappe dans une chaîne comme `"INCREMNT"` passerait inaperçue : le reducer tomberait dans le cas `default` et ignorerait l'action. Avec une constante, le type n'est écrit qu'à un seul endroit : l'éditeur peut le compléter et TypeScript signale un nom inconnu, ce qui garantit la cohérence du code.
+  </QuizExplanation>
+</Quiz>
 
 ## Conclusion
 

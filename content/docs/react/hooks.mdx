@@ -340,12 +340,15 @@ export const MyComponent = () => {
 
 Voici les possibilités :
 
-<Callout type="question" title="Quel est l'ordre d'apparition des messages dans la console ?">
-  - **A** - 4, 2, 1, 3
-  - **B** - 2, 4, 1, 3
-  - **C** - 1, 2, 3, 4
-  - **D** - La réponse D
-</Callout>
+<Quiz question="Quel est l'ordre d'apparition des messages dans la console ?">
+  <QuizChoice>4, 2, 1, 3</QuizChoice>
+  <QuizChoice correct>2, 4, 1, 3</QuizChoice>
+  <QuizChoice>1, 2, 3, 4</QuizChoice>
+  <QuizChoice>La réponse D</QuizChoice>
+  <QuizExplanation>
+    Pendant le rendu, React exécute le corps du composant de haut en bas : il affiche `2`, puis `4` en appelant `logInRender` dans le JSX. Les `useEffect` ne s'exécutent qu'après le rendu, dans leur ordre de déclaration : `1`, puis `3`.
+  </QuizExplanation>
+</Quiz>
 
 ## 🧩 Les autres hooks
 
