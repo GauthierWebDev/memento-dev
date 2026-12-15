@@ -281,7 +281,17 @@ const sectionCards = [
 		--card-glow: #6366f1;
 	}
 
-	.domain-icon {
+	/* Part de la couleur du thème dans le compteur : dosée pour garder un contraste AA sur la lueur. */
+	.domain-card {
+		--glow-text-strength: 60%;
+	}
+
+	:global(:root[data-theme="light"]) .domain-card {
+		--glow-text-strength: 40%;
+	}
+
+	.domain-icon,
+	.domain-count {
 		transition: color 0.25s;
 	}
 
@@ -290,9 +300,15 @@ const sectionCards = [
 		color: color-mix(in srgb, var(--card-glow) 80%, var(--color-text));
 	}
 
+	.domain-card:hover .domain-count,
+	.domain-card:focus-within .domain-count {
+		color: color-mix(in srgb, var(--card-glow) var(--glow-text-strength), var(--color-text));
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.domain-card,
-		.domain-icon {
+		.domain-icon,
+		.domain-count {
 			transition: none;
 		}
 	}

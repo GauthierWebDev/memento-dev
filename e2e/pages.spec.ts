@@ -34,6 +34,7 @@ test.describe("Accueil", () => {
 		await expect.poll(glow).toMatch(/at (39|40)(\.\d+)?px (29|30)(\.\d+)?px/);
 		// Teinte du thème Base de données (#2dd4bf), mélangée à la transparence.
 		await expect.poll(glow).toMatch(/color\(srgb 0\.17\d* 0\.83\d* 0\.74\d* \/ 0\.3\)/);
+		await expect.poll(() => card.locator(".domain-count").evaluate((element) => getComputedStyle(element).color)).toContain("color(srgb");
 	});
 
 	test("annonce le Back-end à venir, sans lien vers une page vide", async ({ page }) => {
