@@ -148,7 +148,10 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 		}
 	}
 
+	/* Un léger espace entre les entrées : deux entrées actives ne se touchent plus. */
 	.nav-list {
+		display: grid;
+		gap: 0.375rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -226,12 +229,42 @@ const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId
 	}
 
 	.nav-nested {
+		margin-top: 0.375rem;
 		padding-inline-start: var(--space-4);
 	}
 
+	/*
+	 * Chapitres (série, activités et compétences) : une arborescence discrète, pas des pastilles.
+	 * Le fil vertical part sous la pastille de la techno ; le chapitre courant le colore en violet.
+	 */
 	.nav-series {
-		padding-inline-start: var(--space-6);
+		gap: 0;
+		margin: var(--space-1) 0 var(--space-2) calc(var(--space-3) + 0.375rem);
+		border-inline-start: 1px solid var(--color-border);
 		font-size: var(--font-size-sm);
+	}
+
+	.nav-series a {
+		min-height: 2rem;
+		margin-inline-start: -1px;
+		padding-inline-start: var(--space-4);
+		border-inline-start: 2px solid transparent;
+		border-radius: 0;
+		color: var(--color-text-muted);
+	}
+
+	.nav-series a:hover {
+		background: none;
+		border-inline-start-color: var(--color-border-strong);
+		color: var(--color-text);
+	}
+
+	.nav-series a[aria-current="page"] {
+		outline: none;
+		background: none;
+		border-inline-start-color: var(--color-accent-text);
+		color: var(--color-accent-text);
+		font-weight: 700;
 	}
 
 	.techno-dot {
