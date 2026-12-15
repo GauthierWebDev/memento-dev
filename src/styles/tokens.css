@@ -1,0 +1,66 @@
+/* Variables de design. Pour changer de police, modifier les familles dans astro.config.ts. */
+:root {
+	--font-size-sm: 0.875rem;
+	--font-size-base: 1rem;
+	--font-size-lg: 1.125rem;
+	--font-size-xl: 1.375rem;
+	--font-size-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+	--font-size-3xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+	--line-height-tight: 1.15;
+	--line-height-body: 1.65;
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+
+	--radius-sm: 0.375rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1rem;
+
+	--header-height: 4rem;
+	--sidebar-width: 17rem;
+	--aside-width: 21rem;
+	--content-max-width: 48rem;
+
+	--transition-fast: 150ms ease;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--color-bg: #0d0e1c;
+	--color-surface: #15172b;
+	--color-surface-raised: #1d2038;
+	--color-border: #2a2d4a;
+	--color-border-strong: #6b6f99;
+	--color-text: #ecebf7;
+	--color-text-muted: #a9a8c4;
+	--color-accent: #7c3aed;
+	--color-accent-text: #b79cff;
+	--color-on-accent: #ffffff;
+	--color-focus: #c4b0ff;
+	--color-info: #7cb7ff;
+	--color-warning: #f5c15a;
+	--color-question: #6ee7b7;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+	--color-bg: #fbfaff;
+	--color-surface: #f2effb;
+	--color-surface-raised: #ffffff;
+	--color-border: #ddd8ef;
+	--color-border-strong: #7f7a99;
+	--color-text: #1b1830;
+	--color-text-muted: #55516e;
+	--color-accent: #6d28d9;
+	--color-accent-text: #5b21b6;
+	--color-on-accent: #ffffff;
+	--color-focus: #6d28d9;
+	--color-info: #1d5fbf;
+	--color-warning: #8a5a00;
+	--color-question: #0f7a55;
+}
