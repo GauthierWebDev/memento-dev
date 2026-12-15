@@ -247,10 +247,7 @@ const sectionCards = [
 		background: var(--color-surface);
 	}
 
-	.series-card:hover,
-	.series-card:focus-within {
-		border-color: var(--color-accent-text);
-	}
+
 
 	/* Lueur « lampe torche » : au survol, un halo de la couleur du thème suit le pointeur dans la carte. */
 	@property --glow-strength {
@@ -363,10 +360,28 @@ const sectionCards = [
 	}
 
 	.series-card {
+		--edge-glow: color-mix(in srgb, var(--color-accent-text) 30%, var(--color-border));
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
 		padding: var(--space-4);
+	}
+
+	/* Reflet discret sur les bords haut et bas : il part juste après l'arrondi gauche et s'estompe vers la droite. */
+	.series-card::before {
+		content: "";
+		position: absolute;
+		inset: -1px auto -1px var(--radius-lg);
+		width: 55%;
+		background:
+			linear-gradient(90deg, transparent, var(--edge-glow) 1.5rem, transparent) top / 100% 1px no-repeat,
+			linear-gradient(90deg, transparent, var(--edge-glow) 1.5rem, transparent) bottom / 100% 1px no-repeat;
+		pointer-events: none;
+	}
+
+	.series-card:hover,
+	.series-card:focus-within {
+		--edge-glow: color-mix(in srgb, var(--color-accent-text) 60%, var(--color-border));
 	}
 
 	.series-logo {
