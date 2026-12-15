@@ -175,3 +175,40 @@ svg {
 	font-weight: 700;
 	text-align: start;
 }
+
+/*
+ * Lueur « lampe torche » : au survol, un halo de la couleur --card-glow suit le pointeur dans la carte
+ * (script src/scripts/glow-card.ts). --glow-peak dose l'intensité, à garder compatible avec le contraste du texte.
+ * Les cartes doivent régler leur fond avec background-color, pas avec le raccourci background.
+ */
+@property --glow-strength {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+.glow-card {
+	--glow-x: 50%;
+	--glow-y: 0%;
+	--glow-peak: 30%;
+	background-image: radial-gradient(
+		circle 16rem at var(--glow-x) var(--glow-y),
+		color-mix(in srgb, var(--card-glow) var(--glow-strength), transparent),
+		transparent
+	);
+	transition:
+		--glow-strength 0.25s,
+		border-color 0.25s;
+}
+
+.glow-card:hover,
+.glow-card:focus-within {
+	--glow-strength: var(--glow-peak);
+	border-color: color-mix(in srgb, var(--card-glow) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.glow-card {
+		transition: none;
+	}
+}
