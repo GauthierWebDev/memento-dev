@@ -77,3 +77,10 @@ test.describe("Pages hub et éditoriales", () => {
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
 	});
 });
+	test("une documentation en brouillon n'est pas publiée", async ({ page }) => {
+		const response = await page.goto("/docs/javascript/evenements");
+		expect(response?.status()).toBe(404);
+		await page.goto("/docs/javascript");
+		await expect(page.getByRole("navigation", { name: "Sommaire de la série JavaScript" }).getByRole("listitem")).toHaveCount(6);
+	});
+
