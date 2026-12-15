@@ -1,0 +1,42 @@
+- id: alsa-creations
+  name: Alsa Créations
+  url: https://www.alsacreations.com/
+  kind: influencer
+  group: favorite
+- id: benjamin-code
+  name: Benjamin Code
+  url: https://bento.me/benjamincode
+  kind: influencer
+  group: favorite
+- id: code-garage
+  name: Code Garage
+  url: https://code-garage.com/
+  kind: influencer
+  group: favorite
+- id: kipdev
+  name: Kipdev
+  url: https://kipdev.io/
+  kind: influencer
+  group: favorite
+- id: korben
+  name: Korben
+  url: https://korben.info/
+  kind: influencer
+  group: favorite
+- id: laconsole
+  name: laConsole
+  url: https://laconsole.dev/
+  kind: influencer
+  group: inspiring
+- id: coda
+  name: Coda
+  url: https://coda.school
+  kind: school
+- id: oclock
+  name: O'clock
+  url: https://oclock.io
+  kind: school
+- id: wild-code-school
+  name: Wild Code School
+  url: https://wildcodeschool.com
+  kind: school
