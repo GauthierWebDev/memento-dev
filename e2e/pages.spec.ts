@@ -18,6 +18,14 @@ test.describe("Accueil", () => {
 		await expect(card("Conception")).toContainText("5 documentations");
 	});
 
+	test("présente aussi les certifications et la communauté en cartes, avec des compteurs calculés", async ({ page }) => {
+		await page.goto("/");
+		const card = (name: string) => page.locator(".domain-card", { has: page.getByRole("link", { name, exact: true }) });
+		await expect(card("Certifications")).toContainText("11 synthèses");
+		await expect(card("Certifications")).toContainText("DWWM, CDA, CDUI");
+		await expect(card("Communauté")).toContainText("6 créateurs de contenu, 3 écoles");
+	});
+
 	test("n'affiche le bloc Bientôt qu'une seule fois", async ({ page }) => {
 		await page.goto("/");
 		await expect(page.getByText("Express.js", { exact: true })).toHaveCount(1);

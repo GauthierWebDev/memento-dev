@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import { pageComponents } from "../components/catalog";
 import DocList from "../components/catalog/DocList.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
@@ -31,6 +31,25 @@ const rootCertifications = certifications.filter((certification) => certificatio
 const publishedCertifications = rootCertifications.filter((certification) => certification.status === "published");
 const inProgressCertifications = rootCertifications.filter((certification) => certification.status === "in-progress");
 const plannedTechnos = technos.filter((techno) => techno.status === "planned");
+const community = await getCollection("community");
+// Certifications et communauté rejoignent les cartes de domaines : doublon assumé avec la colonne, pour valoriser ces contenus.
+const sectionCards = [
+	{
+		title: "Certifications",
+		href: "/certifications",
+		count: pluralize(certifications.filter((certification) => certification.status === "published").length, "synthèse"),
+		details: [...publishedCertifications, ...inProgressCertifications].map((certification) => certification.acronym).join(", "),
+	},
+	{
+		title: "Communauté",
+		href: "/communaute/influenceurs",
+		count: [
+			pluralize(community.filter((member) => member.data.kind === "influencer").length, "créateur de contenu", "créateurs de contenu"),
+			pluralize(community.filter((member) => member.data.kind === "school").length, "école"),
+		].join(", "),
+		details: "Influenceurs, partages et réutilisations",
+	},
+];
 ---
 <BaseLayout title="Memento Dev" description={page.data.description}>
 	<Sidebar slot="sidebar" />
@@ -47,13 +66,20 @@ const plannedTechnos = technos.filter((techno) => techno.status === "planned");
 	</section>
 
 	<section aria-labelledby="domaines-title">
-		<h2 id="domaines-title" class="visually-hidden">Domaines</h2>
+		<h2 id="domaines-title" class="visually-hidden">Explorer le Memento</h2>
 		<ul class="domain-cards">
 			{domainCards.map((domain) => (
 				<li class="domain-card">
 					<h3><a href={`/domaines/${domain.id}`}>{domain.title}</a></h3>
 					<p class="domain-count">{pluralize(domain.count, "documentation")}</p>
 					<p class="domain-technos">{domain.technoTitles.join(", ")}</p>
+				</li>
+			))}
+			{sectionCards.map((card) => (
+				<li class="domain-card">
+					<h3><a href={card.href}>{card.title}</a></h3>
+					<p class="domain-count">{card.count}</p>
+					<p class="domain-technos">{card.details}</p>
 				</li>
 			))}
 		</ul>
