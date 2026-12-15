@@ -40,11 +40,14 @@ createdAt: 2025-04-11
 
 La date de mise à jour vient du dernier commit git du fichier. Le temps de lecture et tous les compteurs du site sont calculés.
 
-Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`, `Diagram`.
+Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`, `Diagram`, `ModelDiagram`.
 
-`<Diagram name="merise/mld-1" />` affiche `content/diagrams/merise/mld-1.svg`, pré-rendu depuis la source Mermaid `mld-1.mmd` par `pnpm diagrams`
+`<Diagram name="patterns/mvc" />` affiche `content/diagrams/patterns/mvc.svg`, pré-rendu depuis la source Mermaid `mvc.mmd` par `pnpm diagrams`
 (un test échoue si le SVG n'est plus à jour). Le titre vient de `accTitle` ; une version texte est générée depuis la source.
-Pour les MLD, la notation Merise est reproduite en HTML : clé primaire `<b><u>`, colonne unique `<b>`, clé étrangère `<i>#…</i>`.
+
+`<ModelDiagram name="merise/mcd-final" alt="…" />` affiche un schéma Merise exporté de [ModelIt](https://github.com/GauthierWebDev/modelit) :
+`public/images/merise/mcd-final-light.svg` et `mcd-final-dark.svg` (export SVG, fond transparent, thème clair puis sombre ; flèches activées pour le MLD et le MPD).
+La version affichée suit le thème du site ; le build échoue si l'une des deux manque.
 Les blocs de code utilisent [Expressive Code](https://expressive-code.com) : `title="fichier.js"`, `showLineNumbers`, `{2-4}` pour surligner des lignes.
 
 ## Organisation
