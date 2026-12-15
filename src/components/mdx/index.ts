@@ -1,6 +1,7 @@
 // Composants disponibles dans tous les fichiers MDX, sans import.
 import Callout from "./Callout.astro";
 import DictionnaryTable from "./DictionnaryTable.astro";
+import Diagram from "./Diagram.astro";
 import Image from "./Image.astro";
 import QuickLink from "./QuickLink.astro";
 import QuickLinks from "./QuickLinks.astro";
@@ -8,4 +9,4 @@ import Tab from "./Tab.astro";
 import Tabs from "./Tabs.astro";
 import TermsTable from "./TermsTable.astro";
 
-export const mdxComponents = { Callout, DictionnaryTable, Image, QuickLink, QuickLinks, Tab, Tabs, TermsTable };
+export const mdxComponents = { Callout, Diagram, DictionnaryTable, Image, QuickLink, QuickLinks, Tab, Tabs, TermsTable };

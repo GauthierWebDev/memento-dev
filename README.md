@@ -13,6 +13,7 @@ pnpm install
 pnpm dev          # serveur de développement (la recherche n'y fonctionne qu'après un build)
 pnpm build        # site statique dans dist/, puis index de recherche Pagefind
 pnpm preview      # sert dist/
+pnpm diagrams     # rend les schémas Mermaid de content/diagrams en SVG (Chromium de Playwright)
 pnpm verify       # toute la CI : types, tests unitaires, build, e2e, dev, nginx, Lighthouse
 ```
 
@@ -39,7 +40,11 @@ createdAt: 2025-04-11
 
 La date de mise à jour vient du dernier commit git du fichier. Le temps de lecture et tous les compteurs du site sont calculés.
 
-Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`.
+Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`, `Diagram`.
+
+`<Diagram name="merise/mld-1" />` affiche `content/diagrams/merise/mld-1.svg`, pré-rendu depuis la source Mermaid `mld-1.mmd` par `pnpm diagrams`
+(un test échoue si le SVG n'est plus à jour). Le titre vient de `accTitle` ; une version texte est générée depuis la source.
+Pour les MLD, la notation Merise est reproduite en HTML : clé primaire `<b><u>`, colonne unique `<b>`, clé étrangère `<i>#…</i>`.
 Les blocs de code utilisent [Expressive Code](https://expressive-code.com) : `title="fichier.js"`, `showLineNumbers`, `{2-4}` pour surligner des lignes.
 
 ## Organisation
