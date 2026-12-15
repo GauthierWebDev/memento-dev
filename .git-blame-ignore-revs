@@ -1,3 +1,9 @@
 # Commits de masse exclus du calcul des dates de mise à jour (git log + resolveUpdatedAt).
-# Migration du contenu depuis main
-25f9109375c7527d20ea125d6086ea5532bbdf6b
+# L'historique antérieur à la migration est exclu par CONTENT_HISTORY_START (src/lib/git-history.ts).
+# À régénérer si ces commits sont réécrits (rebase, squash) : un test vérifie que chaque hash existe.
+# Corrections de syntaxe et métadonnées ajoutées après la migration (aucun changement de texte)
+0319e7fb121a94818f3a34681044806ed2817f0c
+9ccbc1ee102695d54061453c389f4ce6cb4d4246
+0bcf9140760ed5ffd7645fa1cfba2b91ea16401e
+# Import en brouillon de l'ébauche « événements » depuis main
+83e35e7e9c4e2a8ae10a31b283a56e2700b6cdf0

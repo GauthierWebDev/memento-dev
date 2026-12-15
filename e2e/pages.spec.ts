@@ -31,6 +31,14 @@ test.describe("Accueil", () => {
 	});
 });
 
+test.describe("Dates de mise à jour", () => {
+	test("les commits de masse n'écrasent pas les dates : elles restent variées", async ({ page }) => {
+		await page.goto("/domaines/front-end");
+		const dates = await page.locator(".doc-item-meta time").evaluateAll((elements) => elements.map((element) => element.getAttribute("datetime")));
+		expect(new Set(dates).size).toBeGreaterThan(1);
+	});
+});
+
 test.describe("Index de domaine", () => {
 	test("une techno multi-domaines apparaît dans chacun de ses domaines", async ({ page }) => {
 		for (const domain of ["base-de-donnees", "conception"]) {
@@ -71,12 +79,6 @@ test.describe("Pages hub et éditoriales", () => {
 		await expect(page.getByRole("link", { name: "laConsole" })).toBeVisible();
 	});
 
-	test("la page 404 est servie pour une URL inconnue", async ({ page }) => {
-		const response = await page.goto("/docs/inexistante");
-		expect(response?.status()).toBe(404);
-		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
-	});
-});
 	test("une documentation en brouillon n'est pas publiée", async ({ page }) => {
 		const response = await page.goto("/docs/javascript/evenements");
 		expect(response?.status()).toBe(404);
@@ -84,3 +86,9 @@ test.describe("Pages hub et éditoriales", () => {
 		await expect(page.getByRole("navigation", { name: "Sommaire de la série JavaScript" }).getByRole("listitem")).toHaveCount(6);
 	});
 
+	test("la page 404 est servie pour une URL inconnue", async ({ page }) => {
+		const response = await page.goto("/docs/inexistante");
+		expect(response?.status()).toBe(404);
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
+	});
+});
