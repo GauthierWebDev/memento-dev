@@ -1,4 +1,7 @@
 ---
+import CalendarSync from "@lucide/astro/icons/calendar-sync";
+import Clock from "@lucide/astro/icons/clock";
+import Layers from "@lucide/astro/icons/layers";
 import { formatDate, isoDay } from "../../lib/format";
 import BookmarkButton from "../bookmarks/BookmarkButton.astro";
 
@@ -21,16 +24,19 @@ const { title, description, eyebrow, readingTime, updatedAt, domains = [], url }
 	<h1>{title}</h1>
 	<p class="doc-lead">{description}</p>
 	<ul class="doc-meta">
-		<li>{readingTime} min de lecture</li>
-		<li>Mis à jour le <time datetime={isoDay(updatedAt)}>{formatDate(updatedAt)}</time></li>
+		<li><Clock size={16} /><span>{readingTime} min de lecture</span></li>
+		<li><CalendarSync size={16} /><span>Mis à jour le <time datetime={isoDay(updatedAt)}>{formatDate(updatedAt)}</time></span></li>
 		{domains.length > 0 && (
 			<li>
-				{domains.length > 1 ? "Domaines" : "Domaine"}&nbsp;:{" "}
-				{domains.map((domain, index) => (
-					<>
-						<a href={`/domaines/${domain.id}`}>{domain.title}</a>{index < domains.length - 1 && ", "}
-					</>
-				))}
+				<Layers size={16} />
+				<span>
+					{domains.length > 1 ? "Domaines" : "Domaine"}&nbsp;:{" "}
+					{domains.map((domain, index) => (
+						<>
+							<a href={`/domaines/${domain.id}`}>{domain.title}</a>{index < domains.length - 1 && ", "}
+						</>
+					))}
+				</span>
 			</li>
 		)}
 	</ul>
@@ -71,5 +77,15 @@ const { title, description, eyebrow, readingTime, updatedAt, domains = [], url }
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
 		list-style: none;
+	}
+
+	.doc-meta li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.doc-meta :global(svg) {
+		flex: none;
 	}
 </style>
