@@ -1,0 +1,81 @@
+---
+title: CP 3 - Développer des composants métier
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 3 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 3
+tags:
+  - CDA
+  - Backend
+  - POO
+  - Sécurité
+  - OWASP
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 23 et 24
+
+## 📋 En résumé
+
+On attaque le cœur de l'application : les **composants métier**.  
+Ce sont les traitements qui font réellement fonctionner ton application _(calculer un panier, valider une réservation, gérer les droits d'un utilisateur, ...)_.
+
+Ce qu'on attend de toi, c'est de les développer à partir du dossier de conception, en respectant les bonnes pratiques de la **programmation orientée objet** et dans un **style défensif** : tu anticipes les cas d'erreur et les comportements inattendus au lieu d'espérer qu'ils n'arrivent jamais.
+
+<Callout type="question" title="Style défensif ? Je dois me battre avec mon code ? 🥊">
+  Presque !
+
+  Coder de manière défensive, c'est partir du principe que tout ce qui entre dans ton composant peut être faux : une valeur manquante, un type inattendu, un utilisateur qui n'a pas les droits...  
+  Ton composant vérifie, refuse proprement ce qui ne va pas, et ne plante pas en laissant l'application dans un état incohérent.
+</Callout>
+
+## 🧱 Bonnes pratiques de la POO
+
+Le jury va regarder si les principes de la POO sont correctement appliqués, et surtout si tu sais les expliquer :
+
+- **Encapsulation** : les données d'un objet ne sont pas modifiables n'importe comment depuis l'extérieur
+- **Héritage** et **polymorphisme** : utilisés quand ils ont du sens _(et pas juste pour dire que tu les as utilisés)_
+- **Règles de nommage** : cohérentes, lisibles et conformes aux normes de qualité de l'équipe
+- **Architecture en couches** : ton composant métier reste à sa place. Il ne génère pas de HTML et n'écrit pas de requête SQL au milieu d'une règle métier
+
+Et bien sûr, ton code source est **documenté** : des commentaires pertinents qui expliquent le **pourquoi**, pas des commentaires qui paraphrasent le code.
+
+## 🔒 Sécurité des composants
+
+La sécurité est **absolument centrale** dans cette compétence.  
+Les points majeurs à maîtriser :
+
+- **Validation et assainissement** de toutes les entrées, côté serveur
+- **Gestion des permissions et des rôles** : vérifiées côté serveur, à chaque requête
+- **Protection contre les failles courantes** : injections SQL, XSS, CSRF, ...
+
+Pour savoir de quoi se protéger, le **Top 10 de l'OWASP** est ta meilleure porte d'entrée.  
+Le jury s'attend à ce que tu le connaisses, au moins dans les grandes lignes !
+
+## ➕ Informations complémentaires
+
+Tes composants doivent être testés : des **tests unitaires** qui couvrent les cas nominaux _et_ les cas limites, ainsi que des **tests de sécurité** qui démontrent leur robustesse.
+
+<Callout type="tip" title="Conseil de jury">
+  Prépare-toi à expliquer clairement ta démarche lorsqu'un composant ne fonctionne pas : logs, hypothèses, tests, correction.
+
+  Et quand tu présentes un extrait de code d'un composant métier, présente la fonction et son intérêt, pas son contenu ligne par ligne. Ton jury part du principe que le code est acquis, il veut vérifier que tu comprends ce que tu as codé.
+</Callout>
+
+## 🎯 Critères d'évaluation
+
+- Les bonnes pratiques de la programmation orientée objet _(POO)_ sont respectées
+- Les composants métier sont sécurisés
+- Les règles de nommage sont conformes aux normes de qualité de l'entreprise
+- Le code source est documenté
+- Les traitements répondent aux fonctionnalités décrites dans le dossier de conception
+- Les tests unitaires sont réalisés
+- Les tests de sécurité sont réalisés
+- La démarche structurée de résolution de problème est adaptée en cas de dysfonctionnement
+- Le système de veille permet de suivre les évolutions technologiques et les problématiques de sécurité en lien avec les composants métier d'une application
+
+## 🧠 Documentations
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)

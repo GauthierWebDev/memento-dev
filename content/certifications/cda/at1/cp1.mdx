@@ -1,0 +1,85 @@
+---
+title: CP 1 - Installer et configurer son environnement de travail en fonction du projet
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 1 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 1
+tags:
+  - CDA
+  - Environnement de développement
+  - Docker
+  - Git
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 19 et 20
+
+## 📋 En résumé
+
+Le code, c'est bien... mais avant de coder, il faut avoir les bons outils !  
+Cette compétence porte sur l'installation et la configuration de ton environnement de travail.
+
+L'idée centrale, c'est de montrer que tu ne travailles pas dans n'importe quelles conditions : tu sais monter un environnement de développement qui correspond **précisément** aux besoins du projet _(et le plus proche possible de l'environnement de production)_.
+
+<Callout type="question" title="Mais attends, j'ai déjà mon IDE préféré et mes extensions habituelles, c'est suffisant ?">
+  J'aimerais te dire oui, mais il faut s'assurer que ton setup correspond aux exigences du projet.
+</Callout>
+
+<Callout type="warning" title="Modalité d'évaluation">
+  Cette CP est évaluée **uniquement** lors du questionnaire professionnel et de l'entretien technique, et non pendant la présentation de projet.
+
+  Elle ne doit donc pas nécessairement faire l'objet d'une slide dédiée, mais tu dois être parfaitement capable d'en parler à l'oral et d'expliquer tes choix techniques avec précision.
+</Callout>
+
+## 🎨 Installation des outils de développement
+
+Commençons par le commencement : comment installer et configurer ton environnement ?  
+Il y a pléthore d'options, mais on va se concentrer sur les étapes clés :
+
+- **IDE ou éditeur de code** : choisir un logiciel adapté _(VS Code, IntelliJ IDEA, PhpStorm, ...)_ et l'installer
+- **Langages et frameworks** : installer les versions spécifiques du langage _(Node.js, PHP, Java, Python, ...)_ et des frameworks requis par le projet
+- **Gestionnaire de paquets** : configurer un gestionnaire de dépendances _(npm, pnpm, Composer, Maven, pip, ...)_
+- **Outils en ligne de commande** : installer les outils nécessaires _(Git, Docker, ...)_
+
+Essaye d'être logique dans l'ordre où tu présentes ces étapes dans ton dossier et à l'oral.  
+Si tu installes le framework avant d'avoir installé le langage de programmation, ça ne fonctionnera pas... _(par exemple)_.
+
+Et bien sûr, tu dois uniquement expliquer comment installer et configurer les outils que **tu** as utilisés pour ton projet.  
+Si tu fais un projet Symfony et React, pas besoin d'expliquer comment installer Ruby ou Go 😉
+
+## 💾 Gestion des versions et collaboration
+
+Un environnement bien configuré ne suffit pas si on travaille en équipe ! Il faut aussi :
+
+- **Un système de contrôle de version** : installer et configurer Git _(ou autre)_ pour suivre les modifications du code
+- **Une plateforme collaborative** : GitHub, GitLab, Bitbucket... pour partager le code et travailler à plusieurs
+- **Des conteneurs** : mettre en place Docker _(ou équivalent)_ pour reproduire localement les services de production _(base de données, serveur web, cache, ...)_
+
+Pour les conteneurs, le jury va vérifier qu'ils implémentent **bien** les services dont ton application a besoin.  
+Un `docker-compose.yml` avec une base de données que ton application n'utilise pas, ça ne sert pas à grand-chose.
+
+## ➕ Informations complémentaires
+
+<Callout type="warning" title="Versions des outils et dépendances">
+  Même si le choix de tes outils est libre, il est important de préciser les versions que tu as utilisées pour ton projet.
+
+  Étant donné que chaque version corrige probablement diverses failles de sécurité et/ou ajoute des fonctionnalités, c'est le bon moment pour montrer que tu prends la veille technologique au sérieux.
+</Callout>
+
+Et attention au respect des exigences du projet !  
+Si le projet impose un outil spécifique, il faut s'y conformer : si ton équipe travaille avec Docker Compose, tu dois l'avoir installé et savoir t'en servir.
+
+La documentation technique en anglais fait aussi partie de cette compétence.  
+Tu as configuré ton environnement en suivant la documentation officielle de Docker ou de ton framework ? Dis-le, c'est exactement ce que le jury veut entendre !
+
+<Callout type="tip" title="Conseil de jury">
+  Prépare-toi à décrire ton environnement de travail à l'oral : l'IDE choisi, la version de Git, la structure de tes conteneurs Docker, et surtout **pourquoi** ces choix correspondent à ton projet.
+</Callout>
+
+## 🎯 Critères d'évaluation
+
+- Les outils de développement nécessaires sont installés
+- Les outils de gestion des versions et de collaboration sont installés
+- Les conteneurs implémentent les services requis
+- La documentation technique de l'environnement de travail est comprise, en langue française ou anglaise _(niveau B1 CECRL pour l'anglais)_
