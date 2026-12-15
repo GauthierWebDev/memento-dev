@@ -70,7 +70,7 @@ const sectionCards = [
 		<h2 id="domaines-title" class="visually-hidden">Explorer le Memento</h2>
 		<ul class="domain-cards">
 			{domainCards.map((domain) => (
-				<li class:list={["domain-card", { "domain-card-upcoming": domain.count === 0 }]}>
+				<li class:list={["domain-card", { "domain-card-upcoming": domain.count === 0 }]} data-category={domain.id}>
 					<span class="domain-icon"><CategoryIcon name={domain.id} size={32} /></span>
 					<h3>{domain.count > 0 ? <a href={`/domaines/${domain.id}`}>{domain.title}</a> : domain.title}</h3>
 					<p class="domain-count">{domain.count > 0 ? pluralize(domain.count, "documentation") : "À venir"}</p>
@@ -78,7 +78,7 @@ const sectionCards = [
 				</li>
 			))}
 			{sectionCards.map((card) => (
-				<li class="domain-card">
+				<li class="domain-card" data-category={card.icon}>
 					<span class="domain-icon"><CategoryIcon name={card.icon} size={32} /></span>
 					<h3><a href={card.href}>{card.title}</a></h3>
 					<p class="domain-count">{card.count}</p>
@@ -161,6 +161,17 @@ const sectionCards = [
 	</div>
 </BaseLayout>
 
+<script>
+	// Le halo suit le pointeur : sans JavaScript, il reste centré en haut de la carte.
+	for (const card of document.querySelectorAll<HTMLElement>(".domain-card")) {
+		card.addEventListener("pointermove", (event) => {
+			const bounds = card.getBoundingClientRect();
+			card.style.setProperty("--glow-x", `${event.clientX - bounds.left}px`);
+			card.style.setProperty("--glow-y", `${event.clientY - bounds.top}px`);
+		});
+	}
+</script>
+
 <style>
 	.hero {
 		margin-bottom: var(--space-8);
@@ -223,11 +234,67 @@ const sectionCards = [
 		background: var(--color-surface);
 	}
 
-	.domain-card:hover,
-	.domain-card:focus-within,
 	.series-card:hover,
 	.series-card:focus-within {
 		border-color: var(--color-accent-text);
+	}
+
+	/* Lueur « lampe torche » : au survol, un halo de la couleur du thème suit le pointeur dans la carte. */
+	@property --glow-strength {
+		syntax: "<percentage>";
+		inherits: false;
+		initial-value: 0%;
+	}
+
+	.domain-card {
+		--glow-x: 50%;
+		--glow-y: 0%;
+		background-image: radial-gradient(
+			circle 16rem at var(--glow-x) var(--glow-y),
+			color-mix(in srgb, var(--card-glow) var(--glow-strength), transparent),
+			transparent
+		);
+		transition:
+			--glow-strength 0.25s,
+			border-color 0.25s;
+	}
+
+	.domain-card:hover,
+	.domain-card:focus-within {
+		--glow-strength: 30%;
+		border-color: color-mix(in srgb, var(--card-glow) 70%, transparent);
+	}
+
+	.domain-card[data-category="front-end"] {
+		--card-glow: #8b5cf6;
+	}
+
+	.domain-card[data-category="back-end"] {
+		--card-glow: #3b82f6;
+	}
+
+	.domain-card[data-category="base-de-donnees"] {
+		--card-glow: #2dd4bf;
+	}
+
+	.domain-card[data-category="certifications"] {
+		--card-glow: #6366f1;
+	}
+
+	.domain-icon {
+		transition: color 0.25s;
+	}
+
+	.domain-card:hover .domain-icon,
+	.domain-card:focus-within .domain-icon {
+		color: color-mix(in srgb, var(--card-glow) 80%, var(--color-text));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.domain-card,
+		.domain-icon {
+			transition: none;
+		}
 	}
 
 	.domain-card h3 {
@@ -369,6 +436,6 @@ const sectionCards = [
 	/* Après les règles communes des cartes, pour les remplacer. */
 	.domain-card-upcoming {
 		border-style: dashed;
-		background: transparent;
+		background-color: transparent;
 	}
 </style>

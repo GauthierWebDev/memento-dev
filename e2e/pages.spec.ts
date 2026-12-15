@@ -21,6 +21,21 @@ test.describe("Accueil", () => {
 		await expect(card("Certifications")).toContainText("DWWM, CDA, CDUI");
 	});
 
+	test("allume au survol une lueur de la couleur du thème, qui suit le pointeur", async ({ page }) => {
+		await page.goto("/");
+		await page.getByRole("button", { name: "Refuser" }).click();
+		const card = page.locator(".domain-card[data-category='base-de-donnees']");
+		const glow = () => card.evaluate((element) => getComputedStyle(element).backgroundImage);
+		expect(await glow()).toContain("rgba(0, 0, 0, 0)");
+		await card.scrollIntoViewIfNeeded();
+		const box = await card.boundingBox();
+		await page.mouse.move((box?.x ?? 0) + 40, (box?.y ?? 0) + 30);
+		// Position du pointeur dans la carte, à l'arrondi du sous-pixel près.
+		await expect.poll(glow).toMatch(/at (39|40)(\.\d+)?px (29|30)(\.\d+)?px/);
+		// Teinte du thème Base de données (#2dd4bf), mélangée à la transparence.
+		await expect.poll(glow).toMatch(/color\(srgb 0\.17\d* 0\.83\d* 0\.74\d* \/ 0\.3\)/);
+	});
+
 	test("annonce le Back-end à venir, sans lien vers une page vide", async ({ page }) => {
 		await page.goto("/");
 		const backEnd = page.locator(".domain-card").filter({ has: page.getByRole("heading", { name: "Back-end", exact: true }) });
