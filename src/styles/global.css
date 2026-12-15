@@ -74,3 +74,100 @@ svg {
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Contenu éditorial (MDX). */
+.prose {
+	max-width: var(--content-max-width);
+}
+
+.prose h2 {
+	margin: var(--space-12) 0 var(--space-4);
+	font-size: var(--font-size-2xl);
+}
+
+.prose h3 {
+	margin: var(--space-8) 0 var(--space-3);
+	font-size: var(--font-size-xl);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose .table-wrapper {
+	margin-block: 0 var(--space-4);
+}
+
+.prose li + li {
+	margin-top: var(--space-1);
+}
+
+.prose blockquote {
+	padding: var(--space-2) var(--space-4);
+	border-inline-start: 4px solid var(--color-accent);
+	background: var(--color-surface);
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.prose blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+.prose :not(pre) > code {
+	padding: 0.1em 0.35em;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	background: var(--color-surface);
+	font-size: 0.9em;
+}
+
+.prose img {
+	display: block;
+	margin: var(--space-6) auto;
+	border-radius: var(--radius-md);
+}
+
+.prose hr {
+	margin-block: var(--space-8);
+	border: 0;
+	border-top: 1px solid var(--color-border);
+}
+
+.prose .expressive-code {
+	margin-block: var(--space-6);
+}
+
+/* Les tableaux défilent horizontalement plutôt que de déborder sur mobile. */
+.prose table,
+.table-wrapper {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.prose table {
+	border-collapse: collapse;
+	font-size: var(--font-size-sm);
+}
+
+.table-wrapper table {
+	display: table;
+}
+
+.prose th,
+.prose td {
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--color-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+.prose thead th {
+	background: var(--color-surface);
+}
+
+.prose caption {
+	padding-bottom: var(--space-2);
+	font-weight: 700;
+	text-align: start;
+}

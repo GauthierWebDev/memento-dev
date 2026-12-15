@@ -1,0 +1,213 @@
+---
+import { seriesDocs, visibleDomains } from "../../domain/catalog";
+import { getCatalog } from "../../lib/catalog";
+
+interface Props {
+	/** Techno de la page courante : son domaine principal est ouvert et sa série est dépliée. */
+	currentTechno?: string | undefined;
+}
+
+const { currentTechno } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const { domains, technos, docs, certifications } = await getCatalog();
+
+const navigationDomains = visibleDomains(domains, docs, technos).map((domain) => ({
+	...domain,
+	technos: technos.filter((techno) => techno.status === "published" && docs.some((doc) => doc.techno === techno.id && doc.domainIds.includes(domain.id))),
+}));
+const primaryDomain = technos.find((techno) => techno.id === currentTechno)?.domains[0];
+const currentSeries = currentTechno ? seriesDocs(docs, currentTechno) : [];
+
+const publishedCertifications = certifications.filter((certification) => certification.kind === "certification" && certification.status === "published");
+const currentCertification = publishedCertifications.find((certification) => currentPath.startsWith(certification.url));
+const certificationTree = currentCertification
+	? certifications
+			.filter((entry) => entry.kind === "activity" && entry.id.startsWith(`${currentCertification.id}/`))
+			.sort((first, second) => first.order - second.order)
+			.map((activity) => ({
+				...activity,
+				competencies: certifications
+					.filter((entry) => entry.kind === "competency" && entry.id.startsWith(`${activity.id}/`))
+					.sort((first, second) => first.order - second.order),
+			}))
+	: [];
+
+const communityLinks = [
+	{ href: "/communaute/influenceurs", label: "Influenceurs" },
+	{ href: "/communaute/partages", label: "Partages et réutilisations" },
+];
+
+const current = (href: string) => (href === currentPath ? "page" : undefined);
+const isOpen = (domainId: string) => (primaryDomain ? primaryDomain === domainId : true);
+---
+<nav id="navigation" class="sidebar" aria-label="Navigation principale" popover>
+	<ul class="nav-list nav-primary">
+		<li><a href="/" aria-current={current("/")}>Accueil</a></li>
+		<li><a href="/docs" aria-current={current("/docs")}>Documentation</a></li>
+		<li><a href="/certifications" aria-current={current("/certifications")}>Certifications</a></li>
+	</ul>
+
+	<p class="nav-heading" id="nav-themes">Thèmes</p>
+	<ul class="nav-list" aria-labelledby="nav-themes">
+		{navigationDomains.map((domain) => (
+			<li>
+				<details open={isOpen(domain.id)}>
+					<summary>{domain.title}</summary>
+					<ul class="nav-list nav-nested">
+						{domain.technos.map((techno) => (
+							<li>
+								<a href={`/docs/${techno.id}`} aria-current={current(`/docs/${techno.id}`)}>
+									<span class="techno-dot" style={`--techno-color: ${techno.color}`} aria-hidden="true"></span>
+									{techno.title}
+								</a>
+								{techno.id === currentTechno && domain.id === primaryDomain && (
+									<ol class="nav-list nav-series">
+										{currentSeries.map((doc) => (
+											<li><a href={doc.url} aria-current={current(doc.url)}>{doc.sidebarLabel}</a></li>
+										))}
+									</ol>
+								)}
+							</li>
+						))}
+					</ul>
+				</details>
+			</li>
+		))}
+		<li>
+			<details open={!primaryDomain}>
+				<summary>Certifications</summary>
+				<ul class="nav-list nav-nested">
+					{publishedCertifications.map((certification) => (
+						<li>
+							<a href={certification.url} aria-current={current(certification.url)}>{certification.acronym}</a>
+							{certification === currentCertification && (
+								<ul class="nav-list nav-series">
+									{certificationTree.map((activity) => (
+										<li>
+											<a href={activity.url} aria-current={current(activity.url)}>Activité type {activity.order}</a>
+											<ul class="nav-list nav-series">
+												{activity.competencies.map((competency) => (
+													<li><a href={competency.url} aria-current={current(competency.url)}>CP {competency.order}</a></li>
+												))}
+											</ul>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					))}
+				</ul>
+			</details>
+		</li>
+		<li>
+			<details open={!primaryDomain}>
+				<summary>Communauté</summary>
+				<ul class="nav-list nav-nested">
+					{communityLinks.map((link) => (
+						<li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
+					))}
+				</ul>
+			</details>
+		</li>
+	</ul>
+</nav>
+
+<style>
+	.sidebar {
+		width: min(20rem, 85vw);
+		height: 100dvh;
+		margin: 0;
+		padding: var(--space-6) var(--space-4);
+		overflow-y: auto;
+		border: 0;
+		border-inline-end: 1px solid var(--color-border);
+		background: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	.sidebar::backdrop {
+		background: rgb(0 0 0 / 0.5);
+	}
+
+	/* Sur grand écran, la navigation est toujours visible : le popover n'est qu'un menu mobile. */
+	@media (min-width: 64rem) {
+		.sidebar[popover] {
+			position: sticky;
+			top: calc(var(--header-height) + var(--space-6));
+			display: block;
+			width: auto;
+			height: auto;
+			max-height: calc(100dvh - var(--header-height) - var(--space-12));
+			padding: 0 var(--space-2) 0 0;
+			border: 0;
+			background: transparent;
+			inset: auto;
+		}
+	}
+
+	.nav-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav-list a,
+	summary {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 2.5rem;
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-sm);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.nav-list a:hover,
+	summary:hover {
+		background: var(--color-surface-raised);
+	}
+
+	.nav-list a[aria-current="page"] {
+		background: var(--color-surface-raised);
+		color: var(--color-accent-text);
+		font-weight: 700;
+	}
+
+	.nav-primary {
+		padding-bottom: var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.nav-heading {
+		margin: var(--space-6) var(--space-3) var(--space-2);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	summary {
+		justify-content: space-between;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.nav-nested {
+		padding-inline-start: var(--space-4);
+	}
+
+	.nav-series {
+		padding-inline-start: var(--space-6);
+		font-size: var(--font-size-sm);
+	}
+
+	.techno-dot {
+		flex: none;
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: 50%;
+		background: var(--techno-color);
+	}
+</style>

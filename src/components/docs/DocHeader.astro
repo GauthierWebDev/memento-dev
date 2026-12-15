@@ -1,0 +1,70 @@
+---
+import { formatDate, isoDay } from "../../lib/format";
+
+interface Props {
+	title: string;
+	description: string;
+	/** Libellé de la techno ou de la certification, affiché au-dessus du titre. */
+	eyebrow?: string | undefined;
+	readingTime: number;
+	updatedAt: Date;
+	domains?: { id: string; title: string }[];
+}
+
+const { title, description, eyebrow, readingTime, updatedAt, domains = [] } = Astro.props;
+---
+<header class="doc-header">
+	{eyebrow && <p class="doc-eyebrow">{eyebrow}</p>}
+	<h1>{title}</h1>
+	<p class="doc-lead">{description}</p>
+	<ul class="doc-meta">
+		<li>{readingTime} min de lecture</li>
+		<li>Mis à jour le <time datetime={isoDay(updatedAt)}>{formatDate(updatedAt)}</time></li>
+		{domains.length > 0 && (
+			<li>
+				{domains.length > 1 ? "Domaines" : "Domaine"}&nbsp;:{" "}
+				{domains.map((domain, index) => (
+					<>
+						<a href={`/domaines/${domain.id}`}>{domain.title}</a>{index < domains.length - 1 && ", "}
+					</>
+				))}
+			</li>
+		)}
+	</ul>
+</header>
+
+<style>
+	.doc-header {
+		margin-bottom: var(--space-8);
+		padding-bottom: var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.doc-eyebrow {
+		margin: 0;
+		color: var(--color-accent-text);
+		font-weight: 700;
+	}
+
+	h1 {
+		margin: var(--space-2) 0 var(--space-4);
+		font-size: var(--font-size-3xl);
+	}
+
+	.doc-lead {
+		margin: 0 0 var(--space-4);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-lg);
+	}
+
+	.doc-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-6);
+		margin: 0;
+		padding: 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		list-style: none;
+	}
+</style>

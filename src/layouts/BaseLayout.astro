@@ -37,7 +37,7 @@ const hasAside = Astro.slots.has("aside");
 	</head>
 	<body>
 		<a href="#contenu" class="skip-link">Aller au contenu</a>
-		<Header />
+		<Header hasMenu={hasSidebar} />
 		<div class:list={["page-grid", { "has-sidebar": hasSidebar, "has-aside": hasAside }]}>
 			{hasSidebar && <slot name="sidebar" />}
 			<main id="contenu" tabindex="-1">
