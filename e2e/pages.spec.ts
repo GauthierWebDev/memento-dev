@@ -17,7 +17,7 @@ test.describe("Accueil", () => {
 		const card = (name: string) => cards.filter({ has: page.getByRole("heading", { name, exact: true }) });
 		await expect(card("Front-end")).toContainText("19 documentations");
 		await expect(card("Base de données")).toContainText("5 documentations");
-		await expect(card("Certifications")).toContainText("11 synthèses");
+		await expect(card("Certifications")).toContainText("26 synthèses");
 		await expect(card("Certifications")).toContainText("DWWM, CDA, CDUI");
 	});
 
