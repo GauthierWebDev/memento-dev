@@ -25,6 +25,8 @@
 	--sidebar-width: 17rem;
 	--aside-width: 21rem;
 	--content-max-width: 48rem;
+	/* Largeur maximale de la colonne centrale (960 px). */
+	--main-max-width: 60rem;
 
 	--transition-fast: 150ms ease;
 }

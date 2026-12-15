@@ -93,7 +93,8 @@ const hasAside = Astro.slots.has("aside");
 	.page-grid {
 		display: grid;
 		gap: var(--space-8);
-		max-width: 100rem;
+		/* Colonne centrale plafonnée à --main-max-width, entourée de la sidebar et de la colonne de droite. */
+		max-width: calc(var(--sidebar-width) + var(--main-max-width) + var(--aside-width) + 2 * var(--space-8) + 2 * var(--space-6));
 		margin-inline: auto;
 		padding: var(--space-6);
 	}
