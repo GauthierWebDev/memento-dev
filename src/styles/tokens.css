@@ -21,7 +21,7 @@
 	--radius-md: 0.75rem;
 	--radius-lg: 1rem;
 
-	--header-height: 4rem;
+	--header-height: 4.5rem;
 	--sidebar-width: 17rem;
 	--aside-width: 21rem;
 	--content-max-width: 48rem;
@@ -48,6 +48,7 @@
 	--color-warning: #f5c15a;
 	--color-question: #6ee7b7;
 	--color-community: #e27ff0;
+	--color-brand: #9566f8;
 }
 
 :root[data-theme="light"] {
@@ -67,4 +68,5 @@
 	--color-warning: #8a5a00;
 	--color-question: #0f7a55;
 	--color-community: #a21caf;
+	--color-brand: #6d28d9;
 }

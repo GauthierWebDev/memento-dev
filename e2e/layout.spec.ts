@@ -63,3 +63,25 @@ test.describe("Icônes de navigation", () => {
 		}
 	});
 });
+
+test.describe("Bandeau du haut", () => {
+	test("tient dans un écran de 390 px sans défilement horizontal", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/docs/react");
+		const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+		expect(scrollWidth).toBeLessThanOrEqual(390);
+		await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+		await expect(page.getByRole("banner").getByRole("link", { name: "Memento Dev", exact: true })).toBeVisible();
+		await expect(page.getByRole("link", { name: "Dépôt GitHub de Memento Dev" })).toBeInViewport();
+	});
+
+	test("garde la recherche centrée et le raccourci clavier sur grand écran", async ({ page }) => {
+		await page.setViewportSize({ width: 1671, height: 941 });
+		await page.goto("/");
+		const search = page.getByRole("button", { name: /Rechercher dans le Memento/ });
+		const box = await search.boundingBox();
+		expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - 1671 / 2)).toBeLessThan(8);
+		await page.keyboard.press("ControlOrMeta+k");
+		await expect(page.getByRole("dialog", { name: "Rechercher dans le Memento" })).toBeVisible();
+	});
+});
