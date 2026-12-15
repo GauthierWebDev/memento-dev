@@ -7,17 +7,17 @@ import { defineConfig, fontProviders } from "astro/config";
 type FontStyle = "normal" | "italic";
 
 // Fichiers woff2 Fontsource (sous-ensemble latin, qui couvre le français) servis par Astro : aucun appel réseau.
-function fontsourceVariable(slug: string, styles: FontStyle[] = ["normal"]) {
+function fontsourceVariable(slug: string, styles: [FontStyle, ...FontStyle[]] = ["normal"]) {
+	const variant = (style: FontStyle) => ({
+		src: [`./node_modules/@fontsource-variable/${slug}/files/${slug}-latin-wght-${style}.woff2`] as [string],
+		weight: "200 800",
+		style,
+	});
+	const [first, ...others] = styles;
 	return {
 		provider: fontProviders.local(),
-		options: {
-			variants: styles.map((style) => ({
-				src: [`./node_modules/@fontsource-variable/${slug}/files/${slug}-latin-wght-${style}.woff2`],
-				weight: "200 800",
-				style,
-			})),
-		},
-	} as const;
+		options: { variants: [variant(first), ...others.map(variant)] as [ReturnType<typeof variant>, ...ReturnType<typeof variant>[]] },
+	};
 }
 
 export default defineConfig({
