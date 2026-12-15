@@ -6,6 +6,10 @@ describe("codeFence", () => {
 		expect(codeFence("const a = 1;", "js")).toBe("```js\nconst a = 1;\n```");
 	});
 
+	it("utilise des tildes si l'info contient des backticks", () => {
+		expect(codeFence("a();", 'js title="Le hook `useContext`"')).toBe('~~~js title="Le hook `useContext`"\na();\n~~~');
+	});
+
 	it("allonge la clôture si le code contient des backticks", () => {
 		expect(codeFence("const a = `x`;\n```", "md")).toBe("````md\nconst a = `x`;\n```\n````");
 	});

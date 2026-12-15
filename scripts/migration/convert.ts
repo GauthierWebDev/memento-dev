@@ -16,9 +16,11 @@ export interface ProseSnippet {
 
 export type Snippet = CodeSnippet | ProseSnippet;
 
+// CommonMark interdit les backticks dans l'info d'une clôture en backticks : on passe alors aux tildes.
 export function codeFence(code: string, info: string): string {
-	const longestBacktickRun = Math.max(0, ...[...code.matchAll(/`+/g)].map((match) => match[0].length));
-	const fence = "`".repeat(Math.max(3, longestBacktickRun + 1));
+	const marker = info.includes("`") ? "~" : "`";
+	const longestRun = Math.max(0, ...[...code.matchAll(marker === "`" ? /`+/g : /~+/g)].map((match) => match[0].length));
+	const fence = marker.repeat(Math.max(3, longestRun + 1));
 	return `${fence}${info}\n${code}\n${fence}`;
 }
 

@@ -184,34 +184,34 @@ Selon ce tableau, le hook sera exécuté à des moments différents du cycle de 
 
 ### ⚙️ ComponentDidMount
 
-```jsx title="Exemple de `useEffect` pour le montage"
+~~~jsx title="Exemple de `useEffect` pour le montage"
 useEffect(() => {
 	// Code à exécuter lors du montage
 	// (équivalent à componentDidMount)
 }, []);
-```
+~~~
 
 Le tableau de dépendances est vide, on sous-entend que le hook ne dépend d'aucune variable et sera exécuté une seule fois.  
 On peut donc dire que c'est l'équivalent de `componentDidMount` pour les composants de classe.
 
 ### 🔧 ComponentDidUpdate
 
-```jsx title="Exemple de `useEffect` pour la mise à jour"
+~~~jsx title="Exemple de `useEffect` pour la mise à jour"
 useEffect(() => {
 	// Code à exécuter lors du montage et de la mise à jour
 	// (équivalent à componentDidMount et componentDidUpdate)
 });
-```
+~~~
 
 Ici, le tableau de dépendances est absent _(et tout va bien, il est optionnel !)_.  
 Le hook sera exécuté à chaque mise à jour du composant, ainsi que lors du premier rendu.
 
-```jsx title="Exemple de `useEffect` pour la mise à jour"
+~~~jsx title="Exemple de `useEffect` pour la mise à jour"
 useEffect(() => {
 	// Code à exécuter lors du montage et de la mise à jour
 	// (équivalent à componentDidMount et componentDidUpdate)
 }, [props.uneProp]);
-```
+~~~
 
 Dans ce cas, le tableau de dépendances contient la propriété `uneProp` de `props`.
 Le hook sera exécuté à chaque mise à jour du composant _(ainsi qu'au montage)_, mais seulement si la propriété `uneProp` a changé.
@@ -221,7 +221,7 @@ Le hook sera exécuté à chaque mise à jour du composant _(ainsi qu'au montage
 Et là, tu te dis : "Mais comment je fais pour gérer le démontage du composant ?".  
 Hehehe, c'est là que ça devient intéressant 😏
 
-```jsx title="Exemple de `useEffect` pour le démontage"
+~~~jsx title="Exemple de `useEffect` pour le démontage"
 useEffect(() => {
 	// Code à exécuter lors du montage
 
@@ -230,7 +230,7 @@ useEffect(() => {
 		// (équivalent à componentWillUnmount)
 	};
 }, []);
-```
+~~~
 
 Tu as vu ce petit `return` ? Et bien, c'est notre équivalent de `componentWillUnmount` pour les composants de classe !
 

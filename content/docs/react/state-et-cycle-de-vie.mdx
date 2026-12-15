@@ -82,9 +82,9 @@ Le **state** est **réactif** et permet à React de savoir quand il doit mettre 
 
 Pour déclarer un **state**, on utilise le **hook** `useState` de React.
 
-```jsx title="Déclaration d'état avec le hook `useState`"
+~~~jsx title="Déclaration d'état avec le hook `useState`"
 const [count, setCount] = React.useState(0);
-```
+~~~
 
 Et là tu vas peut-être te demander une chose...
 
@@ -103,7 +103,7 @@ Et là tu vas peut-être te demander une chose...
 
 Maintenant que notre state est déclaré, on peut l'utiliser dans notre composant.
 
-```jsx title="Utilisation de l'état avec le hook `useState`"
+~~~jsx title="Utilisation de l'état avec le hook `useState`"
 import React from "react";
 
 export function Counter() {
@@ -115,7 +115,7 @@ export function Counter() {
 
   return <button onClick={increment}>{count}</button>;
 }
-```
+~~~
 
 [Voir l'exemple sur PlayCode](https://playcode.io/1940705)
 
