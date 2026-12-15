@@ -1,0 +1,13 @@
+---
+interface Props {
+	/** Marque la bonne réponse (une seule par quiz). */
+	correct?: boolean;
+}
+
+const { correct = false } = Astro.props;
+---
+<label class="quiz-choice" data-quiz-choice={correct ? "correct" : "incorrect"}>
+	<input type="radio" name="answer" />
+	<span class="quiz-choice-text"><slot /></span>
+	<span class="quiz-verdict" data-quiz-verdict></span>
+</label>

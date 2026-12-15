@@ -40,7 +40,7 @@ createdAt: 2025-04-11
 
 La date de mise à jour vient du dernier commit git du fichier. Le temps de lecture et tous les compteurs du site sont calculés.
 
-Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`, `Diagram`, `ModelDiagram`.
+Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warning`, `question`, `tip`), `Tabs` et `Tab` (`label`), `QuickLinks` et `QuickLink`, `Image`, `Diagram`, `ModelDiagram`, `Quiz`.
 
 `<Diagram name="patterns/mvc" />` affiche `content/diagrams/patterns/mvc.svg`, pré-rendu depuis la source Mermaid `mvc.mmd` par `pnpm diagrams`
 (un test échoue si le SVG n'est plus à jour). Le titre vient de `accTitle` ; une version texte est générée depuis la source.
@@ -48,6 +48,21 @@ Composants disponibles sans import : `Callout` (`type` : `note`, `info`, `warnin
 `<ModelDiagram name="merise/mcd-final" alt="…" />` affiche un schéma Merise exporté de [ModelIt](https://github.com/GauthierWebDev/modelit) :
 `public/images/merise/mcd-final-light.svg` et `mcd-final-dark.svg` (export SVG, fond transparent, thème clair puis sombre ; flèches activées pour le MLD et le MPD).
 La version affichée suit le thème du site ; le build échoue si l'une des deux manque.
+Un quiz propose des choix, numérotés A, B, C… automatiquement ; le lecteur coche, valide, puis voit la bonne réponse et l'explication.
+Sans JavaScript, « Voir la réponse » reste disponible. Le build échoue si un quiz n'a pas exactement une bonne réponse.
+
+```mdx
+<Quiz question="Quelle est la signature d'un reducer ?">
+  <QuizChoice correct>`(state, action) => { /* ... */ }`</QuizChoice>
+  <QuizChoice>`(action, state) => { /* ... */ }`</QuizChoice>
+  <QuizExplanation>
+    Un reducer prend l'état actuel puis l'action, et retourne le nouvel état.
+  </QuizExplanation>
+</Quiz>
+```
+
+Un choix tient sur une ligne ; les accolades hors des `code` doivent être échappées, comme partout en MDX.
+
 Les blocs de code utilisent [Expressive Code](https://expressive-code.com) : `title="fichier.js"`, `showLineNumbers`, `{2-4}` pour surligner des lignes.
 
 ## Organisation
