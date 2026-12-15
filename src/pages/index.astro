@@ -1,6 +1,312 @@
 ---
+import { getEntry, render } from "astro:content";
+import { pageComponents } from "../components/catalog";
+import DocList from "../components/catalog/DocList.astro";
+import Sidebar from "../components/navigation/Sidebar.astro";
+import { countDocsByDomain, latestDocs, seriesDocs, visibleDomains } from "../domain/catalog";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCatalog } from "../lib/catalog";
+import { pluralize } from "../lib/format";
+import { REPOSITORY_URL } from "../site";
+
+const LATEST_DOCS_COUNT = 6;
+
+const page = await getEntry("pages", "accueil");
+if (!page) throw new Error("Page « accueil » introuvable dans content/pages");
+const { Content } = await render(page);
+
+const { domains, technos, docs, certifications } = await getCatalog();
+const domainCounts = countDocsByDomain(docs, technos);
+const domainCards = visibleDomains(domains, docs, technos).map((domain) => ({
+	...domain,
+	count: domainCounts.get(domain.id) ?? 0,
+	technoTitles: technos.filter((techno) => techno.status === "published" && techno.domains.includes(domain.id)).map((techno) => techno.title),
+}));
+const series = technos
+	.filter((techno) => techno.status === "published")
+	.map((techno) => ({ techno, count: seriesDocs(docs, techno.id).length }))
+	.filter((entry) => entry.count > 0);
+const latest = latestDocs(docs, LATEST_DOCS_COUNT);
+const rootCertifications = certifications.filter((certification) => certification.kind === "certification");
+const publishedCertifications = rootCertifications.filter((certification) => certification.status === "published");
+const inProgressCertifications = rootCertifications.filter((certification) => certification.status === "in-progress");
+const plannedTechnos = technos.filter((techno) => techno.status === "planned");
 ---
-<BaseLayout title="Memento Dev" description="Synthèses et ressources pour développeurs, en français.">
-	<h1>Synthèses et ressources pour développeurs</h1>
+<BaseLayout title="Memento Dev" description={page.data.description}>
+	<Sidebar slot="sidebar" />
+
+	<section class="hero" aria-labelledby="hero-title">
+		<h1 id="hero-title">Synthèses et ressources pour <span class="accent">développeurs</span></h1>
+		<p class="signature">« Souviens-toi que tu développeras. »</p>
+		<p class="hero-lead">Des documentations concises et claires pour t'aider à comprendre les bases, progresser et construire tes projets web.</p>
+		<ul class="audiences" aria-label="Pour qui ?">
+			<li>Apprenants</li>
+			<li>Reconversion</li>
+			<li>Titre pro DWWM</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="domaines-title">
+		<h2 id="domaines-title" class="visually-hidden">Domaines</h2>
+		<ul class="domain-cards">
+			{domainCards.map((domain) => (
+				<li class="domain-card">
+					<h3><a href={`/domaines/${domain.id}`}>{domain.title}</a></h3>
+					<p class="domain-count">{pluralize(domain.count, "documentation")}</p>
+					<p class="domain-technos">{domain.technoTitles.join(", ")}</p>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="home-section" aria-labelledby="series-title">
+		<h2 id="series-title">Séries à suivre</h2>
+		<ul class="series-cards">
+			{series.map(({ techno, count }) => (
+				<li class="series-card" style={`--techno-color: ${techno.color}`}>
+					<a href={`/docs/${techno.id}`}>Série {techno.title}</a>
+					<span>{pluralize(count, "documentation")}</span>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="home-section" aria-labelledby="latest-title">
+		<h2 id="latest-title">Dernières documentations</h2>
+		<DocList docs={latest} technos={technos} />
+	</section>
+
+	<div class="prose home-section">
+		<Content components={pageComponents} />
+	</div>
+
+	<div slot="aside" class="home-aside">
+		<section class="aside-block" aria-labelledby="aside-certifications">
+			<h2 id="aside-certifications">Certifications</h2>
+			<ul class="aside-list">
+				{publishedCertifications.map((certification) => (
+					<li>
+						<a href={certification.url}><strong>{certification.acronym}</strong></a>
+						<span>{certification.fullName}</span>
+					</li>
+				))}
+			</ul>
+			{inProgressCertifications.length > 0 && (
+				<>
+					<h3>En cours de rédaction</h3>
+					<ul class="aside-list">
+						{inProgressCertifications.map((certification) => (
+							<li>
+								<strong>{certification.acronym}</strong>
+								<span>{certification.fullName}</span>
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+		</section>
+
+		<section class="aside-block" aria-labelledby="aside-open-source">
+			<h2 id="aside-open-source">Open source</h2>
+			<p>Le contenu est sous licence CC BY-NC-SA 4.0 et le code sur GitHub (MIT).</p>
+			<p><a href={REPOSITORY_URL}>Voir le dépôt</a></p>
+		</section>
+
+		<section class="aside-block" aria-labelledby="aside-community">
+			<h2 id="aside-community">Communauté</h2>
+			<p>Influenceurs recommandés, partages et réutilisations par des écoles.</p>
+			<ul class="aside-list">
+				<li><a href="/communaute/influenceurs">Influenceurs</a></li>
+				<li><a href="/communaute/partages">Partages et réutilisations</a></li>
+			</ul>
+		</section>
+
+		{plannedTechnos.length > 0 && (
+			<section class="aside-block" aria-labelledby="aside-soon">
+				<h2 id="aside-soon">Bientôt</h2>
+				<ul class="aside-list soon-list">
+					{plannedTechnos.map((techno) => <li>{techno.title}</li>)}
+				</ul>
+			</section>
+		)}
+	</div>
 </BaseLayout>
+
+<style>
+	.hero {
+		margin-bottom: var(--space-8);
+	}
+
+	.hero h1 {
+		margin: var(--space-4) 0;
+		font-size: var(--font-size-3xl);
+	}
+
+	.accent {
+		color: var(--color-accent-text);
+	}
+
+	.signature {
+		margin: 0 0 var(--space-4);
+		font-family: var(--font-heading);
+		font-size: var(--font-size-xl);
+	}
+
+	.hero-lead {
+		max-width: 40rem;
+		margin: 0 0 var(--space-4);
+		color: var(--color-text-muted);
+	}
+
+	.audiences {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.audiences li {
+		padding: var(--space-1) var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		color: var(--color-accent-text);
+		font-size: var(--font-size-sm);
+	}
+
+	.domain-cards,
+	.series-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.domain-card,
+	.series-card {
+		position: relative;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+	}
+
+	.domain-card:hover,
+	.domain-card:focus-within,
+	.series-card:hover,
+	.series-card:focus-within {
+		border-color: var(--color-accent-text);
+	}
+
+	.domain-card h3 {
+		margin: 0;
+		font-size: var(--font-size-xl);
+	}
+
+	.domain-card a,
+	.series-card a {
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.domain-card a::after,
+	.series-card a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.domain-count {
+		margin: var(--space-1) 0 0;
+		color: var(--color-accent-text);
+		font-size: var(--font-size-sm);
+	}
+
+	.domain-technos {
+		margin: var(--space-2) 0 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.series-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		border-inline-start: 4px solid var(--techno-color);
+	}
+
+	.series-card a {
+		font-weight: 700;
+	}
+
+	.series-card span {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.home-section {
+		margin-top: var(--space-12);
+	}
+
+	.home-section > h2 {
+		margin: 0 0 var(--space-4);
+		font-size: var(--font-size-2xl);
+	}
+
+	.home-aside {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+
+	.aside-block {
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+	}
+
+	.aside-block h2 {
+		margin: 0 0 var(--space-3);
+		font-size: var(--font-size-lg);
+	}
+
+	.aside-block h3 {
+		margin: var(--space-4) 0 var(--space-2);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-base);
+	}
+
+	.aside-block p {
+		margin: 0 0 var(--space-2);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.aside-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.aside-list li {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.aside-list span {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.soon-list {
+		color: var(--color-text-muted);
+	}
+</style>
