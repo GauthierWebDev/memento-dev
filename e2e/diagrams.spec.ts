@@ -12,12 +12,14 @@ test.describe("Schémas", () => {
 	test("un schéma ModelIt affiche la version du thème courant", async ({ page }) => {
 		await page.goto("/docs/merise/mld");
 		const figure = page.locator("figure.model-diagram").first();
-		await expect(figure.locator("img.model-diagram-dark")).toBeVisible();
-		await expect(figure.locator("img.model-diagram-light")).toBeHidden();
-		await expect(figure.locator("img.model-diagram-dark")).toHaveAttribute("alt", "MCD final de la banque");
+		const darkLink = figure.getByRole("link", { name: "MCD final de la banque" }).and(figure.locator(".model-diagram-dark"));
+		const lightLink = figure.locator("a.model-diagram-light");
+		await expect(darkLink).toBeVisible();
+		await expect(darkLink).toHaveAttribute("href", "/images/merise/mcd-final-dark.svg");
+		await expect(lightLink).toBeHidden();
 		await page.getByRole("button", { name: "Thème clair" }).click();
-		await expect(figure.locator("img.model-diagram-light")).toBeVisible();
-		await expect(figure.locator("img.model-diagram-dark")).toBeHidden();
+		await expect(lightLink).toBeVisible();
+		await expect(darkLink).toBeHidden();
 	});
 
 	test("le MLD textuel de la banque est trouvable par la recherche", async ({ page }) => {

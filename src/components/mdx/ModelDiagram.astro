@@ -24,7 +24,10 @@ if (missing && import.meta.env.PROD) throw new Error(`Export ModelIt manquant : 
 		<p class="model-diagram-missing">Schéma à exporter depuis ModelIt : {name} ({alt})</p>
 	) : (
 		variants.map((variant) => variant && (
-			<img class={`model-diagram-${variant.theme}`} src={variant.src} alt={alt} width={variant.width} height={variant.height} loading="lazy" decoding="async" />
+			// Les grands schémas (MPD) sont réduits à la largeur du texte : le lien ouvre le SVG en taille réelle.
+			<a class={`model-diagram-${variant.theme}`} href={variant.src} title="Ouvrir le schéma en grand">
+				<img src={variant.src} alt={alt} width={variant.width} height={variant.height} loading="lazy" decoding="async" />
+			</a>
 		))
 	)}
 </figure>
@@ -34,6 +37,11 @@ if (missing && import.meta.env.PROD) throw new Error(`Export ModelIt manquant : 
 		margin-block: var(--space-6);
 		margin-inline: 0;
 		text-align: center;
+	}
+
+	/* Pas de display ici : la règle de thème ci-dessous doit pouvoir masquer le lien. */
+	.model-diagram a {
+		cursor: zoom-in;
 	}
 
 	.model-diagram img {
