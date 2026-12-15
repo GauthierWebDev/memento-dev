@@ -215,6 +215,9 @@ importers:
       astro-expressive-code:
         specifier: ^0.44.4
         version: 0.44.4(astro@7.5.1(@types/node@26.6.12)(yaml@2.9.1))
+      simple-icons:
+        specifier: ^16.41.0
+        version: 16.41.0
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12
@@ -2753,6 +2756,10 @@ packages:
 
   signal-exit@3.0.7:
     resolution: {integrity: sha512-wnD2ZE+l+SPC/uoS0vXeE9L1+0wuaMqKlfz9AMUo38JsyLSBWSFcHR1Rri62LZc12vLr1gb3jl7iwQhgwpAbGQ==}
+
+  simple-icons@16.41.0:
+    resolution: {integrity: sha512-29nOUWjDlGmcPn2IOPbYRsvDDPnQgtI3WHv2Fm/BD4eVe8rtdf+h07v4rAEco0B/jx9H3vsFjPbKZzrbzs/xbQ==}
+    engines: {node: '>=0.12.18'}
 
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
@@ -6050,6 +6057,8 @@ snapshots:
       side-channel-weakmap: 1.0.2
 
   signal-exit@3.0.7: {}
+
+  simple-icons@16.41.0: {}
 
   sisteransi@2.0.1: {}
 

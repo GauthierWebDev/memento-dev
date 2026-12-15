@@ -2,7 +2,9 @@
 import { getEntry, render } from "astro:content";
 import { pageComponents } from "../components/catalog";
 import DocList from "../components/catalog/DocList.astro";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
 import CategoryIcon from "../components/icons/CategoryIcon.astro";
+import TechnoLogo from "../components/icons/TechnoLogo.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
 import { countDocsByDomain, latestDocs, seriesDocs } from "../domain/catalog";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -32,10 +34,17 @@ const domainCards = domains
 			technoTitles: technos.filter((techno) => techno.status === status && techno.domains.includes(domain.id)).map((techno) => techno.title),
 		};
 	});
-const series = technos
-	.filter((techno) => techno.status === "published")
-	.map((techno) => ({ techno, count: seriesDocs(docs, techno.id).length }))
-	.filter((entry) => entry.count > 0);
+// Séries mises en avant sur l'accueil, avec leur appel à l'action.
+const FEATURED_SERIES = [
+	{ technoId: "react", label: "Suivre la série React" },
+	{ technoId: "html", label: "Commencer par HTML" },
+	{ technoId: "merise", label: "Découvrir Merise" },
+];
+const series = FEATURED_SERIES.map(({ technoId, label }) => {
+	const techno = technos.find((candidate) => candidate.id === technoId && candidate.status === "published");
+	if (!techno) throw new Error(`Série mise en avant introuvable ou non publiée : « ${technoId} »`);
+	return { techno, label, count: seriesDocs(docs, technoId).length };
+});
 const latest = latestDocs(docs, LATEST_DOCS_COUNT);
 const rootCertifications = certifications.filter((certification) => certification.kind === "certification");
 const publishedCertifications = rootCertifications.filter((certification) => certification.status === "published");
@@ -91,10 +100,14 @@ const sectionCards = [
 	<section class="home-section" aria-labelledby="series-title">
 		<h2 id="series-title">Séries à suivre</h2>
 		<ul class="series-cards">
-			{series.map(({ techno, count }) => (
+			{series.map(({ techno, label, count }) => (
 				<li class="series-card" style={`--techno-color: ${techno.color}`}>
-					<a href={`/docs/${techno.id}`}>Série {techno.title}</a>
-					<span>{pluralize(count, "documentation")}</span>
+					<span class="series-logo"><TechnoLogo techno={techno.id} size={40} /></span>
+					<span class="series-text">
+						<a href={`/docs/${techno.id}`}>{label}</a>
+						<span class="series-count">{pluralize(count, "documentation")}</span>
+					</span>
+					<ArrowRight class="series-arrow" size={22} />
 				</li>
 			))}
 		</ul>
@@ -344,20 +357,57 @@ const sectionCards = [
 		font-size: var(--font-size-sm);
 	}
 
+	/* Trois séries côte à côte dès que la place le permet. */
+	.series-cards {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	}
+
 	.series-card {
 		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-4);
+	}
+
+	.series-logo {
+		display: flex;
+		flex: none;
+		color: var(--techno-color);
+	}
+
+	.series-text {
+		display: flex;
+		flex: 1;
 		flex-direction: column;
 		gap: var(--space-1);
-		border-inline-start: 4px solid var(--techno-color);
+		min-width: 0;
 	}
 
 	.series-card a {
-		font-weight: 700;
+		font-weight: 600;
 	}
 
-	.series-card span {
+	.series-count {
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
+	}
+
+	.series-card :global(.series-arrow) {
+		flex: none;
+		color: var(--color-text-muted);
+		transition: translate 0.2s;
+	}
+
+	.series-card:hover :global(.series-arrow),
+	.series-card:focus-within :global(.series-arrow) {
+		color: var(--color-text);
+		translate: 0.2rem 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.series-card :global(.series-arrow) {
+			transition: none;
+		}
 	}
 
 	.home-section {

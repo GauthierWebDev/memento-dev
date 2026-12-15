@@ -37,6 +37,20 @@ test.describe("Accueil", () => {
 		await expect.poll(() => card.locator(".domain-count").evaluate((element) => getComputedStyle(element).color)).toContain("color(srgb");
 	});
 
+	test("met en avant trois séries, avec logo, compteur et flèche", async ({ page }) => {
+		await page.goto("/");
+		const series = page.getByRole("region", { name: "Séries à suivre" });
+		await expect(series.getByRole("link")).toHaveText(["Suivre la série React", "Commencer par HTML", "Découvrir Merise"]);
+		await expect(series.getByRole("link", { name: "Commencer par HTML" })).toHaveAttribute("href", "/docs/html");
+		const cards = series.getByRole("listitem");
+		await expect(cards).toHaveCount(3);
+		await expect(cards.first()).toContainText("8 documentations");
+		for (const card of await cards.all()) {
+			// Le logo de la techno et la flèche, tous deux décoratifs.
+			await expect(card.locator("svg[aria-hidden='true']")).toHaveCount(2);
+		}
+	});
+
 	test("annonce le Back-end à venir, sans lien vers une page vide", async ({ page }) => {
 		await page.goto("/");
 		const backEnd = page.locator(".domain-card").filter({ has: page.getByRole("heading", { name: "Back-end", exact: true }) });
