@@ -1,0 +1,56 @@
+---
+import { dictionnary } from "./dictionnary-data";
+
+interface Props {
+	/** Version technique (MPD) : noms de colonnes, types SGBD, clés. */
+	isTechnical?: boolean;
+}
+
+const { isTechnical = false } = Astro.props;
+const tables = dictionnary.filter((table) => isTechnical || !table.hiddenInBasic);
+---
+{tables.map((table) => (
+	<div class="table-wrapper">
+		<table>
+			<caption>{isTechnical ? `Table ${table.tableName}` : `Document ${table.documentName}`}</caption>
+			<thead>
+				<tr>
+					<th scope="col">{isTechnical ? "Colonne" : "Nom de la donnée"}</th>
+					<th scope="col">{isTechnical ? "Type" : "Format"}</th>
+					<th scope="col">Longueur</th>
+					<th scope="col">Contraintes</th>
+				</tr>
+			</thead>
+			<tbody>
+				{table.columns
+					.filter((column) => (isTechnical ? !column.hiddenInTechnical : !column.hiddenInBasic))
+					.map((column) => (
+						<tr>
+							<td>{isTechnical ? column.logical : column.name}</td>
+							<td>{isTechnical ? column.dbmsType : column.type}</td>
+							<td>{(isTechnical ? column.dbmsLength : column.length) || "-"}</td>
+							<td>{(isTechnical ? column.dbmsConstraints?.join(", ") : column.constraints?.join(", ")) || "-"}</td>
+						</tr>
+					))}
+			</tbody>
+			{isTechnical && (table.primaryKeys?.length || table.foreignKeys?.length) ? (
+				<tfoot>
+					<tr>
+						{table.primaryKeys?.length ? (
+							<>
+								<th scope="row">Clé primaire</th>
+								<td>({table.primaryKeys.join(", ")})</td>
+							</>
+						) : null}
+						{table.foreignKeys?.length ? (
+							<>
+								<th scope="row">Clé(s) étrangère(s)</th>
+								<td>{table.foreignKeys.join(", ")}</td>
+							</>
+						) : null}
+					</tr>
+				</tfoot>
+			) : null}
+		</table>
+	</div>
+))}

@@ -1,0 +1,16 @@
+---
+---
+<ul class="quick-links">
+	<slot />
+</ul>
+
+<style>
+	.quick-links {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		gap: var(--space-4);
+		margin-block: var(--space-8);
+		padding: 0;
+		list-style: none;
+	}
+</style>

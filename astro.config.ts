@@ -1,5 +1,6 @@
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import expressiveCode from "astro-expressive-code";
 import { defineConfig, fontProviders } from "astro/config";
 
@@ -24,7 +25,28 @@ export default defineConfig({
 	// URL identiques au site actuel : /docs/react/hooks, sans slash final.
 	trailingSlash: "never",
 	build: { format: "file" },
-	integrations: [expressiveCode(), mdx(), sitemap()],
+	// Texte rendu tel qu'écrit : pas de guillemets ni d'apostrophes typographiques ajoutés.
+	markdown: { smartypants: false },
+	integrations: [
+		expressiveCode({
+			themes: ["github-dark-default", "github-light-default"],
+			// Le thème suit l'attribut data-theme posé par le sélecteur de thème, pas la préférence système.
+			themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
+			useDarkModeMediaQuery: false,
+			plugins: [pluginLineNumbers()],
+			// Le contenu utilise « pseudocode » pour des algorithmes en français : affiché en texte brut.
+			shiki: { langAlias: { pseudocode: "txt" } },
+			defaultProps: { showLineNumbers: false },
+			styleOverrides: {
+				codeFontFamily: "var(--font-mono)",
+				uiFontFamily: "var(--font-body)",
+				borderRadius: "var(--radius-md)",
+				lineNumbers: { foreground: "var(--color-text-muted)" },
+			},
+		}),
+		mdx(),
+		sitemap(),
+	],
 	fonts: [
 		{
 			name: "Bricolage Grotesque",

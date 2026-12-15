@@ -1,0 +1,70 @@
+---
+interface Props {
+	title: string;
+	type?: "note" | "info" | "warning" | "question" | "tip";
+}
+
+const { title, type = "note" } = Astro.props;
+// « note » est le type historique du contenu : il s'affiche comme une info.
+const variant = type === "note" ? "info" : type;
+const labels = { info: "Info", warning: "Attention", question: "Question", tip: "Astuce" } as const;
+const icons = {
+	info: "M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
+	warning: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
+	question: "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
+	tip: "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z",
+} as const;
+---
+<aside class:list={["callout", `callout-${variant}`]} aria-label={`${labels[variant]} : ${title}`}>
+	<p class="callout-title">
+		<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<path d={icons[variant]}></path>
+		</svg>
+		<span class="visually-hidden">{labels[variant]} :</span>
+		{title}
+	</p>
+	<div class="callout-body">
+		<slot />
+	</div>
+</aside>
+
+<style>
+	.callout {
+		--callout-color: var(--color-info);
+		margin-block: var(--space-8);
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-inline-start: 4px solid var(--callout-color);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.callout-warning {
+		--callout-color: var(--color-warning);
+	}
+
+	.callout-question,
+	.callout-tip {
+		--callout-color: var(--color-question);
+	}
+
+	.callout-title {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin: 0;
+		font-family: var(--font-heading);
+		font-size: var(--font-size-lg);
+		font-weight: 700;
+		text-wrap: balance;
+	}
+
+	.callout-title svg {
+		flex: none;
+		color: var(--callout-color);
+	}
+
+	.callout-body > :global(:last-child) {
+		margin-bottom: 0;
+	}
+</style>
