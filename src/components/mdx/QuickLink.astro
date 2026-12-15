@@ -9,10 +9,10 @@ interface Props {
 
 const { title, description, href } = Astro.props;
 ---
-<li class="quick-link">
+<div class="quick-link">
 	<a href={href}>{title}</a>
 	<p>{description}</p>
-</li>
+</div>
 
 <style>
 	.quick-link {

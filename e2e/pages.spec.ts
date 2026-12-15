@@ -1,0 +1,79 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Accueil", () => {
+	test("affiche le titre, la signature et les blocs de la maquette", async ({ page }) => {
+		await page.goto("/");
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthèses et ressources pour développeurs");
+		await expect(page.getByText("« Souviens-toi que tu développeras. »")).toBeVisible();
+		for (const name of ["Séries à suivre", "Dernières documentations", "Certifications", "Open source", "Communauté", "Bientôt"]) {
+			await expect(page.getByRole("heading", { level: 2, name, exact: true })).toHaveCount(1);
+		}
+	});
+
+	test("calcule les compteurs par domaine, Merise comptant dans deux domaines", async ({ page }) => {
+		await page.goto("/");
+		const card = (name: string) => page.locator(".domain-card", { has: page.getByRole("link", { name, exact: true }) });
+		await expect(card("Front-end")).toContainText("19 documentations");
+		await expect(card("Base de données")).toContainText("5 documentations");
+		await expect(card("Conception")).toContainText("5 documentations");
+	});
+
+	test("n'affiche le bloc Bientôt qu'une seule fois", async ({ page }) => {
+		await page.goto("/");
+		await expect(page.getByText("Express.js", { exact: true })).toHaveCount(1);
+	});
+
+	test("liste six dernières documentations avec temps de lecture et date", async ({ page }) => {
+		await page.goto("/");
+		const latest = page.getByRole("region", { name: "Dernières documentations" }).getByRole("listitem");
+		await expect(latest).toHaveCount(6);
+		await expect(latest.first()).toContainText(/\d+ min de lecture · Mis à jour le/);
+	});
+});
+
+test.describe("Index de domaine", () => {
+	test("une techno multi-domaines apparaît dans chacun de ses domaines", async ({ page }) => {
+		for (const domain of ["base-de-donnees", "conception"]) {
+			await page.goto(`/domaines/${domain}`);
+			await expect(page.getByRole("heading", { level: 2, name: "Merise" })).toBeVisible();
+			await expect(page.getByRole("link", { name: "Modèle Conceptuel de Données (MCD) Merise" })).toHaveAttribute("href", "/docs/merise/mcd");
+		}
+	});
+
+	test("liste les technos à venir du domaine", async ({ page }) => {
+		await page.goto("/domaines/conception");
+		await expect(page.getByRole("region", { name: "Bientôt" })).toContainText("UML");
+	});
+});
+
+test.describe("Pages hub et éditoriales", () => {
+	test("la page docs liste les technos rédigées et à venir depuis les collections", async ({ page }) => {
+		await page.goto("/docs");
+		await expect(page.getByRole("link", { name: "React", exact: true }).last()).toBeVisible();
+		await expect(page.locator(".prose")).toContainText("8 documentations");
+		await expect(page.locator(".prose")).toContainText("Express.js");
+	});
+
+	test("la page certifications distingue publiées et en cours", async ({ page }) => {
+		await page.goto("/certifications");
+		await expect(page.locator(".prose").getByRole("link", { name: "DWWM" })).toHaveAttribute("href", "/certifications/dwwm");
+		await expect(page.locator(".prose")).toContainText("CDUI : Concepteur Designer UI");
+	});
+
+	test("une CP mène à la suivante, même dans l'activité type suivante", async ({ page }) => {
+		await page.goto("/certifications/dwwm/at1/cp4");
+		await expect(page.getByRole("navigation", { name: "Navigation dans le titre DWWM" }).getByRole("link", { name: /Suivant/ })).toHaveAttribute("href", "/certifications/dwwm/at2");
+	});
+
+	test("la page influenceurs liste la communauté depuis les données", async ({ page }) => {
+		await page.goto("/communaute/influenceurs");
+		await expect(page.getByRole("link", { name: "Korben" })).toHaveAttribute("href", "https://korben.info/");
+		await expect(page.getByRole("link", { name: "laConsole" })).toBeVisible();
+	});
+
+	test("la page 404 est servie pour une URL inconnue", async ({ page }) => {
+		const response = await page.goto("/docs/inexistante");
+		expect(response?.status()).toBe(404);
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
+	});
+});

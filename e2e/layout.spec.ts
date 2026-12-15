@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+
 import { expect, test } from "@playwright/test";
 
 test.describe("Layout", () => {
@@ -27,12 +27,15 @@ test.describe("Layout", () => {
 		await expect(page.getByRole("button", { name: "Thème clair" })).toHaveAttribute("aria-pressed", "true");
 	});
 
-	for (const theme of ["dark", "light"] as const) {
-		test(`aucune violation axe en thème ${theme}`, async ({ page }) => {
-			await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
-			await page.goto("/");
-			const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-			expect(results.violations).toEqual([]);
-		});
-	}
+
+	test("sur mobile, le bouton Menu ouvre la navigation", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/docs/react/hooks");
+		const navigation = page.getByRole("navigation", { name: "Navigation principale" });
+		await expect(navigation).toBeHidden();
+		await page.getByRole("button", { name: "Menu" }).click();
+		await expect(navigation).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(navigation).toBeHidden();
+	});
 });

@@ -81,8 +81,28 @@ const { hasMenu = false } = Astro.props;
 		text-decoration: none;
 	}
 
+	.brand svg,
+	.menu-button svg {
+		flex: none;
+	}
+
 	.brand svg {
 		color: var(--color-accent-text);
+	}
+
+	.brand > span {
+		white-space: nowrap;
+	}
+
+	@media (max-width: 30rem) {
+		.site-header {
+			gap: var(--space-2);
+			padding-inline: var(--space-3);
+		}
+
+		.brand {
+			font-size: var(--font-size-lg);
+		}
 	}
 
 	.brand-accent {

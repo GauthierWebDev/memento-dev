@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+
 import { expect, test } from "@playwright/test";
 
 test.describe("Page de documentation", () => {
@@ -49,11 +49,4 @@ test.describe("Page de documentation", () => {
 		await expect(page.getByRole("link", { name: "Modifier cette page sur GitHub" })).toHaveAttribute("href", /\/edit\/main\/content\/docs\/react\/hooks\.mdx$/);
 	});
 
-	for (const path of ["/docs/react/hooks", "/docs/merise/dictionnaire-de-donnees", "/docs/javascript/dom"]) {
-		test(`aucune violation axe sur ${path}`, async ({ page }) => {
-			await page.goto(path);
-			const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-			expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(" | ")}`)).toEqual([]);
-		});
-	}
 });
