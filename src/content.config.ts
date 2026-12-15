@@ -39,6 +39,8 @@ const docs = defineCollection({
 		description: z.string(),
 		techno: reference("technos"),
 		order: z.number().int().positive(),
+		/** Libellé court pour la sidebar, le titre complet sinon. */
+		sidebarLabel: z.string().optional(),
 		series: z.string().optional(),
 		/** Redéfinit les domaines hérités de la techno. */
 		domains: z.array(reference("domains")).nonempty().optional(),
