@@ -22,6 +22,24 @@ test.describe("Schémas", () => {
 		await expect(darkLink).toBeHidden();
 	});
 
+	test("un schéma ModelIt s'agrandit dans une fenêtre du site, sans quitter la page", async ({ page }) => {
+		await page.goto("/docs/merise/mpd");
+		const trigger = page.getByRole("link", { name: "MPD final de la banque pour PostgreSQL" }).and(page.locator(".model-diagram-dark"));
+		await trigger.click();
+		const viewer = page.getByRole("dialog", { name: "MPD final de la banque pour PostgreSQL" });
+		await expect(viewer).toBeVisible();
+		await expect(page).toHaveURL(/\/docs\/merise\/mpd$/);
+		await expect(viewer.getByRole("img", { name: "MPD final de la banque pour PostgreSQL" })).toHaveAttribute("src", "/images/merise/mpd-final-dark.svg");
+		await expect(viewer.getByRole("button", { name: "Fermer" })).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(viewer).toBeHidden();
+		await expect(trigger).toBeFocused();
+
+		await trigger.click();
+		await viewer.getByRole("button", { name: "Fermer" }).click();
+		await expect(viewer).toBeHidden();
+	});
+
 	test("le MLD textuel de la banque est trouvable par la recherche", async ({ page }) => {
 		await page.goto("/");
 		await page.getByRole("button", { name: /Rechercher/ }).click();

@@ -24,13 +24,58 @@ if (missing && import.meta.env.PROD) throw new Error(`Export ModelIt manquant : 
 		<p class="model-diagram-missing">Schéma à exporter depuis ModelIt : {name} ({alt})</p>
 	) : (
 		variants.map((variant) => variant && (
-			// Les grands schémas (MPD) sont réduits à la largeur du texte : le lien ouvre le SVG en taille réelle.
-			<a class={`model-diagram-${variant.theme}`} href={variant.src} title="Ouvrir le schéma en grand">
+			// Les grands schémas (MPD) sont réduits à la largeur du texte : le lien les agrandit dans la visionneuse
+			// (repli sans JS : le SVG seul).
+			<a class={`model-diagram-${variant.theme}`} href={variant.src} title="Agrandir le schéma">
 				<img src={variant.src} alt={alt} width={variant.width} height={variant.height} loading="lazy" decoding="async" />
 			</a>
 		))
 	)}
 </figure>
+
+<script>
+	// Visionneuse partagée par tous les schémas de la page, créée au premier agrandissement.
+	let viewer: HTMLDialogElement | undefined;
+	let trigger: HTMLAnchorElement | undefined;
+
+	function createViewer(): HTMLDialogElement {
+		const dialog = document.createElement("dialog");
+		dialog.className = "diagram-viewer";
+		dialog.innerHTML = '<button type="button" class="diagram-viewer-close">Fermer</button><img alt="" />';
+		dialog.querySelector("button")?.addEventListener("click", () => dialog.close());
+		// Un clic sur le fond, hors de l'image et du bouton, ferme aussi la visionneuse.
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+		dialog.addEventListener("close", () => trigger?.focus());
+		document.body.append(dialog);
+		return dialog;
+	}
+
+	for (const link of document.querySelectorAll<HTMLAnchorElement>(".model-diagram a")) {
+		link.addEventListener("click", (event) => {
+			const thumbnail = link.querySelector("img");
+			const source = link.getAttribute("href");
+			if (!thumbnail || !source) return;
+			event.preventDefault();
+			viewer ??= createViewer();
+			trigger = link;
+			const image = viewer.querySelector("img");
+			if (image) {
+				// Taille réelle du SVG (l'attribut, pas la largeur affichée) : jamais en dessous, au plus le double.
+				const naturalWidth = Number(thumbnail.getAttribute("width"));
+				image.src = source;
+				image.alt = thumbnail.alt;
+				image.setAttribute("width", String(naturalWidth));
+				image.setAttribute("height", thumbnail.getAttribute("height") ?? "");
+				image.style.inlineSize = `clamp(${naturalWidth}px, 90vw, ${naturalWidth * 2}px)`;
+			}
+			viewer.setAttribute("aria-label", thumbnail.alt);
+			viewer.showModal();
+			viewer.querySelector("button")?.focus();
+		});
+	}
+</script>
 
 <style>
 	.model-diagram {
@@ -52,6 +97,43 @@ if (missing && import.meta.env.PROD) throw new Error(`Export ModelIt manquant : 
 	:global([data-theme="dark"]) .model-diagram-light,
 	:global([data-theme="light"]) .model-diagram-dark {
 		display: none;
+	}
+
+	/* La visionneuse est créée par le script : ses styles sont globaux. */
+	:global(.diagram-viewer) {
+		max-inline-size: 95vw;
+		max-block-size: 95vh;
+		padding: var(--space-4);
+		overflow: auto;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	:global(.diagram-viewer::backdrop) {
+		background: rgb(0 0 0 / 0.75);
+	}
+
+	:global(.diagram-viewer img) {
+		display: block;
+		max-inline-size: none;
+		block-size: auto;
+	}
+
+	:global(.diagram-viewer-close) {
+		position: sticky;
+		inset-block-start: 0;
+		display: block;
+		margin-inline-start: auto;
+		margin-block-end: var(--space-3);
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-raised);
+		color: var(--color-text);
+		font: inherit;
+		cursor: pointer;
 	}
 
 	.model-diagram-missing {
