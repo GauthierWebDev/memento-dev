@@ -27,3 +27,6 @@ public/fonts/subset/
 
 # Astro
 .astro/
+
+# Lighthouse CI
+.lighthouseci/
