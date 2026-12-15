@@ -15,7 +15,7 @@ const icons = {
 	tip: "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z",
 } as const;
 ---
-<aside class:list={["callout", `callout-${variant}`]} aria-label={`${labels[variant]} : ${title}`}>
+<div class:list={["callout", `callout-${variant}`]} role="note">
 	<p class="callout-title">
 		<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 			<path d={icons[variant]}></path>
@@ -26,7 +26,7 @@ const icons = {
 	<div class="callout-body">
 		<slot />
 	</div>
-</aside>
+</div>
 
 <style>
 	.callout {
