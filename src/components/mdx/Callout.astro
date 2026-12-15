@@ -34,9 +34,11 @@ const icons = {
 		margin-block: var(--space-8);
 		padding: var(--space-4) var(--space-6);
 		border: 1px solid var(--color-border);
-		border-inline-start: 4px solid var(--callout-color);
 		border-radius: var(--radius-md);
-		background: var(--color-surface);
+		/* Dégradé discret de la couleur du type, de la gauche vers la droite. */
+		background:
+			linear-gradient(90deg, color-mix(in srgb, var(--callout-color) 16%, transparent), transparent 75%),
+			var(--color-surface);
 	}
 
 	.callout-warning {
