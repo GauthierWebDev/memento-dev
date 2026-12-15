@@ -3,8 +3,7 @@ import Breadcrumb from "../components/navigation/Breadcrumb.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
-<BaseLayout title="Mes favoris" description="Les documentations que tu as mises en favori sur ce navigateur.">
-	<meta slot="head" name="robots" content="noindex" />
+<BaseLayout title="Mes favoris" description="Les documentations que tu as mises en favori sur ce navigateur." noindex>
 	<Sidebar slot="sidebar" />
 	<Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Mes favoris" }]} />
 	<h1 id="favoris-title" tabindex="-1">Mes favoris</h1>

@@ -1,4 +1,5 @@
 ---
+import { existsSync } from "node:fs";
 import { render } from "astro:content";
 import { seriesDocs, seriesNeighbours } from "../../domain/catalog";
 import { mdxComponents } from "../../components/mdx";
@@ -9,6 +10,7 @@ import DocHeader from "../../components/docs/DocHeader.astro";
 import EditLink from "../../components/docs/EditLink.astro";
 import SeriesNavigation from "../../components/docs/SeriesNavigation.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { techArticleJsonLd } from "../../domain/seo";
 import { domainOf, getCatalog, technoOf, type DocEntry } from "../../lib/catalog";
 
 export async function getStaticPaths() {
@@ -30,8 +32,22 @@ const { previous, next } = seriesNeighbours(docs, doc);
 const isSeriesIntroduction = doc.id === doc.techno;
 const series = isSeriesIntroduction ? seriesDocs(docs, doc.techno) : [];
 const { Content, headings } = await render(doc.entry);
+// Image Open Graph propre à la techno quand elle existe (reprise de l'ancien site), sinon celle du site.
+const image = existsSync(`public/opengraph/${techno.id}.png`) ? `/opengraph/${techno.id}.png` : "/opengraph/default.png";
+const site = Astro.site?.href ?? "https://memento-dev.fr";
+const article = techArticleJsonLd({
+	title: doc.title,
+	description: doc.description,
+	url: new URL(doc.url, site).href,
+	image: new URL(image, site).href,
+	createdAt: doc.createdAt,
+	updatedAt: doc.updatedAt,
+	sections: docDomains.map((domain) => domain.title),
+	about: techno.title,
+	keywords: doc.tags,
+});
 ---
-<BaseLayout title={doc.title} description={doc.description}>
+<BaseLayout title={doc.title} description={doc.description} image={image} type="article" jsonLd={[article]}>
 	<Sidebar slot="sidebar" currentTechno={doc.techno} />
 	<Breadcrumb
 		items={[

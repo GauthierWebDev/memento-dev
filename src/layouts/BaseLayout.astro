@@ -2,15 +2,25 @@
 import { Font } from "astro:assets";
 import Footer from "../components/layout/Footer.astro";
 import Header from "../components/layout/Header.astro";
+import { canonicalUrl, serializeJsonLd } from "../domain/seo";
 import { SITE_NAME } from "../site";
 import "../styles/global.css";
 
 interface Props {
 	title: string;
 	description: string;
+	/** Image Open Graph, relative au site. */
+	image?: string;
+	type?: "website" | "article";
+	jsonLd?: Record<string, unknown>[];
+	/** Pages sans intérêt pour les moteurs (404, favoris) : ni canonique ni indexation. */
+	noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, image = "/opengraph/default.png", type = "website", jsonLd = [], noindex = false } = Astro.props;
+const site = Astro.site?.href ?? "https://memento-dev.fr";
+const canonical = canonicalUrl(Astro.url.pathname, site);
+const imageUrl = new URL(image, site).href;
 const documentTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
 const hasSidebar = Astro.slots.has("sidebar");
 const hasAside = Astro.slots.has("aside");
@@ -22,6 +32,17 @@ const hasAside = Astro.slots.has("aside");
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{documentTitle}</title>
 		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:type" content={type} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{!noindex && <meta property="og:url" content={canonical} />}
+		<meta property="og:image" content={imageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} : dernières documentations`} href="/rss.xml" />
+		{jsonLd.map((data) => <script type="application/ld+json" set:html={serializeJsonLd(data)} />)}
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<!-- Appliqué avant le premier rendu pour éviter un flash de thème. -->
 		<script is:inline>

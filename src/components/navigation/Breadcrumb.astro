@@ -1,11 +1,16 @@
 ---
+import { breadcrumbJsonLd, serializeJsonLd } from "../../domain/seo";
+
 interface Props {
 	/** Le dernier élément est la page courante, sans lien. */
 	items: { label: string; href?: string | undefined }[];
 }
 
 const { items } = Astro.props;
+const site = Astro.site?.href ?? "https://memento-dev.fr";
+const structuredData = breadcrumbJsonLd(items.map((item) => ({ label: item.label, url: item.href && new URL(item.href, site).href })));
 ---
+<script type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
 <nav class="breadcrumb" aria-label="Fil d'Ariane">
 	<ol>
 		{items.map((item, index) => (
