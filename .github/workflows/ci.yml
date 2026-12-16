@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+  # Relance manuelle (premier déploiement, ou redéploiement de main).
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -29,3 +31,45 @@ jobs:
             playwright-report/
             .lighthouseci/
           retention-days: 7
+      # Le dist/ vérifié est celui qu'on met en ligne : pas de second build.
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    # Un seul déploiement à la fois, sans annuler celui en cours.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Configurer SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Empreinte enregistrée en secret : pas de ssh-keyscan aveugle depuis la CI.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Envoyer dist/ sur le VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        # --delay-updates : les fichiers changent en fin de transfert, pas au fil de l'eau.
+        run: >
+          rsync -rlz --checksum --delete-delay --delay-updates
+          -e "ssh -i $HOME/.ssh/deploy_key -p $VPS_PORT -o StrictHostKeyChecking=yes"
+          dist/ "$VPS_USER@$VPS_HOST:/var/www/memento-dev/"

@@ -1,9 +1,148 @@
 # Déploiement sur le VPS
 
 Le site est 100 % statique : `pnpm build` produit `dist/` (pages, index Pagefind, sitemap, RSS).
-Nginx tourne directement sur l'hôte, avec des certificats certbot.
+Nginx tourne directement sur l'hôte, avec des certificats certbot, et sert `/var/www/memento-dev`.
 
-## Première installation
+À chaque push sur `main`, la CI GitHub lance `pnpm verify`, puis le job `deploy` envoie ce même
+`dist/` sur le VPS par rsync (utilisateur `deploy`, clé SSH dédiée). Pas de Docker, pas de Node sur le VPS.
+
+## Secrets GitHub (environnement `production`)
+
+| Secret            | Contenu                                                               |
+| ----------------- | --------------------------------------------------------------------- |
+| `VPS_SSH_KEY`     | clé privée `memento-deploy` (voir plus bas)                           |
+| `VPS_KNOWN_HOSTS` | lignes `ssh-keyscan` du VPS, empreinte vérifiée à la main             |
+| `VPS_HOST`        | nom ou IP du VPS                                                      |
+| `VPS_PORT`        | port SSH                                                              |
+| `VPS_USER`        | `deploy`                                                              |
+
+## Migrer la prod depuis la v2 (Vike dans Docker)
+
+Aujourd'hui (VPS Debian, utilisateur `debian`), `/etc/nginx/sites-enabled/memento-dev.fr` fait un
+`proxy_pass` vers le conteneur `memento-prod` (Vike, `bun run preview`, port 3000), mis à jour par
+l'ancien workflow Gitea. La bascule consiste à remplacer ce `proxy_pass` par un `root`.
+Le conteneur reste allumé jusqu'à la fin : le retour arrière est un simple rechargement de nginx.
+
+`www.memento-dev.fr` ne passe pas par le VPS : il pointe vers la redirection web de l'hébergeur DNS
+(84.16.66.164, certificat `*.memento-dev.fr`), qui renvoie déjà vers `https://memento-dev.fr`. Rien à faire pour lui.
+
+### 1. Sauvegarder la config actuelle (sur le VPS)
+
+```sh
+readlink -f /etc/nginx/sites-enabled/memento-dev.fr   # vrai fichier, noté <SITE> ensuite
+sudo cp -L /etc/nginx/sites-enabled/memento-dev.fr ~/memento-dev.fr.v2.bak
+```
+
+La copie va dans le dossier personnel : une sauvegarde laissée dans `sites-enabled/` serait chargée par nginx.
+
+### 2. Créer l'utilisateur de déploiement (sur le VPS)
+
+```sh
+sudo adduser --disabled-password --gecos "" deploy
+sudo mkdir -p /var/www/memento-dev
+sudo chown deploy:deploy /var/www/memento-dev
+sudo apt install rsync   # si absent
+```
+
+Si `/etc/ssh/sshd_config` contient `AllowUsers` ou `AllowGroups`, y ajouter `deploy`
+puis `sudo systemctl reload ssh`.
+
+### 3. Créer la clé et les secrets (sur ta machine)
+
+```sh
+ssh-keygen -t ed25519 -N "" -C memento-dev-deploy -f ~/.ssh/memento-deploy
+# Installer la clé publique pour deploy (depuis ton compte admin habituel) :
+cat ~/.ssh/memento-deploy.pub | ssh -p <PORT> <ADMIN>@<VPS> \
+  'sudo install -d -m 700 -o deploy -g deploy ~deploy/.ssh && sudo tee -a ~deploy/.ssh/authorized_keys >/dev/null && sudo chown deploy:deploy ~deploy/.ssh/authorized_keys && sudo chmod 600 ~deploy/.ssh/authorized_keys'
+ssh -i ~/.ssh/memento-deploy -p <PORT> deploy@<VPS> true   # doit passer sans mot de passe
+```
+
+Empreinte du serveur : `ssh-keyscan -p <PORT> <VPS>`, à comparer avec
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` lancé sur le VPS. Puis :
+
+```sh
+gh secret set VPS_SSH_KEY --env production < ~/.ssh/memento-deploy
+ssh-keyscan -p <PORT> <VPS> | gh secret set VPS_KNOWN_HOSTS --env production
+gh secret set VPS_HOST --env production --body "<VPS>"
+gh secret set VPS_PORT --env production --body "<PORT>"
+gh secret set VPS_USER --env production --body "deploy"
+```
+
+### 4. Premier envoi de `dist/`
+
+Dans GitHub, onglet Actions → CI → *Run workflow* sur `main` (ou `gh workflow run CI --ref main`).
+Le site reste servi par le conteneur pendant ce temps : rien ne change pour les visiteurs.
+Vérifier sur le VPS : `ls /var/www/memento-dev` doit lister `index.html`, `_astro/`, `pagefind/`…
+
+### 5. Installer les règles et basculer nginx (sur le VPS)
+
+Copier `deploy/nginx/memento-dev.rules.conf` dans `/etc/nginx/sites-available/`
+(par `scp`, ou `curl -o` depuis le dépôt GitHub).
+
+Puis `sudo nano <SITE>` : seul le premier bloc `server` (443) change, le bloc `listen 80` de certbot reste tel quel.
+Le bloc 443 devient :
+
+```nginx
+server {
+    server_name memento-dev.fr;
+
+    root /var/www/memento-dev;
+    include /etc/nginx/sites-available/memento-dev.rules.conf;
+
+    # gzip, gzip_comp_level et gzip_types sont dans les règles : les laisser ici ferait
+    # échouer nginx -t (« directive is duplicate »). On garde seulement l'en-tête Vary.
+    gzip_vary on;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/memento-dev.fr/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/memento-dev.fr/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+```
+
+Supprimés : les `gzip*` restants, les `proxy_set_header`, `client_max_body_size` et le `location /` du proxy.
+HSTS est sans `includeSubDomains` : les autres sous-domaines ne sont pas servis par ce VPS.
+
+```sh
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 6. Vérifier (depuis ta machine)
+
+```sh
+curl -sI https://memento-dev.fr | head -1                      # 200
+curl -sI https://memento-dev.fr/docs/react/hooks/ | grep -i location   # /docs/react/hooks
+curl -sI https://memento-dev.fr/page-inexistante | head -1     # 404
+curl -sI https://www.memento-dev.fr | grep -i location         # https://memento-dev.fr (inchangé)
+curl -sI https://memento-dev.fr | grep -i strict               # HSTS présent
+curl -sI http://memento-dev.fr | grep -i location              # https://memento-dev.fr/
+```
+
+Puis un tour dans le navigateur : recherche (Ctrl K), thème, favoris, bannière de consentement.
+
+**Retour arrière** si quelque chose cloche :
+
+```sh
+sudo cp ~/memento-dev.fr.v2.bak <SITE>
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 7. Ranger la v2 (quelques jours plus tard)
+
+```sh
+cd <ancien dossier du clone> && docker compose -f compose.prod.yml down --rmi local
+```
+
+Supprimer ensuite l'ancien clone, ainsi que le runner et les secrets Gitea s'ils ne servent plus.
+Le port 3000 n'est pas joignable depuis l'extérieur : rien à fermer dans le pare-feu.
+
+## Première installation sur un VPS neuf
+
+Pas pour la migration ci-dessus : ce fichier ne contient que le bloc HTTP, et certbot n'y ajoute HTTPS qu'à l'étape 2.
 
 1. Copier les deux fichiers de configuration et activer le site :
    ```sh
@@ -18,20 +157,24 @@ Nginx tourne directement sur l'hôte, avec des certificats certbot.
 3. Dans le bloc `listen 443` créé par certbot, ajouter une origine unique (www vers le domaine nu) et HSTS :
    ```nginx
    if ($host = www.memento-dev.fr) { return 301 https://memento-dev.fr$request_uri; }
-   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+   add_header Strict-Transport-Security "max-age=31536000" always;
    ```
    puis `sudo nginx -t && sudo systemctl reload nginx`.
+4. Suivre les étapes 2 à 4 de la migration (utilisateur `deploy`, clé, secrets, premier envoi).
 
-## Mise en ligne d'une version
+## Mise en ligne manuelle (dépannage)
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-rsync -a --delete dist/ utilisateur@vps:/var/www/memento-dev/
+rsync -rlz --checksum --delete-delay --delay-updates -e "ssh -i ~/.ssh/memento-deploy -p <PORT>" dist/ deploy@<VPS>:/var/www/memento-dev/
 ```
 
 Le build doit disposer de tout l'historique git (`git clone` complet, ou `fetch-depth: 0` en CI) :
 les dates de mise à jour des documentations en dépendent.
+
+Si `memento-dev.rules.conf` change, le recopier à la main sur le VPS puis recharger nginx :
+le job `deploy` n'envoie que `dist/`.
 
 ## Vérifier les règles nginx en local
 
