@@ -19,6 +19,7 @@ Si la clé fuitait, le pire possible serait de remplacer le contenu du site.
 | `VPS_HOST`        | nom ou IP du VPS                                                      |
 | `VPS_PORT`        | port SSH                                                              |
 | `VPS_USER`        | `deploy`                                                              |
+| `SANDBOX_SSH_KEY` | clé privée `memento-sandbox-deploy` (voir « Sandbox SQL »), facultatif |
 
 ## Migrer la prod depuis la v2 (Vike dans Docker)
 
@@ -181,6 +182,162 @@ cd <ancien dossier du clone> && docker compose -f compose.prod.yml down --rmi lo
 
 Supprimer ensuite l'ancien clone, ainsi que le runner et les secrets Gitea s'ils ne servent plus.
 Le port 3000 n'est pas joignable depuis l'extérieur : rien à fermer dans le pare-feu.
+
+## Sandbox SQL (`sandbox.memento-dev.fr`)
+
+La sandbox (`sandbox/`) tourne à côté du site : une API Node et deux moteurs, PostgreSQL et MariaDB,
+dans Docker Compose. Les moteurs n'ont ni port publié ni accès sortant ; leurs données vivent en mémoire.
+L'API n'écoute que sur `127.0.0.1:3100`, derrière le nginx de l'hôte.
+
+À chaque push sur `main` qui touche `sandbox/`, la CI publie l'image `ghcr.io/gauthierwebdev/memento-sandbox`
+puis déclenche la mise à jour par une clé SSH qui ne peut faire que ça (`memento-sandbox-deploy`).
+Tant que le secret `SANDBOX_SSH_KEY` n'existe pas, la CI publie l'image et s'arrête là.
+
+### 1. Prérequis (sur le VPS)
+
+```sh
+free -h && nproc && df -h /   # la pile peut monter à ~1,8 Go (768 Mo par moteur, 256 Mo pour l'API)
+docker compose version        # 2.20 ou plus (redémarrage de l'API quand un moteur redémarre)
+```
+
+### 2. DNS et image
+
+- Chez l'hébergeur DNS : un enregistrement `A` `sandbox` → `179.237.98.241` (et `AAAA` si le VPS a une IPv6).
+  Vérifier avec `dig +short sandbox.memento-dev.fr`.
+- Après le premier passage de la CI sur `main` : GitHub → *Packages* → `memento-sandbox` → *Package settings*
+  → *Change visibility* → **Public**. Le VPS la récupère alors sans identifiant.
+
+### 3. Installer la pile (sur le VPS)
+
+Depuis ta machine, à la racine du dépôt :
+
+```sh
+scp -P 614 sandbox/compose.yaml deploy/sandbox/memento-sandbox-deploy Perso:/tmp/
+```
+
+Puis sur le VPS :
+
+```sh
+sudo install -d -m 750 /opt/memento-sandbox
+sudo install -m 644 /tmp/compose.yaml /opt/memento-sandbox/compose.yaml
+sudo install -m 755 -o root -g root /tmp/memento-sandbox-deploy /usr/local/sbin/memento-sandbox-deploy
+rm /tmp/compose.yaml /tmp/memento-sandbox-deploy
+
+# Mots de passe d'administration des moteurs, générés une fois, lisibles par root seulement.
+sudo sh -c 'umask 077; printf "POSTGRES_ADMIN_PASSWORD=%s\nMARIADB_ADMIN_PASSWORD=%s\n" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > /opt/memento-sandbox/.env'
+
+sudo /usr/local/sbin/memento-sandbox-deploy   # « Sandbox SQL à jour. »
+curl -s http://127.0.0.1:3100/api/health       # {"ok":true}
+```
+
+### 4. Clé de déploiement de la sandbox
+
+Sur ta machine :
+
+```sh
+ssh-keygen -t ed25519 -N "" -C memento-sandbox-deploy -f ~/.ssh/memento-sandbox-deploy
+cat ~/.ssh/memento-sandbox-deploy.pub   # à copier pour l'étape suivante
+```
+
+Sur le VPS :
+
+```sh
+sudo adduser --disabled-password --gecos "" sandbox-deploy
+# Le "" final interdit tout argument : seule la commande exacte est autorisée.
+echo 'sandbox-deploy ALL=(root) NOPASSWD: /usr/local/sbin/memento-sandbox-deploy ""' | sudo tee /etc/sudoers.d/memento-sandbox >/dev/null
+sudo chmod 440 /etc/sudoers.d/memento-sandbox && sudo visudo -c
+
+PUBKEY='ssh-ed25519 AAAA… memento-sandbox-deploy'   # contenu de memento-sandbox-deploy.pub
+sudo install -d -m 700 -o sandbox-deploy -g sandbox-deploy /home/sandbox-deploy/.ssh
+echo "command=\"sudo -n /usr/local/sbin/memento-sandbox-deploy\",restrict $PUBKEY" | sudo tee /home/sandbox-deploy/.ssh/authorized_keys >/dev/null
+sudo chown sandbox-deploy:sandbox-deploy /home/sandbox-deploy/.ssh/authorized_keys
+sudo chmod 600 /home/sandbox-deploy/.ssh/authorized_keys
+```
+
+Si `/etc/ssh/sshd_config` contient `AllowUsers` ou `AllowGroups`, y ajouter `sandbox-deploy`.
+Test depuis ta machine, puis secret GitHub :
+
+```sh
+ssh -i ~/.ssh/memento-sandbox-deploy -p 614 sandbox-deploy@179.237.98.241   # « Sandbox SQL à jour. »
+gh secret set SANDBOX_SSH_KEY --env production < ~/.ssh/memento-sandbox-deploy
+```
+
+### 5. nginx et certificat (sur le VPS)
+
+```sh
+# Depuis ta machine : scp -P 614 deploy/nginx/sandbox.memento-dev.fr.conf Perso:/tmp/
+sudo install -m 644 /tmp/sandbox.memento-dev.fr.conf /etc/nginx/sites-available/
+sudo ln -s /etc/nginx/sites-available/sandbox.memento-dev.fr.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d sandbox.memento-dev.fr --redirect
+```
+
+Puis `sudo nano /etc/nginx/sites-available/sandbox.memento-dev.fr.conf`, pour obtenir le fichier complet suivant
+(HTTP/2, HTTP/3 et HSTS ajoutés au bloc 443 de certbot ; `quic` sans `reuseport`, déjà porté par memento-dev.fr) :
+
+```nginx
+# Sandbox SQL (sandbox.memento-dev.fr) : nginx de l'hôte devant l'API, publiée sur 127.0.0.1:3100.
+limit_req_zone $binary_remote_addr zone=memento_sandbox:10m rate=10r/s;
+
+server {
+    server_name sandbox.memento-dev.fr;
+
+    client_max_body_size 64k;
+
+    http2 on;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Alt-Svc 'h3=":443"; ma=86400' always;
+
+    location / {
+        limit_req zone=memento_sandbox burst=20 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://127.0.0.1:3100;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;
+    }
+
+    listen 443 quic;
+    listen [::]:443 quic;
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/sandbox.memento-dev.fr/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/sandbox.memento-dev.fr/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+server {
+    if ($host = sandbox.memento-dev.fr) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    listen 80;
+    listen [::]:80;
+    server_name sandbox.memento-dev.fr;
+    return 404; # managed by Certbot
+}
+```
+
+```sh
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 6. Vérifier (depuis ta machine)
+
+```sh
+curl -s https://sandbox.memento-dev.fr/api/health          # {"ok":true}
+curl -sI https://sandbox.memento-dev.fr | grep -i frame    # frame-ancestors 'self' https://memento-dev.fr
+curl -s -X POST https://sandbox.memento-dev.fr/api/run -H 'content-type: application/json' \
+  -d '{"dialect":"mariadb","script":"SELECT COUNT(*) FROM customer"}'   # "rows":[["24"]]
+```
+
+### Entretien
+
+- `sandbox/compose.yaml` modifié : le recopier dans `/opt/memento-sandbox/` (étape 3), puis `sudo /usr/local/sbin/memento-sandbox-deploy`.
+- Redémarrer la pile remet toutes les bases à zéro (données en mémoire) : c'est voulu.
+- Logs : `cd /opt/memento-sandbox && sudo docker compose logs --tail 100 api`.
 
 ## Première installation sur un VPS neuf
 
