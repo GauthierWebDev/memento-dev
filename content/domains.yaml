@@ -1,0 +1,17 @@
+# L'ordre fixe l'affichage dans la sidebar et sur l'accueil.
+- id: front-end
+  title: Front-end
+  description: Les langages et bibliothèques pour construire des interfaces web.
+  order: 1
+- id: back-end
+  title: Back-end
+  description: Les langages et outils côté serveur.
+  order: 2
+- id: base-de-donnees
+  title: Base de données
+  description: Modéliser, structurer et interroger les données d'une application.
+  order: 3
+- id: conception
+  title: Conception
+  description: Analyser et modéliser une application avant de la développer.
+  order: 4

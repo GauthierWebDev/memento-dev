@@ -1,0 +1,69 @@
+---
+import { seriesDocs } from "../../domain/catalog";
+import { getCatalog } from "../../lib/catalog";
+import { pluralize } from "../../lib/format";
+import TechnoLabel from "./TechnoLabel.astro";
+
+const { technos, docs, domains } = await getCatalog();
+const domainTitles = new Map(domains.map((domain) => [domain.id, domain.title]));
+const cards = technos
+	.filter((techno) => techno.status === "published")
+	.map((techno) => ({ techno, count: seriesDocs(docs, techno.id).length }))
+	.filter((card) => card.count > 0);
+---
+<ul class="techno-cards">
+	{cards.map(({ techno, count }) => (
+		<li class="techno-card">
+			<TechnoLabel title={techno.domains.map((id) => domainTitles.get(id)).join(" · ")} color={techno.color} />
+			<a href={`/docs/${techno.id}`}>{techno.title}</a>
+			<p>{pluralize(count, "documentation")}</p>
+		</li>
+	))}
+</ul>
+
+<style>
+	.techno-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		gap: var(--space-4);
+		margin-block: var(--space-6);
+		padding: 0;
+		list-style: none;
+	}
+
+	.techno-card {
+		position: relative;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.techno-card:hover,
+	.techno-card:focus-within {
+		border-color: var(--color-accent-text);
+	}
+
+	.techno-card a {
+		display: block;
+		margin-top: var(--space-2);
+		color: var(--color-text);
+		font-family: var(--font-heading);
+		font-size: var(--font-size-xl);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.techno-card a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.techno-card p {
+		margin: var(--space-1) 0 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+</style>

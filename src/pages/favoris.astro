@@ -1,0 +1,109 @@
+---
+import Breadcrumb from "../components/navigation/Breadcrumb.astro";
+import Sidebar from "../components/navigation/Sidebar.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Mes favoris" description="Les documentations que tu as mises en favori sur ce navigateur." noindex>
+	<Sidebar slot="sidebar" />
+	<Breadcrumb items={[{ label: "Accueil", href: "/" }, { label: "Mes favoris" }]} />
+	<h1 id="favoris-title" tabindex="-1">Mes favoris</h1>
+	<p class="lead">Tes favoris sont enregistrés uniquement dans ce navigateur.</p>
+	<noscript><p>L'affichage des favoris nécessite JavaScript.</p></noscript>
+	<p data-bookmarks-empty hidden>Tu n'as pas encore de favori. Utilise le bouton « Mettre en favori » en haut d'une documentation pour la retrouver ici.</p>
+	<ul class="bookmark-list" aria-labelledby="favoris-title" data-bookmarks-list></ul>
+	<p class="visually-hidden" role="status" data-bookmarks-status></p>
+</BaseLayout>
+
+<script>
+	import { LocalStorageBookmarkStore } from "../domain/bookmarks";
+
+	const store = new LocalStorageBookmarkStore(localStorage);
+	const list = document.querySelector<HTMLUListElement>("[data-bookmarks-list]");
+	const empty = document.querySelector<HTMLElement>("[data-bookmarks-empty]");
+	const status = document.querySelector<HTMLElement>("[data-bookmarks-status]");
+	const heading = document.querySelector<HTMLElement>("#favoris-title");
+
+	function render(focusIndex?: number): void {
+		if (!list || !empty) return;
+		const bookmarks = store.list();
+		empty.hidden = bookmarks.length > 0;
+		list.replaceChildren(
+			...bookmarks.map((bookmark, index) => {
+				const item = document.createElement("li");
+				const label = document.createElement("span");
+				label.className = "bookmark-label";
+				label.textContent = bookmark.label;
+				const link = document.createElement("a");
+				link.href = bookmark.url;
+				link.textContent = bookmark.title;
+				const remove = document.createElement("button");
+				remove.type = "button";
+				remove.textContent = "Retirer";
+				remove.setAttribute("aria-label", `Retirer « ${bookmark.title} » des favoris`);
+				remove.addEventListener("click", () => {
+					store.remove(bookmark.url);
+					if (status) status.textContent = `« ${bookmark.title} » retiré des favoris.`;
+					render(index);
+				});
+				item.append(label, link, remove);
+				return item;
+			}),
+		);
+		if (focusIndex === undefined) return;
+		// Après une suppression, le focus passe au favori suivant (ou au titre s'il n'en reste plus).
+		const buttons = list.querySelectorAll("button");
+		(buttons[Math.min(focusIndex, buttons.length - 1)] ?? heading)?.focus();
+	}
+
+	render();
+</script>
+
+<style>
+	.lead {
+		color: var(--color-text-muted);
+	}
+
+	.bookmark-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin: var(--space-6) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.bookmark-list :global(li) {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: var(--space-1) var(--space-4);
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.bookmark-list :global(.bookmark-label) {
+		grid-column: 1;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	.bookmark-list :global(a) {
+		grid-column: 1;
+		font-weight: 700;
+	}
+
+	.bookmark-list :global(button) {
+		grid-row: 1 / span 2;
+		grid-column: 2;
+		min-height: 2.75rem;
+		padding-inline: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		cursor: pointer;
+	}
+</style>

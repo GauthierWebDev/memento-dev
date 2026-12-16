@@ -1,0 +1,92 @@
+---
+title: CP 7 - Concevoir et mettre en place une base de données relationnelle
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 7 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 7
+tags:
+  - CDA
+  - Base de données
+  - Merise
+  - SQL
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 31 et 32
+- RE _(mise à jour du 24/05/2023)_, page 10
+
+## 📋 En résumé
+
+Tu conçois le **schéma conceptuel** de ta base de données, puis son **schéma physique**, en respectant rigoureusement les règles du modèle relationnel.  
+Tu t'assures aussi de l'intégrité, de la sécurité et de la confidentialité des données, et tu crées une base de test avec un jeu d'essai complet, restaurable en cas d'incident.
+
+<Callout type="question" title="Mais attends ! J'ai juste une base de données NoSQL, c'est bon ?">
+  J'aurais aimé te dire que oui, mais ça va être un poil trop léger pour cette compétence...  
+  Garde quand même ta base NoSQL sous la main pour la compétence suivante, ça te servira 😉
+</Callout>
+
+## 🎨 Modélisation de la base de données
+
+Commençons par le commencement : **comment concevoir une base de données relationnelle ?**
+
+Il y a plusieurs possibilités, mais une méthodologie française _(cocorico 🐓)_ revient très souvent : la méthode **Merise**.  
+Elle s'appuie sur plusieurs schémas, à réaliser dans cet ordre :
+
+1. Le **dictionnaire de données** : qui recense toutes les données à stocker
+2. Le **MCD** _(Modèle Conceptuel des Données)_ : qui représente les données et leurs relations sous forme d'entités, d'associations et de cardinalités
+3. Le **MLD** _(Modèle Logique des Données)_ : qui traduit le MCD en tables et en clés
+4. Le **MPD** _(Modèle Physique des Données)_ : qui intègre les types de données et les contraintes du SGBD choisi
+
+Donc si tu réalises ton dictionnaire de données après ton MPD, c'est que tu n'as pas compris son objectif ! _(par exemple)_
+
+<Callout type="question" title="Je n'ai pas utilisé la méthode Merise sur mon projet, c'est grave ?">
+  Selon les jurys : oui ou non !
+
+  La méthode Merise n'est pas citée explicitement dans le REAC, mais elle l'est de manière implicite _(page 31)_ : « construire le schéma conceptuel des données », « construire le schéma logique des données », « construire le schéma physique des données »... MCD, MLD, MPD !
+
+  Ce n'est pas une obligation, mais le jury peut s'attendre à ce que tu la connaisses, au minimum sur son existence, son fonctionnement et son intérêt.
+</Callout>
+
+Si tu souhaites en savoir plus sur la méthode Merise, je t'invite à lire les articles dédiés sur le Memento.  
+Voici un lien vers l'introduction !
+
+<QuickLink
+  title="Introduction à Merise"
+  href="/docs/merise"
+  description="Parlons un peu de Merise, la fameuse méthodologie de modélisation pour la conception de bases de données."
+  icon="presets"
+/>
+
+## 🔐 Intégrité, sécurité et confidentialité
+
+Un beau schéma ne suffit pas, il faut aussi protéger les données :
+
+- **Intégrité référentielle** : clés primaires, clés étrangères et contraintes _(`NOT NULL`, `UNIQUE`, `CHECK`, ...)_
+- **Droits d'accès** : ton application ne se connecte pas avec le compte administrateur du SGBD, mais avec un utilisateur qui n'a que les droits dont il a besoin
+- **Confidentialité** : les données sensibles sont protégées _(mots de passe hachés, chiffrement si nécessaire)_
+- **Règles de nommage** : cohérentes et appliquées uniformément, du MCD jusqu'au MPD
+
+## 💾 Base de test et restauration
+
+Tu crées une **base de données de test** avec un **jeu d'essai complet**, qui couvre les cas nominaux comme les cas limites.
+
+Et cette base doit pouvoir être **restaurée** en cas d'incident : sauvegardes _(manuelles ou automatisées via une tâche planifiée)_, script de restauration, procédure documentée...  
+C'est bien beau de créer une base de données, mais si on ne la sauvegarde pas, on risque de tout perdre au premier problème !
+
+## ➕ Informations complémentaires
+
+<Callout type="warning" title="Modalité d'évaluation">
+  En plus de la présentation de projet et de l'entretien technique, cette CP est aussi évaluée lors du **questionnaire professionnel**.
+</Callout>
+
+Comme pour les autres compétences, la documentation technique de ton SGBD _(en français ou en anglais)_ doit être comprise. Le jury peut tout à fait te poser une question sur une fonctionnalité de PostgreSQL ou MySQL que tu as utilisée.
+
+## 🎯 Critères d'évaluation
+
+- Le schéma conceptuel respecte les règles du relationnel
+- Le schéma physique est conforme aux besoins exprimés dans le cahier des charges
+- Les règles de nommage ont été respectées
+- L'intégrité, la sécurité et la confidentialité des données est assurée
+- La base de données de test est créée avec un jeu d'essai complet et peut être restaurée en cas d'incident
+- La documentation technique des bases de données est comprise, en langue française ou anglaise _(niveau B1 du CECRL pour l'anglais)_

@@ -1,0 +1,28 @@
+---
+import Database from "@lucide/astro/icons/database";
+import { siHtml5, siReact } from "simple-icons";
+
+// Logos des technos mises en avant : marques officielles (Simple Icons, CC0) ou icône Lucide à défaut de marque.
+const BRAND_PATHS: Record<string, string> = {
+	html: siHtml5.path,
+	react: siReact.path,
+};
+const GENERIC_ICONS = {
+	merise: Database,
+} as const;
+
+interface Props {
+	techno: string;
+	size?: number;
+}
+
+const { techno, size = 44 } = Astro.props;
+const brandPath = BRAND_PATHS[techno];
+const GenericIcon = GENERIC_ICONS[techno as keyof typeof GENERIC_ICONS];
+if (!brandPath && !GenericIcon) throw new Error(`Aucun logo pour la techno « ${techno} » : l'ajouter dans TechnoLogo.astro`);
+---
+{brandPath ? (
+	<svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="currentColor"><path d={brandPath} /></svg>
+) : (
+	<GenericIcon size={size} />
+)}

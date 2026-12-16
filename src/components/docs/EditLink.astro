@@ -1,0 +1,19 @@
+---
+import { DEFAULT_BRANCH, REPOSITORY_URL } from "../../site";
+
+interface Props {
+	filePath: string;
+}
+
+const { filePath } = Astro.props;
+---
+<p class="edit-link">
+	<a href={`${REPOSITORY_URL}/edit/${DEFAULT_BRANCH}/${filePath}`}>Modifier cette page sur GitHub</a>
+</p>
+
+<style>
+	.edit-link {
+		margin-top: var(--space-8);
+		font-size: var(--font-size-sm);
+	}
+</style>

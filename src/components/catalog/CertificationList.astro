@@ -1,0 +1,20 @@
+---
+import { getCatalog } from "../../lib/catalog";
+
+interface Props {
+	status: "published" | "in-progress";
+}
+
+const { status } = Astro.props;
+const { certifications } = await getCatalog();
+const list = certifications.filter((certification) => certification.kind === "certification" && certification.status === status);
+---
+<ul>
+	{list.map((certification) =>
+		status === "published" ? (
+			<li><a href={certification.url}><strong>{certification.acronym}</strong></a> : {certification.fullName}</li>
+		) : (
+			<li><strong>{certification.acronym}</strong> : {certification.fullName}</li>
+		),
+	)}
+</ul>

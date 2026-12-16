@@ -1,0 +1,66 @@
+---
+interface Link {
+	url: string;
+	title: string;
+}
+
+interface Props {
+	previous?: Link | undefined;
+	next?: Link | undefined;
+	label?: string;
+}
+
+const { previous, next, label = "Navigation dans la série" } = Astro.props;
+---
+{(previous || next) && (
+	<nav class="series-navigation" aria-label={label}>
+		{previous && (
+			<a href={previous.url} class="series-link" rel="prev">
+				<span class="series-direction">Précédent</span>
+				{previous.title}
+			</a>
+		)}
+		{next && (
+			<a href={next.url} class="series-link series-next" rel="next">
+				<span class="series-direction">Suivant</span>
+				{next.title}
+			</a>
+		)}
+	</nav>
+)}
+
+<style>
+	.series-navigation {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: var(--space-4);
+		margin-top: var(--space-12);
+	}
+
+	.series-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		color: var(--color-text);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.series-link:hover {
+		border-color: var(--color-accent-text);
+	}
+
+	.series-next {
+		grid-column: -2;
+		text-align: end;
+	}
+
+	.series-direction {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		font-weight: 400;
+	}
+</style>

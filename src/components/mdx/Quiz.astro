@@ -1,0 +1,243 @@
+---
+import { choiceLetter, correctChoiceIndex } from "../../domain/quiz";
+
+interface Props {
+	question: string;
+}
+
+const { question } = Astro.props;
+// Les choix (QuizChoice) et l'explication (QuizExplanation) arrivent dans le même slot : on les sépare pour les placer.
+const content = await Astro.slots.render("default");
+const explanationStart = content.indexOf("<div class=\"quiz-explanation\"");
+const choicesHtml = explanationStart === -1 ? content : content.slice(0, explanationStart);
+const explanationHtml = explanationStart === -1 ? "" : content.slice(explanationStart);
+const correctFlags = [...choicesHtml.matchAll(/data-quiz-choice="(correct|incorrect)"/g)].map((match) => match[1] === "correct");
+const answerIndex = correctChoiceIndex(correctFlags, question);
+const answerLetter = choiceLetter(answerIndex);
+// Les `code` du titre, comme en Markdown.
+const questionHtml = question
+	.replaceAll("&", "&amp;")
+	.replaceAll("<", "&lt;")
+	.replaceAll(">", "&gt;")
+	.replace(/`([^`]+)`/g, "<code>$1</code>");
+---
+<form class="quiz" data-quiz data-answer={answerIndex} novalidate>
+	<fieldset>
+		<legend class="quiz-question">
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"></path>
+			</svg>
+			<span class="visually-hidden">Quiz :</span>
+			<span set:html={questionHtml} />
+		</legend>
+		<div class="quiz-choices" set:html={choicesHtml} />
+	</fieldset>
+	<div class="quiz-actions">
+		<button type="submit" class="quiz-submit" data-quiz-submit hidden>Valider</button>
+		<p class="quiz-feedback" role="status" data-quiz-feedback></p>
+	</div>
+	<details class="quiz-solution" data-quiz-solution>
+		<summary>Voir la réponse</summary>
+		<p class="quiz-answer">Bonne réponse : {answerLetter}</p>
+		<Fragment set:html={explanationHtml} />
+	</details>
+</form>
+
+<script>
+	import { choiceLetter } from "../../domain/quiz";
+
+	for (const form of document.querySelectorAll<HTMLFormElement>("[data-quiz]")) {
+		const choices = [...form.querySelectorAll<HTMLLabelElement>("[data-quiz-choice]")];
+		const feedback = form.querySelector<HTMLElement>("[data-quiz-feedback]");
+		const solution = form.querySelector<HTMLDetailsElement>("[data-quiz-solution]");
+		const submit = form.querySelector<HTMLButtonElement>("[data-quiz-submit]");
+		const answerIndex = Number(form.dataset.answer);
+		if (!feedback || !solution || !submit) continue;
+		submit.hidden = false;
+
+		const reset = () => {
+			for (const choice of choices) {
+				delete choice.dataset.state;
+				const verdict = choice.querySelector("[data-quiz-verdict]");
+				if (verdict) verdict.textContent = "";
+			}
+		};
+		const mark = (choice: HTMLLabelElement | undefined, state: "correct" | "incorrect", text: string) => {
+			if (!choice) return;
+			choice.dataset.state = state;
+			const verdict = choice.querySelector("[data-quiz-verdict]");
+			if (verdict) verdict.textContent = text;
+		};
+
+		form.addEventListener("change", () => {
+			reset();
+			feedback.textContent = "";
+		});
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			reset();
+			const chosenIndex = choices.findIndex((choice) => choice.querySelector("input")?.checked);
+			if (chosenIndex === -1) {
+				feedback.textContent = "Choisis une réponse avant de valider.";
+				return;
+			}
+			mark(choices[answerIndex], "correct", "Bonne réponse");
+			if (chosenIndex === answerIndex) {
+				feedback.textContent = "Bravo, c'est la bonne réponse !";
+			} else {
+				mark(choices[chosenIndex], "incorrect", "Ta réponse");
+				feedback.textContent = `Ce n'est pas ça : la bonne réponse est la ${choiceLetter(answerIndex)}.`;
+			}
+			solution.open = true;
+		});
+	}
+</script>
+
+<style>
+	.quiz {
+		--quiz-color: var(--color-question);
+		margin-block: var(--space-8);
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background:
+			linear-gradient(90deg, color-mix(in srgb, var(--quiz-color) 16%, transparent), transparent 75%),
+			var(--color-surface);
+	}
+
+	fieldset {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.quiz-question {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-4);
+		padding: 0;
+		font-family: var(--font-heading);
+		font-size: var(--font-size-lg);
+		font-weight: 700;
+		text-wrap: balance;
+	}
+
+	.quiz-question svg {
+		flex: none;
+		color: var(--quiz-color);
+	}
+
+	/* Les choix sont numérotés A, B, C… par un compteur CSS. */
+	.quiz-choices {
+		display: grid;
+		gap: var(--space-2);
+		counter-reset: quiz-choice;
+	}
+
+	.quiz-choices :global(.quiz-choice) {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+		cursor: pointer;
+		counter-increment: quiz-choice;
+	}
+
+	.quiz-choices :global(.quiz-choice)::before {
+		content: counter(quiz-choice, upper-alpha);
+		font-weight: 700;
+	}
+
+	.quiz-choices :global(.quiz-choice:hover) {
+		border-color: var(--color-border-strong);
+	}
+
+	/* :where garde cette règle faible : après validation, les couleurs de verdict l'emportent. */
+	.quiz-choices :global(.quiz-choice:has(:where(input:checked))) {
+		border-color: var(--color-accent-text);
+	}
+
+	.quiz-choices :global(.quiz-choice input) {
+		flex: none;
+		order: -1;
+		accent-color: var(--color-accent);
+	}
+
+	.quiz-choices :global(.quiz-choice-text) {
+		flex: 1;
+	}
+
+	.quiz-choices :global(.quiz-choice-text > p) {
+		margin: 0;
+	}
+
+	/* Verdict écrit en toutes lettres : la couleur ne porte jamais seule l'information. */
+	.quiz-choices :global(.quiz-verdict) {
+		font-size: var(--font-size-sm);
+		font-weight: 700;
+	}
+
+	.quiz-choices :global(.quiz-choice[data-state="correct"]) {
+		border-color: var(--color-question);
+	}
+
+	.quiz-choices :global(.quiz-choice[data-state="correct"] .quiz-verdict) {
+		color: var(--color-question);
+	}
+
+	.quiz-choices :global(.quiz-choice[data-state="incorrect"]) {
+		border-color: var(--color-warning);
+	}
+
+	.quiz-choices :global(.quiz-choice[data-state="incorrect"] .quiz-verdict) {
+		color: var(--color-warning);
+	}
+
+	.quiz-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		margin-top: var(--space-4);
+	}
+
+	.quiz-submit {
+		min-height: 2.75rem;
+		padding-inline: var(--space-4);
+		border: 0;
+		border-radius: var(--radius-md);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.quiz-feedback {
+		margin: 0;
+		font-weight: 700;
+	}
+
+	.quiz-solution {
+		margin-top: var(--space-4);
+	}
+
+	.quiz-solution summary {
+		color: var(--color-accent-text);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.quiz-answer {
+		margin: var(--space-2) 0;
+		font-weight: 700;
+	}
+
+	.quiz-solution :global(.quiz-explanation > :last-child) {
+		margin-bottom: 0;
+	}
+</style>

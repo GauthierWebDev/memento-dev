@@ -1,0 +1,47 @@
+---
+interface Props {
+	src: string;
+	/** Vide par défaut : les GIF de l'ancien site sont décoratifs. */
+	alt?: string;
+	width?: string | number;
+	height?: string | number;
+	/** Classes Tailwind de l'ancien site, ignorées. */
+	class?: string;
+}
+
+const { src, alt = "", width, height } = Astro.props;
+// Les GIF animés bouclent sans fin : affichés à la demande, ils restent masquables (WCAG 2.2.2).
+const isAnimated = /\.gif$|giphy\.com/.test(src);
+const attributes = { src, alt, width, height, loading: "lazy", decoding: "async" } as const;
+---
+{isAnimated ? (
+	<details class="content-animation">
+		<summary>Afficher l'animation</summary>
+		<img class="content-image" {...attributes} />
+	</details>
+) : (
+	<img class="content-image" {...attributes} />
+)}
+
+<style>
+	.content-animation {
+		margin-block: var(--space-6);
+		text-align: center;
+	}
+
+	.content-animation summary {
+		display: inline-block;
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		cursor: pointer;
+	}
+
+	.content-image {
+		display: block;
+		max-height: 24rem;
+		width: auto;
+		margin: var(--space-6) auto;
+		border-radius: var(--radius-md);
+	}
+</style>

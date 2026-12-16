@@ -1,13 +1,32 @@
-/.env
-**/*~lock*
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Generated
+*.generated.css
+public/fonts/subset/
+
+# Environment
+.env
+.env.*
+!.env.production
+!.env.example
+
+# OS / editors
 .DS_Store
+*.log
+.local/
 
-app-old/.pnpm-store
-app-old/node_modules
-app-old/dist
-app-old/public/sitemap.xml
+# Astro
+.astro/
 
-app/.pnpm-store
-app/node_modules
-app/dist
-app/public/sitemap.xml
+# Lighthouse CI
+.lighthouseci/

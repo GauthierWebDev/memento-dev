@@ -1,0 +1,8 @@
+---
+import { getEntry } from "astro:content";
+import EditorialPage from "../../components/layout/EditorialPage.astro";
+
+const page = await getEntry("pages", "certifications");
+if (!page) throw new Error("Page « certifications » introuvable dans content/pages");
+---
+<EditorialPage page={page} />

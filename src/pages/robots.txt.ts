@@ -1,0 +1,6 @@
+import type { APIContext } from "astro";
+
+export function GET(context: APIContext) {
+	const sitemap = new URL("/sitemap-index.xml", context.site ?? "https://memento-dev.fr").href;
+	return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`);
+}

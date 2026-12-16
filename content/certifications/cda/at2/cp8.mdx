@@ -1,0 +1,71 @@
+---
+title: CP 8 - Développer des composants d'accès aux données SQL et NoSQL
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 8 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 8
+tags:
+  - CDA
+  - Base de données
+  - SQL
+  - NoSQL
+  - ORM
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 33 et 34
+- RE _(mise à jour du 24/05/2023)_, page 11
+
+## 📋 En résumé
+
+Ta base de données est conçue, maintenant il faut s'en servir !  
+Tu développes les traitements qui permettent à ton application d'interagir avec les bases de données, en **SQL** comme en **NoSQL** selon les besoins du projet.
+
+Ces traitements doivent couvrir l'ensemble des fonctionnalités décrites dans le dossier de conception, tout en gardant les données intègres et confidentielles.
+
+## 🛡️ Validation des entrées et cas d'exception
+
+Toutes les entrées sont **contrôlées et validées côté serveur** avant d'atteindre la base de données.  
+On ne fait jamais confiance à ce qui arrive du client, même si ton formulaire vérifie déjà tout côté navigateur.
+
+Les cas d'exception sont pris en compte : une donnée introuvable, une contrainte d'unicité violée, une base indisponible...  
+Ton composant les gère proprement au lieu de remonter une erreur SQL brute à l'utilisateur.
+
+## 🔄 Intégrité et conflits d'accès
+
+Que se passe-t-il si deux utilisateurs modifient la même donnée au même moment ? Ou si une opération en plusieurs étapes échoue à mi-chemin ?
+
+C'est exactement ce que le jury entend par **conflits d'accès**. Pour les gérer, tu peux par exemple t'appuyer sur :
+
+- les **transactions**, pour que plusieurs opérations réussissent ou échouent ensemble
+- le **verrouillage** _(optimiste ou pessimiste)_, pour éviter qu'une modification en écrase une autre
+
+## 🧰 ORM, ODM et langages de requêtes
+
+<Callout type="note" title="Et l'ORM dans tout ça ?">
+  L'utilisation d'un ORM _(ou d'un ODM pour le NoSQL)_ est totalement autorisée comme composant d'accès aux données.
+
+  Cependant, ces outils ne doivent pas t'empêcher de comprendre les langages de requêtes qu'ils génèrent _(SQL, MQL, ...)_.
+</Callout>
+
+Tu utilises un ORM et tu n'as écrit aucune requête SQL à la main ? Pas de souci, mais attends-toi à une question basique en entretien technique, du genre :
+
+> Comment traduirais-tu cette requête générée par l'ORM en SQL classique ?
+
+## ➕ Informations complémentaires
+
+Chaque composant est accompagné de **tests unitaires** et de **tests de sécurité**, qui démontrent sa robustesse face aux tentatives d'injection ou d'accès non autorisé.
+
+Et comme pour les composants métier, le REAC attend une **démarche structurée de résolution de problème** et une **veille** sur les évolutions et les failles liées aux bases de données SQL et NoSQL.
+
+## 🎯 Critères d'évaluation
+
+- Les traitements relatifs aux manipulations des données répondent aux fonctionnalités décrites dans le dossier de conception
+- Les cas d'exception sont pris en compte
+- L'intégrité et la confidentialité des données sont maintenues
+- Les conflits d'accès aux données sont gérés
+- Toutes les entrées sont contrôlées et validées dans les composants serveurs sécurisés
+- Les tests unitaires et de sécurité sont associés à chaque composant
+- La démarche structurée de résolution de problème est adaptée en cas de dysfonctionnement
+- Le système de veille permet de suivre les évolutions technologiques et les problématiques de sécurité liées aux bases de données SQL et NoSQL

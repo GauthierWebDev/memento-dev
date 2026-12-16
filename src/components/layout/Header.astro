@@ -1,0 +1,175 @@
+---
+import Search from "../search/Search.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { REPOSITORY_URL } from "../../site";
+
+interface Props {
+	/** Affiche le bouton qui ouvre la navigation sur petit écran (popover, sans JavaScript). */
+	hasMenu?: boolean;
+}
+
+const { hasMenu = false } = Astro.props;
+---
+<header class="site-header">
+	{hasMenu && (
+		<button type="button" class="menu-button" popovertarget="navigation">
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+			<span class="menu-label">Menu</span>
+		</button>
+	)}
+	<a href="/" class="brand">
+		<!-- Livre ouvert aux pages empilées, un chevron de code sur chaque page. -->
+		<svg aria-hidden="true" viewBox="0 0 64 52" width="56" height="46" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M32 11C26 6 18 5 11 6.5V39C18 37.5 26 38.5 32 43Z"></path>
+			<path d="M32 11C38 6 46 5 53 6.5V39C46 37.5 38 38.5 32 43Z"></path>
+			<path d="M11 11H7.5V42.5C16 41 25 42 32 46.5C39 42 48 41 56.5 42.5V11H53"></path>
+			<path d="M7.5 16H4V46C14 44.5 24 45.5 32 50C40 45.5 50 44.5 60 46V16H56.5"></path>
+			<path d="M23.5 19.5L19 24.5L23.5 29.5M40.5 19.5L45 24.5L40.5 29.5"></path>
+		</svg>
+		<span>Memento <span class="brand-accent">Dev</span></span>
+	</a>
+	<Search />
+	<div class="header-actions">
+		<slot name="actions" />
+		<ThemeToggle />
+		<a href="/favoris" class="icon-link">
+			<span class="visually-hidden">Mes favoris</span>
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+		</a>
+		<a href={REPOSITORY_URL} class="icon-link">
+			<span class="visually-hidden">Dépôt GitHub de Memento Dev</span>
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+				<path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"></path>
+			</svg>
+		</a>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		height: var(--header-height);
+		padding-inline: var(--space-6);
+		background: var(--color-bg);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.menu-button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 2.75rem;
+		padding-inline: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	@media (min-width: 64rem) {
+		.menu-button {
+			display: none;
+		}
+	}
+
+	/* Logo et actions prennent la même largeur : la recherche reste centrée, comme sur la maquette. */
+	.brand,
+	.header-actions {
+		flex: 1 1 0;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		color: var(--color-text);
+		font-size: 1.75rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		text-decoration: none;
+	}
+
+	.brand svg,
+	.menu-button svg {
+		flex: none;
+	}
+
+	.brand svg {
+		color: var(--color-brand);
+	}
+
+	.brand > span {
+		white-space: nowrap;
+	}
+
+	@media (max-width: 30rem) {
+		.site-header {
+			gap: var(--space-2);
+			padding-inline: var(--space-3);
+		}
+
+		.brand {
+			font-size: var(--font-size-lg);
+		}
+
+		.brand svg {
+			width: 40px;
+			height: 33px;
+		}
+
+		.header-actions {
+			gap: 0;
+		}
+
+		/* Sur petit écran, le logo et l'icône de menu suffisent : les libellés restent lus par les lecteurs d'écran. */
+		.menu-label,
+		.brand > span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		.menu-button {
+			padding-inline: var(--space-2);
+		}
+	}
+
+	.brand-accent {
+		color: var(--color-brand);
+	}
+
+	.header-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--space-4);
+	}
+
+	.icon-link {
+		display: inline-grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: var(--radius-md);
+		color: var(--color-text);
+	}
+
+	.icon-link:hover {
+		background: var(--color-surface-raised);
+	}
+
+	.header-actions :global(svg) {
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+</style>

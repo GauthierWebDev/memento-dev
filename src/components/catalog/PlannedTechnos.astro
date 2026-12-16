@@ -1,0 +1,9 @@
+---
+import { getCatalog } from "../../lib/catalog";
+
+const { technos } = await getCatalog();
+const planned = technos.filter((techno) => techno.status === "planned");
+---
+<ul>
+	{planned.map((techno) => <li>{techno.title}</li>)}
+</ul>
