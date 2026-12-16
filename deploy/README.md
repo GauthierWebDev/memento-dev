@@ -142,6 +142,8 @@ Le port 3000 n'est pas joignable depuis l'extérieur : rien à fermer dans le pa
 
 ## Première installation sur un VPS neuf
 
+Pas pour la migration ci-dessus : ce fichier ne contient que le bloc HTTP, et certbot n'y ajoute HTTPS qu'à l'étape 2.
+
 1. Copier les deux fichiers de configuration et activer le site :
    ```sh
    sudo cp deploy/nginx/memento-dev.conf deploy/nginx/memento-dev.rules.conf /etc/nginx/sites-available/
