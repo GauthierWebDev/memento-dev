@@ -100,6 +100,27 @@ describe("runScript", () => {
 		expect(connection.destroyed).toBe(0);
 	});
 
+	it("signale le dépassement même si le moteur rend la main normalement après l'annulation", async () => {
+		// MariaDB : un SLEEP() interrompu par KILL QUERY rend 1 au lieu d'échouer.
+		let finish: (() => void) | undefined;
+		const connection = fakeConnection({
+			"SELECT SLEEP(60)": () =>
+				new Promise<ExecutedStatement>((resolve) => {
+					finish = () => resolve({ kind: "rows", columns: ["SLEEP(60)"] });
+				}),
+		});
+		connection.cancel = async () => {
+			connection.cancelled += 1;
+			finish?.();
+		};
+		const pending = runScript(connection, ["SELECT SLEEP(60)", "SELECT 2"], { limits, cancelGraceMs: CANCEL_GRACE_MS });
+		await vi.advanceTimersByTimeAsync(limits.statementTimeoutMs);
+		expect(await pending).toEqual([
+			{ statement: "SELECT SLEEP(60)", status: "timeout", durationMs: 1000 },
+			{ statement: "SELECT 2", status: "skipped" },
+		]);
+	});
+
 	it("coupe la connexion si l'annulation ne prend pas, sans attendre la requête", async () => {
 		const connection = fakeConnection({ "SELECT forever()": "hang" });
 		connection.cancelWorks = false;

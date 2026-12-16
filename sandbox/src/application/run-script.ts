@@ -55,7 +55,8 @@ async function runStatement(connection: SandboxConnection, statement: string, { 
 
 	try {
 		const result: ExecutedStatement | "abandoned" = await Promise.race([execution, abandoned]);
-		if (result === "abandoned") return { statement, status: "timeout", durationMs: elapsed() };
+		// Une requête annulée peut rendre la main sans erreur (SLEEP() sous MariaDB) : son résultat est incomplet.
+		if (result === "abandoned" || timedOut) return { statement, status: "timeout", durationMs: elapsed() };
 		if (result.kind === "rows") {
 			return { statement, status: "rows", columns: result.columns, rows: collector.rows, truncated: collector.truncated, durationMs: elapsed() };
 		}
