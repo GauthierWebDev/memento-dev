@@ -10,6 +10,8 @@ RUN pnpm install --frozen-lockfile --filter memento-sandbox \
 	&& pnpm --filter memento-sandbox deploy --prod --legacy /application
 
 FROM node:24-alpine
+LABEL org.opencontainers.image.source="https://github.com/GauthierWebDev/memento-dev" \
+	org.opencontainers.image.description="Sandbox SQL de Memento Dev (PostgreSQL et MariaDB)"
 WORKDIR /application
 ENV NODE_ENV=production
 COPY --from=build /application/package.json ./
