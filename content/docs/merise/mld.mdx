@@ -1,0 +1,222 @@
+---
+title: Modèle Logique/Relationnel de Données (MLD/MRD) Merise
+description: Plongez dans le MLD et MRD de Merise pour transformer votre modèle conceptuel en une structure relationnelle optimisée.
+techno: merise
+order: 4
+sidebarLabel: Modèle Logique de Données
+tags:
+  - Backend
+  - Merise
+  - BDD
+  - MCD
+  - MLD
+  - MPD
+  - SQL
+createdAt: 2025-04-17
+updatedAt: 2025-04-22
+---
+
+Dans cet article, on va parler du **MLD** _(Modèle Logique de Données)_ et du **MRD** _(Modèle Relationnel de Données)_.
+
+Le MLD est la suite normale et directe du MCD dans le processus Merise. Son but est de transformer le MCD en un modèle qui pourra être implémenté dans une base de données relationnelle.
+
+On parlera plus tard du MRD, mais globalement : c'est la même chose que le MLD !
+
+## 🤔 Qu'est-ce que le MLD ?
+
+Le **MLD** est un schéma qui va nous permettre de représenter les données que l'on a récupérées dans le MCD, mais en ajoutant des détails techniques.
+
+Il va nous permettre de représenter les différentes données que l'on a, regroupée dans une **table**, ainsi que les relations entre elles au travers de **clés étrangères**, de **clés primaires** et de **tables de jointure**.
+
+Contrairement au MCD, le MLD n'est pas destiné à être compris par le client.
+
+## 🔍 Exemple de MLD
+
+Reprenons le MCD final de notre banque, réalisé dans l'article précédent :
+
+<ModelDiagram name="merise/mcd-final" alt="MCD final de la banque" />
+
+À partir de ce MCD, on va pouvoir créer un MLD.  
+Voici à quoi il ressemble :
+
+<ModelDiagram name="merise/mld-final" alt="MLD final de la banque" />
+
+On a ici un MLD qui représente six **tables** :
+- **customer**
+- **branch**
+- **account**
+- **current_account**
+- **savings_account**
+- **customer_holds_account**
+
+Mais surtout : on a ajouté des **clés primaires**, des **clés étrangères** et une **table de jointure** !
+
+Pour le moment ça semble bizarre voire magique, on va prendre le temps de décortiquer tout ça.
+
+## Transformation du MCD en MLD
+
+Comme dit plus tôt, le MLD découle directement du MCD.  
+Il va donc reprendre les mêmes **entités** et **attributs** que le MCD, mais en ajoutant des détails techniques.
+
+<Callout type="note" title="Termes">
+  À partir du MLD, on va commencer à parler de **table** et de **colonne**.  
+  On parlera aussi de **clé primaire** et de **clé étrangère** !
+</Callout>
+
+Pour pouvoir le transformer en MLD, il y a plusieurs éléments à prendre en compte :
+
+- Attributs :
+  - Les **attributs** qui sont en gras et soulignés _(discriminants)_ dans le MCD, deviennent des **clés primaires** dans le MLD.
+  - Les **attributs** qui sont en gras _(attributs uniques)_ deviennent des **colonnes uniques** dans le MLD.
+  - Les **attributs** qui ne sont pas en gras deviennent des **colonnes** dans le MLD.
+- Relations :
+  - On supprime les **relations** du MCD pour laisser place à des **clés étrangères** dans le MLD.
+  - Est-ce que la cardinalité maximale est de **1** ou de **N** ?
+  - Est-ce que la relation est dite **réflexive** ?
+- Héritages :
+  - Les **entités spécialisées** deviennent des tables dont la **clé primaire** est aussi une **clé étrangère** vers la table de l'**entité générique**.
+
+Commençons par les **entités** et leurs **attributs**, on verra les cardinalités après 😉
+
+## Convertir les entités et attributs
+
+Pour cette étape, ça va être très simple !  
+On vient reprendre notre MCD correspondant à notre banque :
+
+<ModelDiagram name="merise/mcd-final" alt="MCD final de la banque" />
+
+Les seules choses que nous avons à faire sont :
+
+- Remplacer les **entités** par des **tables**
+- Remplacer les **attributs** par des **colonnes**
+
+<Callout type="warning" title="Types de données">
+  Dans le MLD, on ne précise pas encore les types de données des colonnes.  
+  On serait tenté de le faire dès maintenant, mais ce serait ne pas respecter la méthode Merise et l'intérêt du MLD.
+
+  On le fera plus tard, dans le **MPD** _(Modèle Physique de Données)_ !
+</Callout>
+
+Voici donc les tables et colonnes que l'on obtient _(on laisse les comptes courants et épargne de côté pour le moment : on s'en occupera avec l'héritage !)_ :
+
+<ModelDiagram name="merise/mld-tables" alt="Exemple de MLD sans relations" />
+
+Au passage, les tables et colonnes ont des noms en anglais, sans accents ni espaces : ce sont ces noms que l'on retrouvera dans la base de données et dans le code.
+
+Pour l'instant, on a juste remplacé les **entités** par des **tables** et les **attributs** par des **colonnes**. Il nous reste plus qu'à ajouter les **clés primaires** et les **clés étrangères** !
+
+## Convertir les relations
+
+Pour convertir les relations, il faut d'abord se poser la question de la cardinalité maximale de chaque relation.
+
+Il y a deux possibilités :
+
+- **One to Many** _(1,N)_
+- **Many to Many** _(N,N)_
+
+Deux cas particuliers existent : la relation réflexive _(une entité se relie à elle-même)_ et l'héritage.
+
+### ➡️ One to Many
+
+Dans le cas d'une relation **One to Many**, on va ajouter une **clé étrangère** dans la table qui est du côté de la relation **One** _(1)_.
+
+Dans notre cas, on a une relation **One to Many** entre **Agence** et **Client** : un client est géré par une seule agence _(**1,1**)_, alors qu'une agence peut gérer plusieurs clients _(**0,N**)_.
+
+On va donc ajouter une **clé étrangère** dans la table **customer** qui va faire référence à la **clé primaire** de la table **branch**.
+
+<ModelDiagram name="merise/mld-one-to-many" alt="Exemple de MLD avec relation One to Many" />
+
+Et là : tu remarqueras que les **clés étrangères** sont en italique et sont préfixées par un `#` !
+
+### 🔀 Many to Many
+
+Pour cette deuxième possibilité, il est impossible de stocker une clé étrangère dans l'une des deux tables.  
+Il faut alors créer une **table de jointure** qui va faire le lien entre les deux tables.
+
+Cette table se caractérise par :
+
+- **Son nom** :
+  - Généralement composé des deux tables qu'elle relie, séparées par un `_` _(ex: `table_1_table_2`)_
+  - Peut aussi être un nom plus explicite, comme `table_1_action_table_2`
+- **Ses colonnes** :
+  - Deux colonnes qui vont faire référence aux **clés primaires** des deux tables qu'elle relie
+  - Les potentielles autres colonnes qui sont spécifiques à la relation
+
+<ModelDiagram name="merise/mld-many-to-many" alt="Exemple de MLD avec relation Many to Many" />
+
+Ici, nous avons une relation **Many to Many** entre les tables **customer** et **account**.  
+Une table de jointure a donc été créée, qui s'appelle `customer_holds_account`.
+
+Cette table contient deux colonnes qui font référence aux **clés primaires** des tables **customer** et **account**.
+
+<Callout type="question" title="Et la clé primaire de la table de jointure ?">
+  Pas besoin d'ajouter une colonne de plus pour la clé primaire de la table de jointure.
+
+  C'est le **couple** formé par ses deux clés étrangères qui joue ce rôle : un même client ne peut pas détenir deux fois le même compte, donc chaque enregistrement est unique.
+
+  C'est ce qu'on appelle une **clé composite** _(ou clé primaire composée)_ : c'est pour ça que les deux colonnes sont soulignées !
+</Callout>
+
+### 🧬 Héritage
+
+Pour l'héritage, il n'y a pas de cardinalités : la logique est un peu différente.
+
+Chaque **entité spécialisée** devient une table, mais elle n'a pas de clé primaire à elle : elle reprend celle de l'**entité générique**, qui devient en même temps une **clé étrangère**.  
+Logique : un compte courant **est** un compte ! Sa ligne dans la table **current_account** porte donc le même identifiant que sa ligne dans la table **account**.
+
+<ModelDiagram name="merise/mld-heritage" alt="Exemple de MLD avec héritage" />
+
+Les colonnes communes _(numéro, solde et date d'ouverture)_ restent dans la table **account**, et chaque table spécialisée ne garde que ce qui lui est propre.
+
+### 🔄 Relations réflexives
+
+Dans notre banque, on a une relation réflexive : le parrainage !  
+Cette relation est définie avec une cardinalité **0,1** - **0,N** : un client est parrainé par 0 ou 1 client, et peut en parrainer 0 à N.
+
+On appliquera la même logique que pour une relation **One to Many** que l'on a vu plus haut.  
+On retrouvera donc une **clé étrangère** dans la table **customer** qui va faire référence à la **clé primaire** de la même table.
+
+Pour comprendre tout de suite à quoi elle sert, on l'a nommée `sponsor_id` _(l'identifiant du parrain)_ plutôt que `customer_id`.
+
+<ModelDiagram name="merise/mld-reflexive" alt="Exemple de MLD avec relation réflexive" />
+
+### 🎉 MLD final
+
+Et voilà, on a terminé notre MLD !  
+Oui, pour de vrai 😁
+
+Voici à quoi il ressemble :
+
+<ModelDiagram name="merise/mld-final" alt="MLD final de la banque" />
+
+## MLD et MRD
+
+Le MLD et le MRD sont deux choses différentes, mais qui se ressemblent beaucoup.
+
+Le MLD est un modèle **logique** de données, qui est un schéma **graphique**.  
+Le MRD, lui, est un modèle **relationnel** de données, qui est un schéma **textuel**.
+
+Les informations présentes seront les mêmes, seule la forme change.
+
+<Callout type="question" title="Si c'est quasiment pareil, pourquoi faire le MRD ?">
+  Le MRD n'est pas obligatoire, mais il permet une représentation plus linéaire.  
+  À toi de voir si tu souhaites le faire ou non, mais il est souvent plus simple à lire !
+</Callout>
+
+Pour notre MLD final, voici à quoi il ressemblerait en MRD :
+
+customer(**<u>id_customer</u>**, lastname, firstname, **email**, password, _#branch_id_, _#sponsor_id_)  
+branch(**<u>id_branch</u>**, name, address)  
+account(**<u>id_account</u>**, **number**, balance, opening_date)  
+current_account(**<u>_#id_account_</u>**, overdraft_limit)  
+savings_account(**<u>_#id_account_</u>**, interest_rate)  
+customer_holds_account(**<u>_#customer_id_</u>**, **<u>_#account_id_</u>**)
+
+## Conclusion
+
+Par rapport au MCD, le MLD est beaucoup plus rapide à réaliser. _(en même temps, tous les choix ont été faits avant !)_
+
+Ce schéma permet de visualiser les relations entre les différentes tables de manière simple et efficace, sans avoir à se soucier des détails techniques.
+
+Mais pour le moment, on n'a pas encore parlé des types de données des colonnes, ni des index à créer sur les tables...  
+Rendez-vous pour la prochaine et dernière étape : le **MPD** _(Modèle Physique de Données)_ ! 🚀

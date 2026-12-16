@@ -1,0 +1,52 @@
+---
+interface Props {
+	title: string;
+	description: string;
+	href: string;
+	/** Hérité de l'ancien site, ignoré : l'icône est commune à toutes les cartes. */
+	icon?: string;
+}
+
+const { title, description, href } = Astro.props;
+---
+<div class="quick-link">
+	<a href={href}>{title}</a>
+	<p>{description}</p>
+</div>
+
+<style>
+	.quick-link {
+		position: relative;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		transition: border-color var(--transition-fast);
+	}
+
+	.quick-link:hover,
+	.quick-link:focus-within {
+		border-color: var(--color-accent-text);
+	}
+
+	.quick-link a {
+		color: var(--color-text);
+		font-family: var(--font-heading);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	/* Toute la carte est cliquable, le lien reste le seul élément focalisable. */
+	.quick-link a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.quick-link p {
+		margin: var(--space-1) 0 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+</style>

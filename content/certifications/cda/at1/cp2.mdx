@@ -1,0 +1,106 @@
+---
+title: CP 2 - Développer des interfaces utilisateur
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 2 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 2
+tags:
+  - CDA
+  - Interfaces utilisateur
+  - Accessibilité
+  - RGPD
+  - Responsive
+  - Frontend
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 21 et 22
+- RE _(mise à jour du 24/05/2023)_, page 9
+
+## 📋 En résumé
+
+Développer des interfaces utilisateur, ça semble ultra facile, non ? Après tout, ce n'est que du HTML, CSS et JavaScript... 😏
+
+Et bien laisse-moi te dire que cette compétence va un peu plus loin que ça !
+
+Tu développes tes interfaces à partir du **dossier de conception**. Pas d'improvisation : tu respectes la maquette, la charte graphique et la réglementation en vigueur.  
+Mais ça ne suffit pas ! 🤯
+
+Tu auras aussi des exigences à respecter, comme par exemple :
+
+- **Responsive** : l'interface s'adapte à tous les supports _(taille, type et disposition de l'écran)_
+- **Accessibilité** : les interfaces doivent être utilisables par tout le monde
+- **RGPD** : les données personnelles sont gérées conformément à la réglementation
+- **Sécurité** : les interfaces doivent être sécurisées et testées
+
+Voyons ça un peu plus en détail.
+
+## 📱 Conformité et responsive
+
+Ton interface doit être **conforme** au dossier de conception : si ta maquette prévoit un bouton en haut à droite, il ne se retrouve pas en bas à gauche dans ton application.
+
+Elle doit aussi s'adapter au type d'utilisation de l'application.  
+Une application pensée pour des techniciens sur le terrain ne s'utilise pas de la même manière qu'un back-office consulté sur un grand écran de bureau !
+
+## 🔍 Accessibilité
+
+Déjà, qu'est-ce que c'est ?
+
+<Callout type="note" title="Accessibilité (ou a11y)">
+  L'accessibilité permet aux utilisateurs de naviguer et d'interagir avec une application de manière efficace, même en cas de limitations physiques ou de handicaps.
+</Callout>
+
+Pour améliorer l'accessibilité de ton application, il est recommandé de suivre les recommandations du **RGAA** _(et des WCAG du W3C sur lesquelles il s'appuie)_. Je ne te cache pas que c'est un gros morceau et qu'on peut s'y perdre en voulant tout respecter à la lettre. Alors voici un condensé des points les plus importants dans un premier temps :
+
+- **Contraste** : assure-toi que le texte est lisible sur n'importe quel fond. Il faut viser un score **AA** _(ratio 4.5:1)_ au minimum et idéalement **AAA** _(ratio 7:1)_
+- **Taille de police** : en général, on recommande une taille de 16px minimum
+- **Navigation au clavier** : chaque élément interactif doit être atteignable et utilisable sans souris
+- **Intitulés des liens et boutons** : évite les « Cliquez ici » et préfère des intitulés descriptifs. Évite également de mettre uniquement un pictogramme, qui peut ne pas être compris par tout le monde
+- **Formulaires** : chaque champ a un libellé associé et les erreurs sont expliquées clairement
+
+## 🍪 RGPD
+
+Dès que ton interface collecte des données personnelles _(formulaire d'inscription, de contact, cookies de mesure d'audience, ...)_, le RGPD entre en jeu.
+
+Concrètement, ça veut dire par exemple :
+
+- ne demander que les données réellement nécessaires
+- informer l'utilisateur de l'usage de ses données _(et lui permettre d'y accéder ou de les supprimer)_
+- recueillir son consentement **avant** de déposer des cookies non essentiels
+
+## 🔒 Sécurité, documentation et tests
+
+Et pour terminer, la sécurité.  
+Je ne vais pas te refaire le topo, mais tu t'en doutes : c'est important. _(et mince, je viens de refaire le topo 😅)_
+
+Côté interface, on pense notamment à :
+
+- ne jamais faire confiance aux saisies de l'utilisateur _(la validation côté client améliore l'expérience, mais elle ne remplace **jamais** la validation côté serveur)_
+- se protéger contre les failles XSS en échappant les contenus affichés
+- ne pas exposer d'informations sensibles dans le code client _(clés d'API, jetons, ...)_
+
+Et tout ça, ça se documente et ça se teste : ton code est documenté, tes composants ont des **tests unitaires**, ton jeu d'essai fonctionnel est complet et des **tests de sécurité** sont réalisés.
+
+## ➕ Informations complémentaires
+
+Le REAC parle aussi de **démarche structurée de résolution de problème**.  
+Face à un dysfonctionnement, le jury attend que tu saches décrire ta démarche : identification, isolation, correction et vérification de la résolution.
+
+<Callout type="tip" title="Conseil de jury">
+  Prépare un exemple concret de dysfonctionnement rencontré sur ton interface et explique pas à pas comment tu l'as diagnostiqué et corrigé.
+</Callout>
+
+## 🎯 Critères d'évaluation
+
+- L'interface est conforme au dossier de conception
+- L'interface s'adapte au type d'utilisation de l'application et notamment à la taille, au type et à la disposition du support
+- La charte graphique est respectée
+- La règlementation en vigueur est respectée
+- Le code est documenté
+- Les tests unitaires ont été réalisés pour les composants concernés
+- Le jeu d'essai fonctionnel est complet
+- Les tests de sécurité sont réalisés
+- La documentation technique des interfaces utilisateur est comprise, en langue française ou anglaise _(niveau B1 CECRL pour l'anglais)_
+- La démarche structurée de résolution de problème est adaptée en cas de dysfonctionnement
+- Le système de veille permet de suivre les évolutions technologiques et les problématiques de sécurité en lien avec les interfaces utilisateur

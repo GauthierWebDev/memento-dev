@@ -1,0 +1,93 @@
+---
+import CalendarSync from "@lucide/astro/icons/calendar-sync";
+import Clock from "@lucide/astro/icons/clock";
+import Layers from "@lucide/astro/icons/layers";
+import { formatDate, isoDay } from "../../lib/format";
+import BookmarkButton from "../bookmarks/BookmarkButton.astro";
+import ReadingProgress from "./ReadingProgress.astro";
+
+interface Props {
+	title: string;
+	description: string;
+	/** Libellé de la techno ou de la certification, affiché au-dessus du titre. */
+	eyebrow?: string | undefined;
+	readingTime: number;
+	updatedAt: Date;
+	domains?: { id: string; title: string }[];
+	/** URL publique de la page, pour l'enregistrer dans les favoris. */
+	url: string;
+}
+
+const { title, description, eyebrow, readingTime, updatedAt, domains = [], url } = Astro.props;
+---
+<header class="doc-header">
+	<ReadingProgress />
+	{eyebrow && <p class="doc-eyebrow">{eyebrow}</p>}
+	<h1>{title}</h1>
+	<p class="doc-lead">{description}</p>
+	<ul class="doc-meta">
+		<li><Clock size={16} /><span>{readingTime} min de lecture</span></li>
+		<li><CalendarSync size={16} /><span>Mis à jour le <time datetime={isoDay(updatedAt)}>{formatDate(updatedAt)}</time></span></li>
+		{domains.length > 0 && (
+			<li>
+				<Layers size={16} />
+				<span>
+					{domains.length > 1 ? "Domaines" : "Domaine"}&nbsp;:{" "}
+					{domains.map((domain, index) => (
+						<>
+							<a href={`/domaines/${domain.id}`}>{domain.title}</a>{index < domains.length - 1 && ", "}
+						</>
+					))}
+				</span>
+			</li>
+		)}
+	</ul>
+	<BookmarkButton url={url} title={title} label={eyebrow ?? ""} />
+</header>
+
+<style>
+	.doc-header {
+		margin-bottom: var(--space-8);
+		padding-bottom: var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.doc-eyebrow {
+		margin: 0;
+		color: var(--color-accent-text);
+		font-weight: 700;
+	}
+
+	h1 {
+		margin: var(--space-2) 0 var(--space-4);
+		font-size: var(--font-size-3xl);
+	}
+
+	.doc-lead {
+		margin: 0 0 var(--space-4);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-lg);
+	}
+
+	.doc-meta {
+		margin-bottom: var(--space-4) !important;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-6);
+		margin: 0;
+		padding: 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		list-style: none;
+	}
+
+	.doc-meta li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.doc-meta :global(svg) {
+		flex: none;
+	}
+</style>

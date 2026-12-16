@@ -1,0 +1,100 @@
+---
+import { UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "../../site";
+---
+<!-- Masqué sans JavaScript : sans script, Umami ne peut de toute façon pas être chargé. -->
+<section class="consent-banner" aria-labelledby="consent-title" data-umami-src={UMAMI_SCRIPT_URL} data-umami-website-id={UMAMI_WEBSITE_ID} hidden>
+	<h2 id="consent-title" class="consent-title">Statistiques de visite</h2>
+	<p>
+		J'utilise <a href="https://umami.is">Umami</a> pour mesurer l'audience du site de façon anonyme, sans publicité ni revente.
+		Tu acceptes&nbsp;? Détails dans la <a href="/politique-de-confidentialite">politique de confidentialité</a>.
+	</p>
+	<div class="consent-actions">
+		<button type="button" data-consent-choice="accepted">Accepter</button>
+		<button type="button" data-consent-choice="refused">Refuser</button>
+	</div>
+</section>
+
+<script>
+	import { consentCookie, readConsent, type ConsentChoice } from "../../domain/consent";
+
+	const banner = document.querySelector<HTMLElement>(".consent-banner");
+	const manageButton = document.querySelector<HTMLButtonElement>("[data-consent-manage]");
+
+	function loadUmami() {
+		if (!banner?.dataset.umamiSrc || document.querySelector(`script[src="${banner.dataset.umamiSrc}"]`)) return;
+		const script = document.createElement("script");
+		script.defer = true;
+		script.src = banner.dataset.umamiSrc;
+		script.dataset.websiteId = banner.dataset.umamiWebsiteId ?? "";
+		document.head.append(script);
+	}
+
+	function choose(choice: ConsentChoice) {
+		document.cookie = consentCookie(choice, { secure: location.protocol === "https:" });
+		const hadFocus = banner?.contains(document.activeElement);
+		if (banner) banner.hidden = true;
+		if (hadFocus && manageButton?.dataset.consentOpened === "true") manageButton.focus();
+		if (choice === "accepted") loadUmami();
+	}
+
+	const consent = readConsent(document.cookie);
+	if (consent === "accepted") loadUmami();
+	if (banner && consent === undefined) banner.hidden = false;
+
+	for (const button of banner?.querySelectorAll<HTMLButtonElement>("[data-consent-choice]") ?? []) {
+		button.addEventListener("click", () => choose(button.dataset.consentChoice === "accepted" ? "accepted" : "refused"));
+	}
+
+	if (manageButton && banner) {
+		manageButton.hidden = false;
+		manageButton.addEventListener("click", () => {
+			manageButton.dataset.consentOpened = "true";
+			banner.hidden = false;
+			banner.querySelector<HTMLButtonElement>('[data-consent-choice="accepted"]')?.focus();
+		});
+	}
+</script>
+
+<style>
+	.consent-banner {
+		position: fixed;
+		inset-inline: var(--space-4);
+		inset-block-end: var(--space-4);
+		z-index: 30;
+		max-inline-size: 36rem;
+		margin-inline: auto;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-raised);
+		box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
+	}
+
+	.consent-title {
+		margin: 0 0 var(--space-2);
+		font-size: var(--font-size-base);
+	}
+
+	.consent-banner p {
+		margin: 0 0 var(--space-4);
+		font-size: var(--font-size-sm);
+	}
+
+	.consent-actions {
+		display: flex;
+		gap: var(--space-3);
+	}
+
+	/* Les deux choix ont exactement le même poids visuel (recommandation CNIL). */
+	.consent-actions button {
+		flex: 1;
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--color-accent);
+		border-radius: var(--radius-md);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+</style>

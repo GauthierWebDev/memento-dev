@@ -1,0 +1,125 @@
+---
+import { Font } from "astro:assets";
+import Footer from "../components/layout/Footer.astro";
+import ConsentBanner from "../components/layout/ConsentBanner.astro";
+import Header from "../components/layout/Header.astro";
+import { canonicalUrl, serializeJsonLd } from "../domain/seo";
+import { SITE_NAME } from "../site";
+import "../styles/global.css";
+
+interface Props {
+	title: string;
+	description: string;
+	/** Image Open Graph, relative au site. */
+	image?: string;
+	type?: "website" | "article";
+	jsonLd?: Record<string, unknown>[];
+	/** Pages sans intérêt pour les moteurs (404, favoris) : ni canonique ni indexation. */
+	noindex?: boolean;
+}
+
+const { title, description, image = "/opengraph/default.png", type = "website", jsonLd = [], noindex = false } = Astro.props;
+const site = Astro.site?.href ?? "https://memento-dev.fr";
+const canonical = canonicalUrl(Astro.url.pathname, site);
+const imageUrl = new URL(image, site).href;
+const documentTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const hasSidebar = Astro.slots.has("sidebar");
+const hasAside = Astro.slots.has("aside");
+---
+<!doctype html>
+<html lang="fr" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{documentTitle}</title>
+		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:type" content={type} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{!noindex && <meta property="og:url" content={canonical} />}
+		<meta property="og:image" content={imageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} : dernières documentations`} href="/rss.xml" />
+		{jsonLd.map((data) => <script type="application/ld+json" set:html={serializeJsonLd(data)} />)}
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<!-- Appliqué avant le premier rendu pour éviter un flash de thème. -->
+		<script is:inline>
+			try {
+				const theme = localStorage.getItem("theme");
+				if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+			} catch {}
+		</script>
+		<Font cssVariable="--font-heading" preload />
+		<Font cssVariable="--font-body" preload={[{ style: "normal" }]} />
+		<Font cssVariable="--font-mono" />
+		<slot name="head" />
+	</head>
+	<body>
+		<a href="#contenu" class="skip-link">Aller au contenu</a>
+		<Header hasMenu={hasSidebar} />
+		<div class:list={["page-grid", { "has-sidebar": hasSidebar, "has-aside": hasAside }]}>
+			{hasSidebar && <slot name="sidebar" />}
+			<main id="contenu" tabindex="-1">
+				<slot />
+			</main>
+			{hasAside && <slot name="aside" />}
+		</div>
+		<Footer />
+		<ConsentBanner />
+	</body>
+</html>
+
+<style>
+	.skip-link {
+		position: absolute;
+		top: var(--space-2);
+		left: var(--space-2);
+		z-index: 100;
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius-sm);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-weight: 700;
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+	}
+
+	.page-grid {
+		display: grid;
+		gap: var(--space-8);
+		/* Colonne centrale plafonnée à --main-max-width, entourée de la sidebar et de la colonne de droite. */
+		max-width: calc(var(--sidebar-width) + var(--main-max-width) + var(--aside-width) + 2 * var(--space-8) + 2 * var(--space-6));
+		margin-inline: auto;
+		padding: var(--space-6);
+	}
+
+	main {
+		min-width: 0;
+	}
+
+	main:focus {
+		outline: none;
+	}
+
+	@media (min-width: 64rem) {
+		.page-grid.has-sidebar {
+			grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+		}
+	}
+
+	@media (min-width: 80rem) {
+		.page-grid.has-sidebar.has-aside {
+			grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--aside-width);
+		}
+
+		.page-grid.has-aside:not(.has-sidebar) {
+			grid-template-columns: minmax(0, 1fr) var(--aside-width);
+		}
+	}
+</style>

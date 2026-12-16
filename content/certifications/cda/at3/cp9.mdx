@@ -1,0 +1,75 @@
+---
+title: CP 9 - Préparer et exécuter les plans de tests d'une application
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 9 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 9
+tags:
+  - CDA
+  - Tests
+  - Plan de tests
+  - Jeu d'essai
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, pages 35 et 36
+- RE _(mise à jour du 24/05/2023)_, page 11
+
+## 📋 En résumé
+
+Tu construis un **plan de tests** qui couvre l'ensemble des fonctionnalités retenues pour ton application.  
+Tu crées un environnement de tests dédié, tu exécutes les tests conformément au plan et tu t'assures que les résultats obtenus correspondent aux résultats attendus.
+
+Et bien sûr, tu intègres les problématiques de **sécurité** dans ta démarche de test.
+
+<Callout type="warning" title="Modalité d'évaluation">
+  C'est la **seule** CP de l'AT3 évaluée lors de la présentation de projet.  
+  Elle doit donc apparaître dans ton dossier **et** dans ta présentation.
+
+  Prévois une slide dédiée qui présente ton plan de tests, ton environnement et les résultats obtenus, avec les éventuels écarts constatés et comment tu les as traités.
+</Callout>
+
+## 📋 Le plan de tests
+
+Ton plan de tests liste ce que tu vas tester et comment :
+
+- les **fonctionnalités couvertes** _(toutes celles retenues pour l'application, pas juste celles qui marchent bien 😏)_
+- le **type de tests** réalisés : unitaires, d'intégration, fonctionnels, de sécurité, ...
+- l'**environnement de tests** : une base de test, une configuration dédiée... mais jamais tes données de production !
+
+## 🧪 Le jeu d'essai
+
+Pour la fonctionnalité la plus représentative de ton application, tu présentes un **jeu d'essai**.  
+Et il doit **obligatoirement** être présenté sous forme de tableau :
+
+| Données en entrée | Données attendues | Données obtenues | Analyse des écarts |
+| --- | --- | --- | --- |
+| Email valide, mot de passe correct | Connexion et redirection vers le tableau de bord | Connexion et redirection vers le tableau de bord | Aucun écart |
+| Email valide, mot de passe incorrect | Message d'erreur générique, aucune connexion | Message « mot de passe incorrect » | Le message révèle que le compte existe : corrigé en message générique |
+
+C'est exactement ce que le jury regarde ici.  
+Et un écart, ce n'est pas un échec : c'est l'occasion de montrer comment tu l'as analysé et corrigé !
+
+## ➕ Informations complémentaires
+
+<Callout type="note" title="Pas de tests automatisés ?">
+  Si tu n'as pas de tests automatisés, présente un test manuel pertinent.
+
+  Tu peux totalement utiliser Postman, Insomnia ou Bruno pour illustrer un test d'API, par exemple !
+</Callout>
+
+<Callout type="tip" title="Aller plus loin">
+  Si ton projet le permet, c'est l'occasion de faire une démo des tests !  
+  Après la présentation de ton plan de tests, exécute-les et montre le rapport 😉
+</Callout>
+
+Prépare-toi aussi à présenter ton plan de tests à l'oral : les fonctionnalités couvertes, le type de tests réalisés et un exemple de résultat attendu face au résultat obtenu.
+
+## 🎯 Critères d'évaluation
+
+- Le plan de tests couvre l'ensemble des fonctionnalités retenues pour l'application
+- Un environnement de tests est créé
+- L'intégralité des tests exécutés sont conformes au plan de tests défini
+- Les résultats obtenus sont cohérents avec les résultats attendus
+- Le plan de tests tient compte des évolutions technologiques et des problèmes de sécurité liés aux tests logiciels

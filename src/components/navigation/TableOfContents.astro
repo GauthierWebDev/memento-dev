@@ -1,0 +1,59 @@
+---
+import type { MarkdownHeading } from "astro";
+import { stripEmoji } from "../../domain/text";
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+const entries = Astro.props.headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+{entries.length > 0 && (
+	<nav class="toc" aria-labelledby="toc-title">
+		<p id="toc-title" class="toc-title">Sur cette page</p>
+		<ol>
+			{entries.map((heading) => (
+				<li class:list={{ "toc-sub": heading.depth === 3 }}>
+					<a href={`#${heading.slug}`}>{stripEmoji(heading.text)}</a>
+				</li>
+			))}
+		</ol>
+	</nav>
+)}
+
+<style>
+	.toc {
+		position: sticky;
+		top: calc(var(--header-height) + var(--space-6));
+		max-height: calc(100dvh - var(--header-height) - var(--space-12));
+		overflow-y: auto;
+		font-size: var(--font-size-sm);
+	}
+
+	.toc-title {
+		margin: 0 0 var(--space-2);
+		font-weight: 700;
+	}
+
+	.toc ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.toc a {
+		display: block;
+		padding: var(--space-1) 0;
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+
+	.toc a:hover {
+		color: var(--color-text);
+		text-decoration: underline;
+	}
+
+	.toc-sub {
+		padding-inline-start: var(--space-4);
+	}
+</style>

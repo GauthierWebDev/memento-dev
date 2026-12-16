@@ -1,0 +1,22 @@
+---
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+<div class="tab-panel" data-tab-label={label}>
+	<p class="tab-fallback-label">{label}</p>
+	<slot />
+</div>
+
+<style>
+	.tab-fallback-label {
+		margin-bottom: var(--space-2);
+		font-weight: 700;
+	}
+
+	.tab-panel > :global(*:last-child) {
+		margin-bottom: 0;
+	}
+</style>

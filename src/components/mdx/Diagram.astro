@@ -1,0 +1,63 @@
+---
+// Schéma Mermaid pré-rendu (content/diagrams/<name>.svg, généré par `pnpm diagrams`) : aucun JS côté client.
+// Sa version texte, tirée de la source, sert aux lecteurs d'écran et à la recherche, qui n'indexe pas les SVG.
+import { describeFlowchart } from "../../domain/diagram-description";
+
+interface Props {
+	name: string;
+}
+
+const renderedDiagrams = import.meta.glob<string>("/content/diagrams/**/*.svg", { query: "?raw", import: "default", eager: true });
+const diagramSources = import.meta.glob<string>("/content/diagrams/**/*.mmd", { query: "?raw", import: "default", eager: true });
+
+const { name } = Astro.props;
+const svg = renderedDiagrams[`/content/diagrams/${name}.svg`];
+const source = diagramSources[`/content/diagrams/${name}.mmd`];
+if (svg === undefined || source === undefined) throw new Error(`Schéma introuvable : content/diagrams/${name} (.mmd et .svg, voir pnpm diagrams)`);
+const { nodes, edges } = describeFlowchart(source);
+---
+<figure class="diagram">
+	<Fragment set:html={svg.replace(/^<!--.*?-->\n/, "")} />
+	<details class="diagram-text">
+		<summary>Version texte du schéma</summary>
+		<ul>
+			{nodes.map((node) => (
+				<li>
+					<Fragment set:html={node.title} />
+					{node.items.length > 0 && <Fragment> : <Fragment set:html={node.items.join(", ")} /></Fragment>}
+				</li>
+			))}
+		</ul>
+		{edges.length > 0 && (
+			<Fragment>
+				<p>Flèches :</p>
+				<ul>
+					{edges.map((edge) => <li>{edge.label && `${edge.label}. `}{edge.from} → {edge.to}</li>)}
+				</ul>
+			</Fragment>
+		)}
+	</details>
+</figure>
+
+<style>
+	.diagram {
+		margin-block: var(--space-6);
+		margin-inline: 0;
+	}
+
+	.diagram :global(svg) {
+		display: block;
+		height: auto;
+		margin-inline: auto;
+	}
+
+	.diagram-text {
+		margin-block-start: var(--space-3);
+		font-size: var(--font-size-sm);
+	}
+
+	.diagram-text summary {
+		cursor: pointer;
+		color: var(--color-text-muted);
+	}
+</style>

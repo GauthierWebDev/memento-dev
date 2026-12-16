@@ -1,0 +1,48 @@
+{
+  "name": "memento-dev",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:dev": "bash scripts/test-dev.sh",
+    "test:nginx": "bash scripts/test-nginx.sh",
+    "test:lighthouse": "bash scripts/lighthouse.sh",
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:e2e && pnpm test:dev && pnpm test:nginx && pnpm test:lighthouse",
+    "diagrams": "node scripts/diagrams/render.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@lucide/astro": "^1.91.0",
+    "astro": "^7.5.1",
+    "astro-expressive-code": "^0.44.4",
+    "simple-icons": "^16.41.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
+    "mermaid-isomorphic": "^3.1.0",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,67 @@
+---
+title: CP 6 - Définir l'architecture logicielle d'une application
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 6 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 6
+tags:
+  - CDA
+  - Architecture logicielle
+  - Sécurité
+  - Éco-conception
+  - UML
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, page 29
+- RE _(mise à jour du 24/05/2023)_, page 10
+
+## 📋 En résumé
+
+Tu choisis et **justifies** une architecture multicouche sécurisée.  
+Chaque couche a un rôle clair, la stratégie de sécurité est intégrée dès la conception, et tu prends en compte les besoins d'éco-conception.
+
+Ce n'est pas juste un schéma à produire : c'est un **raisonnement à défendre** devant le jury.
+
+## 🧅 Architecture multicouche
+
+Que tu partes sur du MVC, une architecture en couches classique _(présentation, métier, accès aux données)_ ou une architecture hexagonale, le jury va vérifier deux choses :
+
+- l'architecture respecte les bonnes pratiques d'une organisation en couches
+- le rôle de chaque couche est clairement défini et justifié dans ton dossier
+
+Pour illustrer tout ça, les **diagrammes de séquence** _(UML)_ sont parfaits : ils montrent comment une requête traverse tes couches, du clic de l'utilisateur jusqu'à la base de données.  
+Pas besoin d'en faire pour toute l'application, 1 ou 2 cas parmi les plus significatifs suffisent.
+
+## 🔒 Sécurité dès la conception
+
+La stratégie de sécurité est pensée **en amont**, pas ajoutée après coup.  
+Chaque couche intègre ses propres contraintes de protection : validation des entrées, contrôle des droits, requêtes préparées, chiffrement des données sensibles, ...
+
+<Callout type="note" title="La sécurité, une spécification comme une autre">
+  La sécurité ne s'ajoute pas à la fin. Elle fait partie des spécifications techniques, au même titre que le choix du framework.
+
+  Montre au jury que c'était une préoccupation dès le départ, pas un ajout de dernière minute !
+</Callout>
+
+## 🌍 Éco-conception
+
+Les besoins d'éco-conception de l'application doivent être **identifiés** : optimisation des ressources, réduction des traitements inutiles, sobriété numérique.
+
+Concrètement, ça peut être de la pagination plutôt que de tout charger d'un coup, du cache pour éviter de recalculer la même chose, des images compressées et chargées à la demande, ou encore une fonctionnalité qu'on décide de ne **pas** développer parce qu'elle n'apporte rien à l'utilisateur.
+
+Au-delà de l'impact environnemental, une application éco-conçue est souvent plus rapide et plus légère. Que tu sois éco-convaincu ou non, c'est un point en faveur de l'expérience utilisateur ! 🚀
+
+## ➕ Informations complémentaires
+
+Le maître-mot de cette compétence, c'est **justifier**.  
+Pourquoi cette organisation en couches ? Pourquoi ces technologies ? Pourquoi cette stratégie de sécurité ?
+
+« J'ai choisi PostgreSQL plutôt que MySQL parce que... » vaut mille fois mieux que « j'ai utilisé une base de données ».
+
+## 🎯 Critères d'évaluation
+
+- L'architecture logicielle est conforme aux bonnes pratiques d'une architecture multicouche répartie sécurisée
+- Le rôle de chaque couche est bien défini en tenant compte de la stratégie de sécurité
+- Les besoins d'éco-conception de l'application sont identifiés

@@ -1,0 +1,119 @@
+---
+import CalendarSync from "@lucide/astro/icons/calendar-sync";
+import Clock from "@lucide/astro/icons/clock";
+import type { Techno } from "../../domain/catalog";
+import type { DocEntry } from "../../lib/catalog";
+import { formatDate, isoDay } from "../../lib/format";
+import { readableTextOn } from "../../styles/contrast";
+
+interface Props {
+	docs: DocEntry[];
+	technos: Techno[];
+	/** Niveau des titres de la liste, selon la section qui la contient. */
+	headingLevel?: 2 | 3;
+	showTechno?: boolean;
+}
+
+const { docs, technos, headingLevel = 3, showTechno = true } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+<ul class="doc-list">
+	{docs.map((doc) => {
+		const techno = technos.find((candidate) => candidate.id === doc.techno);
+		return (
+			<li class="doc-item glow-card" style={techno && `--card-glow: ${techno.color}; --tag-text: ${readableTextOn(techno.color)}`}>
+				{showTechno && techno && <span class="techno-tag">{techno.title}</span>}
+				<Heading class="doc-item-title"><a href={doc.url}>{doc.title}</a></Heading>
+				<p class="doc-item-description">{doc.description}</p>
+				<ul class="doc-item-meta">
+					<li><Clock size={16} />{doc.readingTime} min de lecture</li>
+					<li><CalendarSync size={16} /><span>Mis à jour le <time datetime={isoDay(doc.updatedAt)}>{formatDate(doc.updatedAt)}</time></span></li>
+				</ul>
+			</li>
+		);
+	})}
+</ul>
+
+<script>
+	import "../../scripts/glow-card";
+</script>
+
+<style>
+	.doc-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.doc-item {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background-color: var(--color-surface);
+		/* Les couleurs de techno sont vives : une lueur plus légère garde la description lisible. */
+		--glow-peak: 18%;
+	}
+
+	/* Étiquette pleine de la couleur de la techno, texte blanc ou foncé selon le contraste. */
+	.doc-item-meta li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.doc-item-meta :global(svg) {
+		flex: none;
+	}
+
+	.techno-tag {
+		align-self: flex-start;
+		padding: 0.125rem var(--space-2);
+		border-radius: var(--radius-sm);
+		background: var(--card-glow);
+		color: var(--tag-text);
+		font-size: var(--font-size-sm);
+		font-weight: 700;
+	}
+
+	.doc-item-title {
+		margin: 0;
+		font-size: var(--font-size-lg);
+	}
+
+	.doc-item-title a {
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.doc-item-title a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.doc-item-description {
+		flex: 1;
+		margin: 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+
+	/* Une ligne par information, chacune précédée de son icône. */
+	.doc-item-meta {
+		display: grid;
+		gap: var(--space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+</style>

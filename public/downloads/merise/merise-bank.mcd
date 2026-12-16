@@ -1,0 +1,439 @@
+{
+  "format": "modelit/model",
+  "version": 3,
+  "model": {
+    "settings": {
+      "dbms": "postgresql",
+      "dbmsVersion": "18",
+      "naming": {
+        "typology": "snake",
+        "stripAccents": true
+      },
+      "autoIdMask": "code <entity>",
+      "keys": {
+        "primary": "id_<table>",
+        "foreign": "<table>_id"
+      },
+      "display": {
+        "showAttributes": true,
+        "relationArrows": false,
+        "relationLabels": "none"
+      },
+      "grid": {
+        "enabled": true,
+        "size": 10
+      },
+      "ddl": {
+        "foreignKeysInAlter": false,
+        "indexes": true,
+        "sourceColumnOrder": true,
+        "constraintNaming": "none",
+        "unsigned": "widen",
+        "enums": "check",
+        "sets": "array",
+        "collations": "icu",
+        "oracleDates": "timestamp",
+        "emptyStrings": "check",
+        "strictRanges": false,
+        "spatial": "postgis",
+        "sqlServerCollation": "ci_as",
+        "dboSchema": "public"
+      }
+    },
+    "entities": [
+      {
+        "id": "1108c87f-9b10-4af7-9a13-db1265eb50a4",
+        "kind": "entity",
+        "name": "Client",
+        "attributes": [
+          {
+            "id": "a8a7ab8a-30d5-401f-b890-8392ea2cc3e0",
+            "name": "code client",
+            "identifier": true,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "counter"
+            },
+            "logicalName": "id_customer"
+          },
+          {
+            "id": "cd961777-a511-44e5-98b2-26d844f914b7",
+            "name": "nom",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 50
+            },
+            "logicalName": "lastname"
+          },
+          {
+            "id": "ec1df5d8-9c90-4b24-b6c2-ffbd1b7ea793",
+            "name": "prénom",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 50
+            },
+            "logicalName": "firstname"
+          },
+          {
+            "id": "6f13344a-92e2-4644-acab-2623ccf6339a",
+            "name": "adresse email",
+            "identifier": false,
+            "notNull": true,
+            "unique": true,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 100
+            },
+            "logicalName": "email"
+          },
+          {
+            "id": "e5fc7440-c694-4caa-a45c-d1a1d628bdab",
+            "name": "mot de passe",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 255
+            },
+            "logicalName": "password"
+          }
+        ],
+        "fictive": false,
+        "logicalName": "customer"
+      },
+      {
+        "id": "ff238e37-3e4e-40eb-a9e4-2d6e5434aba9",
+        "kind": "entity",
+        "name": "Agence",
+        "attributes": [
+          {
+            "id": "6a7af29e-7b87-4502-a6fa-5624d8b173f8",
+            "name": "code agence",
+            "identifier": true,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "counter"
+            },
+            "logicalName": "id_branch"
+          },
+          {
+            "id": "c4b49afc-8c89-49d6-9b10-5a03c85ce445",
+            "name": "nom",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 50
+            },
+            "logicalName": "name"
+          },
+          {
+            "id": "5fde866b-bcf1-499a-8ce5-ba3ce9af4863",
+            "name": "adresse",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "variable",
+              "size": 150
+            },
+            "logicalName": "address"
+          }
+        ],
+        "fictive": false,
+        "logicalName": "branch"
+      },
+      {
+        "id": "45f46d7a-0102-479d-9973-2d97c6c0a80f",
+        "kind": "entity",
+        "name": "Compte",
+        "attributes": [
+          {
+            "id": "2a398f1b-4db4-49d8-8067-7f3564959f21",
+            "name": "code compte",
+            "identifier": true,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "counter"
+            },
+            "logicalName": "id_account"
+          },
+          {
+            "id": "c38e52da-ec38-47a2-9bcb-f2ec07b15119",
+            "name": "numéro",
+            "identifier": false,
+            "notNull": true,
+            "unique": true,
+            "type": {
+              "kind": "text",
+              "encoding": "ascii",
+              "length": "fixed",
+              "size": 11
+            },
+            "logicalName": "number"
+          },
+          {
+            "id": "cc856091-9527-4a96-ad98-6ecb79b8cb12",
+            "name": "solde",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "decimal",
+              "precision": 12,
+              "scale": 2
+            },
+            "logicalName": "balance"
+          },
+          {
+            "id": "49f0ec39-c798-4ef1-ae9a-0260d9b74cb3",
+            "name": "date d'ouverture",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "date"
+            },
+            "logicalName": "opening_date"
+          }
+        ],
+        "fictive": false,
+        "logicalName": "account"
+      },
+      {
+        "id": "5475ac31-f0ba-426b-82e8-e5f9e03ae71d",
+        "kind": "entity",
+        "name": "Compte courant",
+        "attributes": [
+          {
+            "id": "cf812d79-3c25-4f5d-9e62-7baa11fbbeb4",
+            "name": "découvert autorisé",
+            "identifier": false,
+            "notNull": false,
+            "unique": false,
+            "type": {
+              "kind": "decimal",
+              "precision": 12,
+              "scale": 2
+            },
+            "logicalName": "overdraft_limit"
+          }
+        ],
+        "fictive": false,
+        "logicalName": "current_account"
+      },
+      {
+        "id": "65dc3ac9-0dda-4113-bd9d-481bd11b7634",
+        "kind": "entity",
+        "name": "Compte épargne",
+        "attributes": [
+          {
+            "id": "8725a574-39b5-4678-bee7-8f3750701e21",
+            "name": "taux d'intérêt",
+            "identifier": false,
+            "notNull": true,
+            "unique": false,
+            "type": {
+              "kind": "decimal",
+              "precision": 5,
+              "scale": 2
+            },
+            "logicalName": "interest_rate"
+          }
+        ],
+        "fictive": false,
+        "logicalName": "savings_account"
+      }
+    ],
+    "associations": [
+      {
+        "id": "c7895fec-a32e-458e-b258-9ae11c017503",
+        "kind": "association",
+        "name": "Gérer",
+        "attributes": []
+      },
+      {
+        "id": "5ef81de0-85e6-415a-afb0-43c9e356f021",
+        "kind": "association",
+        "name": "Détenir",
+        "attributes": [],
+        "logicalName": "customer_holds_account"
+      },
+      {
+        "id": "642d37b2-715c-49ed-9cbb-1ae4bcdd6c8a",
+        "kind": "association",
+        "name": "Parrainer",
+        "attributes": []
+      }
+    ],
+    "links": [
+      {
+        "id": "cf2c1ef0-9328-4d85-b89e-8748d492973d",
+        "associationId": "c7895fec-a32e-458e-b258-9ae11c017503",
+        "entityId": "ff238e37-3e4e-40eb-a9e4-2d6e5434aba9",
+        "cardinality": {
+          "min": 0,
+          "max": "n"
+        },
+        "relativeId": false
+      },
+      {
+        "id": "b89e3e0d-1fd0-4f81-ae18-6a98b5a5de94",
+        "associationId": "c7895fec-a32e-458e-b258-9ae11c017503",
+        "entityId": "1108c87f-9b10-4af7-9a13-db1265eb50a4",
+        "cardinality": {
+          "min": 1,
+          "max": 1
+        },
+        "relativeId": false
+      },
+      {
+        "id": "75a048e4-b9c1-4f1a-82b6-a4ac187787ae",
+        "associationId": "5ef81de0-85e6-415a-afb0-43c9e356f021",
+        "entityId": "1108c87f-9b10-4af7-9a13-db1265eb50a4",
+        "cardinality": {
+          "min": 1,
+          "max": "n"
+        },
+        "relativeId": false
+      },
+      {
+        "id": "a82478a8-ea88-490d-b61e-5c4aa281d34a",
+        "associationId": "5ef81de0-85e6-415a-afb0-43c9e356f021",
+        "entityId": "45f46d7a-0102-479d-9973-2d97c6c0a80f",
+        "cardinality": {
+          "min": 1,
+          "max": "n"
+        },
+        "relativeId": false
+      },
+      {
+        "id": "ab170ed3-1f26-4697-b66a-040cde5ed08b",
+        "associationId": "642d37b2-715c-49ed-9cbb-1ae4bcdd6c8a",
+        "entityId": "1108c87f-9b10-4af7-9a13-db1265eb50a4",
+        "cardinality": {
+          "min": 0,
+          "max": "n"
+        },
+        "relativeId": false,
+        "role": "parrain",
+        "foreignKeyNames": {
+          "a8a7ab8a-30d5-401f-b890-8392ea2cc3e0": "sponsor_id"
+        }
+      },
+      {
+        "id": "24effaf2-05a2-4fac-8e5f-6fda299c3888",
+        "associationId": "642d37b2-715c-49ed-9cbb-1ae4bcdd6c8a",
+        "entityId": "1108c87f-9b10-4af7-9a13-db1265eb50a4",
+        "cardinality": {
+          "min": 0,
+          "max": 1
+        },
+        "relativeId": false,
+        "role": "filleul"
+      }
+    ],
+    "inheritances": [
+      {
+        "id": "e83089c1-4862-4aba-8c7d-3b1482b2e31c",
+        "kind": "inheritance",
+        "constraint": "XT",
+        "parentId": "45f46d7a-0102-479d-9973-2d97c6c0a80f"
+      }
+    ],
+    "inheritanceLinks": [
+      {
+        "id": "7159cfec-3497-4980-9659-fd30d86e4857",
+        "inheritanceId": "e83089c1-4862-4aba-8c7d-3b1482b2e31c",
+        "entityId": "45f46d7a-0102-479d-9973-2d97c6c0a80f"
+      },
+      {
+        "id": "52f2bcc7-05ca-4f75-ae53-57daf7e3f267",
+        "inheritanceId": "e83089c1-4862-4aba-8c7d-3b1482b2e31c",
+        "entityId": "5475ac31-f0ba-426b-82e8-e5f9e03ae71d"
+      },
+      {
+        "id": "c8a7e9eb-44ae-4052-bae2-d16a54b83aad",
+        "inheritanceId": "e83089c1-4862-4aba-8c7d-3b1482b2e31c",
+        "entityId": "65dc3ac9-0dda-4113-bd9d-481bd11b7634"
+      }
+    ],
+    "layout": {
+      "positions": {
+        "1108c87f-9b10-4af7-9a13-db1265eb50a4": {
+          "x": 980,
+          "y": 70
+        },
+        "ff238e37-3e4e-40eb-a9e4-2d6e5434aba9": {
+          "x": 1020,
+          "y": 350
+        },
+        "45f46d7a-0102-479d-9973-2d97c6c0a80f": {
+          "x": 420,
+          "y": 330
+        },
+        "5475ac31-f0ba-426b-82e8-e5f9e03ae71d": {
+          "x": 80,
+          "y": 360
+        },
+        "65dc3ac9-0dda-4113-bd9d-481bd11b7634": {
+          "x": 140,
+          "y": 110
+        },
+        "c7895fec-a32e-458e-b258-9ae11c017503": {
+          "x": 1000,
+          "y": 250
+        },
+        "5ef81de0-85e6-415a-afb0-43c9e356f021": {
+          "x": 560,
+          "y": 110
+        },
+        "642d37b2-715c-49ed-9cbb-1ae4bcdd6c8a": {
+          "x": 1110,
+          "y": -20
+        },
+        "e83089c1-4862-4aba-8c7d-3b1482b2e31c": {
+          "x": 260,
+          "y": 340
+        }
+      },
+      "bends": {
+        "24effaf2-05a2-4fac-8e5f-6fda299c3888": [
+          {
+            "x": 1030,
+            "y": 0
+          }
+        ],
+        "ab170ed3-1f26-4697-b66a-040cde5ed08b": [
+          {
+            "x": 1160,
+            "y": 70
+          }
+        ]
+      }
+    }
+  }
+}

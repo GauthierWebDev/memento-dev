@@ -23,3 +23,10 @@ public/fonts/subset/
 # OS / editors
 .DS_Store
 *.log
+.local/
+
+# Astro
+.astro/
+
+# Lighthouse CI
+.lighthouseci/

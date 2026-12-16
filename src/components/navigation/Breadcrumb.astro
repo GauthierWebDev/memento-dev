@@ -1,0 +1,45 @@
+---
+import { breadcrumbJsonLd, serializeJsonLd } from "../../domain/seo";
+
+interface Props {
+	/** Le dernier élément est la page courante, sans lien. */
+	items: { label: string; href?: string | undefined }[];
+}
+
+const { items } = Astro.props;
+const site = Astro.site?.href ?? "https://memento-dev.fr";
+const structuredData = breadcrumbJsonLd(items.map((item) => ({ label: item.label, url: item.href && new URL(item.href, site).href })));
+---
+<script type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+	<ol>
+		{items.map((item, index) => (
+			<li>
+				{item.href && index < items.length - 1 ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+			</li>
+		))}
+	</ol>
+</nav>
+
+<style>
+	.breadcrumb ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0 0 var(--space-4);
+		padding: 0;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+		list-style: none;
+	}
+
+	.breadcrumb li + li::before {
+		content: "/";
+		margin-inline-end: var(--space-2);
+		color: var(--color-border-strong);
+	}
+
+	.breadcrumb a {
+		color: var(--color-text-muted);
+	}
+</style>

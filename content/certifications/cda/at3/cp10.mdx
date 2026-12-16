@@ -1,0 +1,70 @@
+---
+title: CP 10 - Préparer et documenter le déploiement d'une application
+description: Synthèse et explications des attentes relatives à la compétence professionnelle 10 du titre professionnel Concepteur Développeur d'Applications (CDA-01281m04).
+kind: competency
+order: 10
+tags:
+  - CDA
+  - Déploiement
+  - Serveur Web
+  - Environnements
+createdAt: 2026-12-16
+---
+
+## 📚 Références
+
+- REAC _(mise à jour du 24/05/2023)_, page 37
+- RE _(mise à jour du 24/05/2023)_, page 11
+
+## 📋 En résumé
+
+Tu rédiges la **procédure de déploiement**, tu écris et documentes les **scripts** associés, et tu définis les **environnements de tests** : intégration, système et acceptation.  
+Tu assures également une veille sur les évolutions technologiques et les problématiques de sécurité liées au déploiement.
+
+## 📜 Procédure et scripts de déploiement
+
+La procédure de déploiement est rédigée de manière structurée, reproductible et compréhensible.  
+Elle couvre **toutes** les étapes de la mise en production : quelqu'un de ton équipe qui ne connaît pas le projet doit pouvoir la suivre sans t'appeler à l'aide.
+
+Les scripts de déploiement sont écrits, commentés et accompagnés d'une documentation claire.  
+Un script que toi seul comprends, c'est un script qui ne sera plus jamais lancé après ton départ 😅
+
+## 🧪 Les environnements de tests
+
+Le REAC parle de trois niveaux de tests, chacun avec son environnement :
+
+- **Intégration** : vérifier que les différents composants fonctionnent bien ensemble
+- **Système** : vérifier l'application complète, dans un environnement le plus proche possible de la production
+- **Acceptation** _(ou recette)_ : faire valider l'application par le client ou les utilisateurs avant la mise en production
+
+Ces environnements doivent être **définis**, et la procédure d'exécution de ces tests doit être **rédigée**.
+
+## ➕ Informations complémentaires
+
+<Callout type="warning" title="Modalité d'évaluation">
+  Cette CP n'est pas évaluée pendant la présentation de projet, mais **uniquement lors de l'entretien technique**.
+
+  Pas besoin d'une slide dédiée, mais tu dois être capable d'expliquer ta procédure de déploiement à l'oral !
+</Callout>
+
+<Callout type="warning" title="Plateformes serverless">
+  D'expérience, les solutions serverless comme Vercel ne permettent pas de démontrer la maîtrise des notions de déploiement attendues, contrairement aux VPS.
+</Callout>
+
+Un VPS, ça peut faire peur sur le papier, car tu deviens l'unique responsable du serveur.  
+Mais c'est certainement la meilleure façon de comprendre comment fonctionne un déploiement : système d'exploitation, serveur web ou reverse proxy _(Nginx, Caddy, Apache)_, certificats HTTPS, base de données, pare-feu...
+
+Et pour la **veille**, les recommandations de l'ANSSI et de l'OWASP sont tes deux meilleures sources sur les problématiques de sécurité liées au déploiement.
+
+## 🎯 Critères d'évaluation
+
+- La procédure de déploiement est rédigée
+- Les scripts de déploiement sont écrits et documentés
+- Les environnements de tests sont définis et la procédure d'exécution des tests d'intégration, système et d'acceptation client est rédigée
+- Le système de veille permet de suivre les évolutions technologiques et les problématiques de sécurité liées au déploiement d'une application
+
+## 🧠 Documentations
+
+- [Nginx](https://nginx.org/en/docs/)
+- [Caddy](https://caddyserver.com/docs/)
+- [Let's Encrypt](https://letsencrypt.org/docs/)
