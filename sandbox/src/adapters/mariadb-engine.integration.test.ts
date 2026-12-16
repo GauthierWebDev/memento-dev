@@ -110,6 +110,12 @@ describe("moteur MariaDB", () => {
 			expect(outcomes[1]).toMatchObject({ status: "rows", rows: [[42]] });
 		});
 
+		it("refuse de produire une ligne géante", async () => {
+			const [outcome] = await run(first, "SELECT REPEAT('x', 300000000) AS huge");
+			// Au-delà de max_allowed_packet, MariaDB rend NULL au lieu de la valeur.
+			expect(outcome).toMatchObject({ status: "rows", rows: [[null]] });
+		});
+
 		it("ne lit pas les fichiers du serveur", async () => {
 			const [outcome] = await run(first, "SELECT LOAD_FILE('/etc/passwd')");
 			expect(outcome).toMatchObject({ status: "rows", rows: [[null]] });

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { Socket } from "node:net";
 import pg from "pg";
 import Cursor from "pg-cursor";
 import type { ExecutedStatement, RowSink, SandboxConnection, SqlEngine } from "../application/ports.ts";
@@ -29,6 +30,10 @@ const types = {
 export function createPostgresqlEngine(options: PostgresqlEngineOptions): SqlEngine<PostgresqlHandle> {
 	const connectionBase = { host: options.host, port: options.port };
 	const admin = new pg.Pool({ ...connectionBase, user: options.adminUser, password: options.adminPassword, database: "postgres", max: 4 });
+	// Un redémarrage du serveur coupe les connexions au repos : le pool les remplace, l'API ne doit pas tomber.
+	admin.on("error", () => {});
+	// Au-delà, la connexion est coupée : une valeur géante ne doit jamais s'accumuler dans l'API.
+	const statementByteLimit = options.limits.maxResultBytes * 2 + 1024 * 1024;
 	const identifier = (name: string) => pg.escapeIdentifier(name);
 
 	const withAdminOn = async <Result>(database: string, work: (client: pg.Client) => Promise<Result>) => {
@@ -95,13 +100,15 @@ export function createPostgresqlEngine(options: PostgresqlEngineOptions): SqlEng
 		},
 
 		async connect(handle) {
-			const client = new pg.Client({ ...connectionBase, user: handle.role, password: handle.password, database: handle.database, types });
+			const socket = new Socket();
+			const guard = createByteGuard(socket);
+			const client = new pg.Client({ ...connectionBase, user: handle.role, password: handle.password, database: handle.database, types, stream: () => socket });
+			// Une connexion coupée de force émet une erreur qui ne doit pas faire tomber l'API.
+			client.on("error", () => {});
 			await client.connect();
 			const { rows } = await client.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
 			const pid = (rows[0] as { pid: number }).pid;
-			// Une connexion coupée de force émet une erreur qui ne doit pas faire tomber l'API.
-			client.on("error", () => {});
-			return createConnection(client, pid, admin);
+			return createConnection({ client, socket, guard, pid, admin, statementByteLimit });
 		},
 
 		dropSandbox,
@@ -112,14 +119,37 @@ export function createPostgresqlEngine(options: PostgresqlEngineOptions): SqlEng
 	};
 }
 
-function createConnection(client: pg.Client, pid: number, admin: pg.Pool): SandboxConnection {
+type ByteGuard = { received: number; limit: number; exceeded: boolean };
+
+/** Compte les octets reçus du serveur et coupe le socket au-delà de la limite de la requête en cours. */
+function createByteGuard(socket: Socket): ByteGuard {
+	const guard: ByteGuard = { received: 0, limit: Number.POSITIVE_INFINITY, exceeded: false };
+	socket.on("data", (chunk: Buffer) => {
+		guard.received += chunk.length;
+		if (guard.received > guard.limit && !guard.exceeded) {
+			guard.exceeded = true;
+			socket.destroy();
+		}
+	});
+	return guard;
+}
+
+type ConnectionParts = { client: pg.Client; socket: Socket; guard: ByteGuard; pid: number; admin: pg.Pool; statementByteLimit: number };
+
+function createConnection({ client, socket, guard, pid, admin, statementByteLimit }: ConnectionParts): SandboxConnection {
 	return {
 		async execute(statement, sink) {
+			guard.received = 0;
+			guard.limit = statementByteLimit;
 			const cursor = client.query(new Cursor(statement, [], { rowMode: "array", types }));
 			try {
 				return await readAll(cursor, sink);
+			} catch (error) {
+				if (guard.exceeded) throw new Error("Le résultat est trop volumineux : la lecture a été interrompue.");
+				throw error;
 			} finally {
-				await cursor.close().catch(() => {});
+				guard.limit = Number.POSITIVE_INFINITY;
+				if (!socket.destroyed) await cursor.close().catch(() => {});
 			}
 		},
 		async cancel() {
@@ -129,7 +159,7 @@ function createConnection(client: pg.Client, pid: number, admin: pg.Pool): Sandb
 			admin.query("SELECT pg_terminate_backend($1)", [pid]).catch(() => {});
 		},
 		async close() {
-			await client.end();
+			if (!socket.destroyed) await client.end();
 		},
 	};
 }

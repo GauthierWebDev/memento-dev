@@ -27,6 +27,8 @@ const quoteIdentifier = (name: string) => `\`${name.replaceAll("`", "``")}\``;
 export function createMariadbEngine(options: MariadbEngineOptions): SqlEngine<MariadbHandle> {
 	const connectionBase = { host: options.host, port: options.port };
 	const admin = mariadb.createPool({ ...connectionBase, user: options.adminUser, password: options.adminPassword, connectionLimit: 4 });
+	// Un redémarrage du serveur coupe les connexions au repos : le pool les remplace, l'API ne doit pas tomber.
+	admin.on("error", () => {});
 	let seedScript = "";
 
 	const dropSandbox = async ({ database, user }: MariadbHandle) => {

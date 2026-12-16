@@ -30,6 +30,10 @@ services:
     tmpfs:
       - /var/lib/postgresql/data:size=512m,mode=0700,uid=70,gid=70
     shm_size: 128m
+    # Mémoire privée plafonnée par processus : une allocation géante (repeat('x', 300000000)) échoue
+    # en « out of memory » pour cette seule requête, au lieu de faire tuer le serveur par le noyau.
+    ulimits:
+      data: 268435456
     mem_limit: 768m
     cpus: 1
     pids_limit: 256
@@ -54,6 +58,8 @@ services:
       - --innodb-buffer-pool-size=64M
       - --max-heap-table-size=16M
       - --tmp-table-size=16M
+      # Une valeur plus grosse devient NULL : pas de ligne géante vers l'API.
+      - --max-allowed-packet=4M
     tmpfs:
       - /var/lib/mysql:size=512m,mode=0700,uid=999,gid=999
     mem_limit: 768m

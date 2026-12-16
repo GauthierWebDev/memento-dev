@@ -107,6 +107,29 @@ describe("moteur PostgreSQL", () => {
 			expect(Date.now() - startedAt).toBeLessThan(2000);
 		});
 
+		it("refuse une valeur géante sans faire tomber le serveur", async () => {
+			const [outcome] = await run(first, "SELECT repeat('x', 300000000)");
+			expect(outcome).toMatchObject({ status: "error", message: expect.stringMatching(/out of memory/) });
+			// Une autre session n'a pas été coupée : le serveur ne s'est pas réinitialisé.
+			const [other] = await run(second, "SELECT 1");
+			expect(other).toMatchObject({ status: "rows" });
+		});
+
+		it("coupe un résultat trop volumineux avant de le charger dans l'API", async () => {
+			const rssBefore = process.memoryUsage().rss;
+			const startedAt = Date.now();
+			const [outcome] = await run(first, "SELECT repeat('x', 40000000)");
+			expect(outcome).toMatchObject({ status: "error", message: expect.stringMatching(/trop volumineux/) });
+			expect(Date.now() - startedAt).toBeLessThan(3000);
+			expect(process.memoryUsage().rss - rssBefore).toBeLessThan(30 * 1024 * 1024);
+		});
+
+		it("garde le bac à sable utilisable après une ligne géante", async () => {
+			await run(first, "SELECT repeat('x', 300000000)");
+			const [outcome] = await run(first, "SELECT COUNT(*) FROM branch");
+			expect(outcome).toMatchObject({ status: "rows" });
+		});
+
 		it.each([
 			["lancer un programme", "COPY (SELECT 1) TO PROGRAM 'id'"],
 			["lire un fichier du serveur", "SELECT pg_read_file('/etc/passwd')"],
