@@ -11,7 +11,7 @@ export type Limits = {
 
 export const DEFAULT_LIMITS: Limits = {
 	maxScriptBytes: 20_000,
-	maxStatements: 50,
+	maxStatements: 30,
 	maxRows: 500,
 	maxResultBytes: 1_000_000,
 	statementTimeoutMs: 3_000,
