@@ -1,0 +1,72 @@
+# Sandbox SQL de Memento Dev : l'API et les deux moteurs.
+# Les moteurs ne sont joignables que par l'API (réseau interne, aucun port publié) ; leurs données
+# vivent en mémoire (tmpfs plafonné) : un redémarrage remet tout à zéro, et un script qui remplit le
+# disque ne déborde jamais sur l'hôte.
+name: memento-sandbox
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  postgresql:
+    <<: *hardening
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?à définir dans .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+      - postgres
+      - -c
+      - max_connections=150
+      - -c
+      - shared_buffers=64MB
+      # Réglage réservé au superutilisateur : un visiteur ne peut pas le lever.
+      - -c
+      - temp_file_limit=64MB
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m,mode=0700,uid=70,gid=70
+    shm_size: 128m
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 256
+    networks: [engines]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mariadb:
+    <<: *hardening
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ADMIN_PASSWORD:?à définir dans .env}
+    command:
+      - --local-infile=0
+      - --max-connections=150
+      - --skip-name-resolve
+      - --event-scheduler=OFF
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=64M
+      - --max-heap-table-size=16M
+      - --tmp-table-size=16M
+    tmpfs:
+      - /var/lib/mysql:size=512m,mode=0700,uid=999,gid=999
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 256
+    networks: [engines]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  # internal : aucun accès sortant depuis les moteurs.
+  engines:
+    internal: true
