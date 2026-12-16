@@ -162,6 +162,20 @@ describe("moteur PostgreSQL", () => {
 		});
 	});
 
+	it("se sait prêt après la préparation, et plus prêt quand le serveur a perdu la base modèle", async () => {
+		expect(await engine.isPrepared()).toBe(true);
+		const admin = new pg.Client({ host: TEST_ENGINES.postgresql.host, port: TEST_ENGINES.postgresql.port, user: TEST_ENGINES.postgresql.adminUser, password: TEST_ENGINES.postgresql.adminPassword, database: "postgres" });
+		await admin.connect();
+		try {
+			await admin.query("DROP DATABASE bank_template WITH (FORCE)");
+		} finally {
+			await admin.end();
+		}
+		expect(await engine.isPrepared()).toBe(false);
+		await engine.prepare();
+		expect(await engine.isPrepared()).toBe(true);
+	});
+
 	it("supprime au démarrage les bacs à sable laissés par une exécution précédente", async () => {
 		const leftover = await engine.createSandbox();
 		await engine.prepare();

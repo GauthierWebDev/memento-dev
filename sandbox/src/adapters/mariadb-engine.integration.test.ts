@@ -153,6 +153,19 @@ describe("moteur MariaDB", () => {
 		});
 	});
 
+	it("se sait prêt après la préparation, et plus prêt quand le serveur a perdu ses données", async () => {
+		expect(await engine.isPrepared()).toBe(true);
+		const admin = await mariadb.createConnection({ host: TEST_ENGINES.mariadb.host, port: TEST_ENGINES.mariadb.port, user: TEST_ENGINES.mariadb.adminUser, password: TEST_ENGINES.mariadb.adminPassword });
+		try {
+			await admin.query("DROP DATABASE sandbox_prepared");
+		} finally {
+			await admin.end();
+		}
+		expect(await engine.isPrepared()).toBe(false);
+		await engine.prepare();
+		expect(await engine.isPrepared()).toBe(true);
+	});
+
 	it("supprime au démarrage les bacs à sable laissés par une exécution précédente", async () => {
 		const leftover = await engine.createSandbox();
 		await engine.prepare();

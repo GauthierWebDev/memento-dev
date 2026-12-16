@@ -56,6 +56,27 @@ else
 	echo "ok    système de fichiers de l'API en lecture seule"
 fi
 
+# Un moteur qui s'arrête est relancé par Docker avec un tmpfs vide : l'API doit s'en remettre seule.
+session_run() {
+	curl -s -X POST "$URL/api/run" -H "content-type: application/json" -H "x-real-ip: $1" -H "x-sandbox-session: $2" -d "{\"dialect\":\"$3\",\"script\":\"$4\"}"
+}
+session="$(run 10.0.0.4 postgresql 'SELECT 1' | sed -E 's/.*"sessionId":"([^"]+)".*/\1/')"
+session_run 10.0.0.4 "$session" mariadb 'SELECT 1' >/dev/null
+"${COMPOSE[@]}" exec -T postgresql sh -c 'kill -INT 1'
+"${COMPOSE[@]}" exec -T mariadb sh -c 'kill 1'
+recovered=""
+for attempt in $(seq 1 60); do
+	sleep 3
+	if [[ "$(run "10.1.0.$attempt" postgresql 'SELECT COUNT(*) FROM branch')" == *'"rows":[["5"]]'* &&
+		"$(run "10.2.0.$attempt" mariadb 'SELECT COUNT(*) FROM customer')" == *'"rows":[["24"]]'* ]]; then
+		recovered="oui"
+		break
+	fi
+done
+check "reprise après l'arrêt des moteurs" "oui" "$recovered"
+check "ancienne session après la reprise (PostgreSQL)" '"rows":[["5"]]' "$(session_run 10.0.0.5 "$session" postgresql 'SELECT COUNT(*) FROM branch')"
+check "ancienne session après la reprise (MariaDB)" '"rows":[["24"]]' "$(session_run 10.0.0.5 "$session" mariadb 'SELECT COUNT(*) FROM customer')"
+
 if ((failures > 0)); then
 	echo "$failures vérification(s) en échec"
 	exit 1

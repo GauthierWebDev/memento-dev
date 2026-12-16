@@ -26,7 +26,8 @@ services:
     # Joignable seulement par le nginx de l'hôte (les ports publiés par Docker contournent ufw).
     ports: ["127.0.0.1:${SANDBOX_PORT:-3100}:3100"]
     depends_on:
-      # restart : si un moteur redémarre (données en mémoire perdues), l'API redémarre et recrée tout.
+      # restart : un moteur recréé par Compose relance l'API. Un moteur relancé par Docker seul (plantage)
+      # est repéré par l'API, qui s'arrête pour repartir de zéro (src/main.ts).
       postgresql: { condition: service_healthy, restart: true }
       mariadb: { condition: service_healthy, restart: true }
     read_only: true

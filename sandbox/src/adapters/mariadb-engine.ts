@@ -9,6 +9,8 @@ export type MariadbHandle = { database: string; user: string; password: string }
 export type MariadbEngineOptions = { host: string; port: number; adminUser: string; adminPassword: string; limits: Limits };
 
 const SANDBOX_PREFIX = "sbx_";
+// Base vide créée à la préparation : si elle manque, le serveur a redémarré sur un stockage vierge.
+const PREPARED_MARKER = "sandbox_prepared";
 const SEEDS = ["schema.mariadb.sql", "data.sql"];
 // Droits limités à la base de la session : ni FILE, ni PROCESS, ni GRANT, ni accès aux autres bases.
 const SANDBOX_PRIVILEGES = [
@@ -46,6 +48,12 @@ export function createMariadbEngine(options: MariadbEngineOptions): SqlEngine<Ma
 			for (const { name } of databases) await admin.query(`DROP DATABASE IF EXISTS ${quoteIdentifier(name)}`);
 			const users: { name: string }[] = await admin.query("SELECT User AS name FROM mysql.user WHERE User LIKE ?", [`${SANDBOX_PREFIX}%`]);
 			for (const { name } of users) await admin.query("DROP USER IF EXISTS ?@'%'", [name]);
+			await admin.query(`CREATE DATABASE IF NOT EXISTS ${PREPARED_MARKER}`);
+		},
+
+		async isPrepared() {
+			const markers: unknown[] = await admin.query("SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?", [PREPARED_MARKER]);
+			return markers.length === 1;
 		},
 
 		async createSandbox() {

@@ -17,6 +17,9 @@ function fakeEngine(dialect: Dialect): FakeEngine {
 		failCreation: false,
 		closed: false,
 		async prepare() {},
+		async isPrepared() {
+			return true;
+		},
 		async createSandbox() {
 			if (engine.failCreation) throw new Error("connect ECONNREFUSED");
 			const handle = `${dialect}-${++counter}`;

@@ -24,6 +24,8 @@ export type SqlEngine<Handle> = {
 	readonly dialect: Dialect;
 	/** Au démarrage : supprime les restes d'une exécution précédente et prépare la base modèle. */
 	prepare(): Promise<void>;
+	/** Faux si le serveur a redémarré depuis la préparation : ses données en mémoire, bacs à sable compris, sont perdues. */
+	isPrepared(): Promise<boolean>;
 	createSandbox(): Promise<Handle>;
 	connect(handle: Handle): Promise<SandboxConnection>;
 	dropSandbox(handle: Handle): Promise<void>;

@@ -12,6 +12,7 @@ import { createRateLimiter } from "./domain/rate-limiter.ts";
 import { createSessionRegistry } from "./domain/session-registry.ts";
 
 const MAINTENANCE_INTERVAL_MS = 60_000;
+const ENGINE_CHECK_INTERVAL_MS = 5_000;
 
 const config = readConfig(process.env);
 const limits = DEFAULT_LIMITS;
@@ -66,10 +67,25 @@ const maintenance = setInterval(() => {
 	service.reapExpired().catch((error) => console.error(error));
 }, MAINTENANCE_INTERVAL_MS);
 
+// Un moteur relancé par Docker repart d'un tmpfs vide : modèle, bases et comptes des sessions ont disparu.
+// L'API s'arrête alors en erreur ; Docker la relance, elle se prépare de nouveau et repart sans sessions.
+let engineCheck: NodeJS.Timeout;
+async function checkEngines() {
+	for (const engine of Object.values(engines)) {
+		// Un moteur injoignable (en plein redémarrage) ne tranche rien : on attend qu'il réponde.
+		if (await engine.isPrepared().catch(() => true)) continue;
+		console.error(`${engine.dialect} a redémarré sans ses données : l'API redémarre pour tout recréer.`);
+		process.exit(1);
+	}
+	engineCheck = setTimeout(checkEngines, ENGINE_CHECK_INTERVAL_MS);
+}
+engineCheck = setTimeout(checkEngines, ENGINE_CHECK_INTERVAL_MS);
+
 server.listen(config.port, () => console.log(`Sandbox SQL à l'écoute sur le port ${config.port}`));
 
 async function shutdown() {
 	clearInterval(maintenance);
+	clearTimeout(engineCheck);
 	server.close();
 	await service.shutdown();
 	process.exit(0);

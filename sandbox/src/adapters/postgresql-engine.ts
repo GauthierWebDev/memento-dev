@@ -71,6 +71,11 @@ export function createPostgresqlEngine(options: PostgresqlEngineOptions): SqlEng
 			}
 		},
 
+		async isPrepared() {
+			const template = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEMPLATE_DATABASE]);
+			return template.rowCount === 1;
+		},
+
 		async createSandbox() {
 			const name = `${SANDBOX_PREFIX}${randomBytes(12).toString("hex")}`;
 			const handle: PostgresqlHandle = { database: name, role: name, password: randomBytes(24).toString("hex") };
