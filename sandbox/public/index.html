@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sandbox SQL · Memento Dev</title>
+		<meta name="description" content="Teste tes requêtes SQL sur PostgreSQL ou MariaDB, directement dans ton navigateur, avec la base de la banque de Memento Dev." />
+		<meta name="robots" content="noindex" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="/style.css" />
+		<script src="/app.js" defer></script>
+	</head>
+	<body>
+		<header class="header">
+			<a class="brand" href="https://memento-dev.fr">Memento Dev</a>
+			<h1>Sandbox SQL</h1>
+		</header>
+
+		<main class="layout">
+			<section class="workspace" aria-labelledby="editor-title">
+				<h2 id="editor-title" class="visually-hidden">Éditeur</h2>
+				<form id="sandbox-form" class="editor">
+					<fieldset class="dialects">
+						<legend>Moteur</legend>
+						<label><input type="radio" name="dialect" value="postgresql" checked /> PostgreSQL</label>
+						<label><input type="radio" name="dialect" value="mariadb" /> MariaDB</label>
+					</fieldset>
+
+					<label for="script">Ta requête</label>
+					<textarea id="script" name="script" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">SELECT * FROM branch;</textarea>
+					<p id="script-hint" class="hint">
+						<kbd>Ctrl</kbd> + <kbd>Entrée</kbd> (ou <kbd>⌘</kbd> + <kbd>Entrée</kbd>) pour exécuter. Sépare plusieurs requêtes par des
+						<code>;</code> : elles s'exécutent dans l'ordre, et le script s'arrête à la première erreur.
+					</p>
+
+					<div class="actions">
+						<button type="submit" class="primary">Exécuter</button>
+						<button type="button" id="reset">Réinitialiser la base</button>
+					</div>
+				</form>
+
+				<p id="status" class="status" role="status" aria-live="polite"></p>
+				<div id="results" class="results"></div>
+			</section>
+
+			<aside class="schema" aria-labelledby="schema-title">
+				<h2 id="schema-title">La banque</h2>
+				<p class="hint">La base de la série Merise, avec des données fictives. Elle t'appartient : modifie-la, casse-la, puis réinitialise-la.</p>
+				<dl>
+					<dt><code>branch</code></dt>
+					<dd>id_branch, name, address</dd>
+					<dt><code>customer</code></dt>
+					<dd>id_customer, lastname, firstname, email, password, branch_id → branch, sponsor_id → customer</dd>
+					<dt><code>account</code></dt>
+					<dd>id_account, number, balance, opening_date</dd>
+					<dt><code>current_account</code></dt>
+					<dd>id_account → account, overdraft_limit</dd>
+					<dt><code>savings_account</code></dt>
+					<dd>id_account → account, interest_rate</dd>
+					<dt><code>customer_holds_account</code></dt>
+					<dd>customer_id → customer, account_id → account</dd>
+				</dl>
+				<p class="hint">Ta base est supprimée après 20 minutes d'inactivité. Une requête est interrompue au bout de 3 secondes, et seules les 500 premières lignes s'affichent.</p>
+			</aside>
+		</main>
+	</body>
+</html>

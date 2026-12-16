@@ -1,0 +1,10 @@
+#!/bin/sh
+# Commande forcée de la clé de déploiement de la sandbox (lancée par sudo, sans argument ni entrée).
+# Elle ne fait que récupérer la dernière image de l'API et redémarrer la pile : une clé volée ne
+# permettrait rien d'autre.
+set -eu
+cd /opt/memento-sandbox
+docker compose pull --quiet api
+docker compose up -d --no-build --wait --wait-timeout 180
+docker image prune -f >/dev/null
+echo "Sandbox SQL à jour."

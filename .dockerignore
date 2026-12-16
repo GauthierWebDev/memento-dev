@@ -1,0 +1,9 @@
+# Seule l'image de la sandbox se construit depuis la racine : on n'envoie que ce qu'elle utilise.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!sandbox
+sandbox/node_modules
+sandbox/test-results
+sandbox/playwright-report

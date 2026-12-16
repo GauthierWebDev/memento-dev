@@ -1,0 +1,10 @@
+# Tests d'intégration uniquement : publie les moteurs sur la boucle locale pour que vitest les atteigne.
+name: memento-sandbox-test
+
+services:
+  postgresql:
+    networks: [engines, default]
+    ports: ["127.0.0.1:55432:5432"]
+  mariadb:
+    networks: [engines, default]
+    ports: ["127.0.0.1:53306:3306"]
