@@ -69,7 +69,8 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_USER: ${{ secrets.VPS_USER }}
         # --delay-updates : les fichiers changent en fin de transfert, pas au fil de l'eau.
+        # « ./ » : la clé est bridée par rrsync dans /var/www/memento-dev, un chemin absolu y est refusé.
         run: >
           rsync -rlz --checksum --delete-delay --delay-updates
           -e "ssh -i $HOME/.ssh/deploy_key -p $VPS_PORT -o StrictHostKeyChecking=yes"
-          dist/ "$VPS_USER@$VPS_HOST:/var/www/memento-dev/"
+          dist/ "$VPS_USER@$VPS_HOST:./"

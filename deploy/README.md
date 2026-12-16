@@ -6,6 +6,10 @@ Nginx tourne directement sur l'hôte, avec des certificats certbot, et sert `/va
 À chaque push sur `main`, la CI GitHub lance `pnpm verify`, puis le job `deploy` envoie ce même
 `dist/` sur le VPS par rsync (utilisateur `deploy`, clé SSH dédiée). Pas de Docker, pas de Node sur le VPS.
 
+La clé de `deploy` est bridée par `rrsync` dans `authorized_keys` : elle ne peut que synchroniser
+`/var/www/memento-dev`. Pas de shell, pas de sortie du dossier, pas de tunnel, et `deploy` n'a pas `sudo`.
+Si la clé fuitait, le pire possible serait de remplacer le contenu du site.
+
 ## Secrets GitHub (environnement `production`)
 
 | Secret            | Contenu                                                               |
@@ -35,30 +39,51 @@ sudo cp -L /etc/nginx/sites-enabled/memento-dev.fr ~/memento-dev.fr.v2.bak
 
 La copie va dans le dossier personnel : une sauvegarde laissée dans `sites-enabled/` serait chargée par nginx.
 
-### 2. Créer l'utilisateur de déploiement (sur le VPS)
+### 2. Créer la clé (sur ta machine)
 
 ```sh
+ssh-keygen -t ed25519 -N "" -C memento-dev-deploy -f ~/.ssh/memento-deploy
+cat ~/.ssh/memento-deploy.pub   # à copier pour l'étape 3
+```
+
+### 3. Créer l'utilisateur de déploiement (sur le VPS)
+
+```sh
+sudo apt install rsync python3   # rrsync (fourni par rsync) est un script Python
+command -v rrsync                # doit afficher /usr/bin/rrsync
+
+# Sans mot de passe : connexion par clé uniquement.
 sudo adduser --disabled-password --gecos "" deploy
 sudo mkdir -p /var/www/memento-dev
 sudo chown deploy:deploy /var/www/memento-dev
-sudo apt install rsync   # si absent
+
+# La clé ne peut lancer que rrsync, enfermé dans /var/www/memento-dev ;
+# « restrict » coupe aussi le terminal et les redirections de ports.
+PUBKEY='ssh-ed25519 AAAA… memento-dev-deploy'   # contenu de memento-deploy.pub
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+echo "command=\"rrsync /var/www/memento-dev\",restrict $PUBKEY" | sudo tee /home/deploy/.ssh/authorized_keys >/dev/null
+sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys
+sudo chmod 600 /home/deploy/.ssh/authorized_keys
 ```
 
 Si `/etc/ssh/sshd_config` contient `AllowUsers` ou `AllowGroups`, y ajouter `deploy`
 puis `sudo systemctl reload ssh`.
 
-### 3. Créer la clé et les secrets (sur ta machine)
+Test depuis ta machine :
 
 ```sh
-ssh-keygen -t ed25519 -N "" -C memento-dev-deploy -f ~/.ssh/memento-deploy
-# Installer la clé publique pour deploy (depuis ton compte admin habituel) :
-cat ~/.ssh/memento-deploy.pub | ssh -p <PORT> <ADMIN>@<VPS> \
-  'sudo install -d -m 700 -o deploy -g deploy ~deploy/.ssh && sudo tee -a ~deploy/.ssh/authorized_keys >/dev/null && sudo chown deploy:deploy ~deploy/.ssh/authorized_keys && sudo chmod 600 ~deploy/.ssh/authorized_keys'
-ssh -i ~/.ssh/memento-deploy -p <PORT> deploy@<VPS> true   # doit passer sans mot de passe
+rsync -e "ssh -i ~/.ssh/memento-deploy -p <PORT>" deploy@<VPS>:./   # liste le dossier (vide) : OK
+ssh -i ~/.ssh/memento-deploy -p <PORT> deploy@<VPS> id               # doit être refusé par rrsync
 ```
 
+Avec `rrsync`, le chemin côté VPS est relatif au dossier autorisé : toujours `deploy@<VPS>:./`,
+un chemin absolu est refusé.
+
+### 4. Enregistrer les secrets GitHub (sur ta machine)
+
 Empreinte du serveur : `ssh-keyscan -p <PORT> <VPS>`, à comparer avec
-`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` lancé sur le VPS. Puis :
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` lancé sur le VPS (même `SHA256:…` que
+`ssh-keyscan -p <PORT> <VPS> | ssh-keygen -lf -`). Puis :
 
 ```sh
 gh secret set VPS_SSH_KEY --env production < ~/.ssh/memento-deploy
@@ -68,13 +93,13 @@ gh secret set VPS_PORT --env production --body "<PORT>"
 gh secret set VPS_USER --env production --body "deploy"
 ```
 
-### 4. Premier envoi de `dist/`
+### 5. Premier envoi de `dist/`
 
 Dans GitHub, onglet Actions → CI → *Run workflow* sur `main` (ou `gh workflow run CI --ref main`).
 Le site reste servi par le conteneur pendant ce temps : rien ne change pour les visiteurs.
 Vérifier sur le VPS : `ls /var/www/memento-dev` doit lister `index.html`, `_astro/`, `pagefind/`…
 
-### 5. Installer les règles et basculer nginx (sur le VPS)
+### 6. Installer les règles et basculer nginx (sur le VPS)
 
 Copier `deploy/nginx/memento-dev.rules.conf` dans `/etc/nginx/sites-available/`
 (par `scp`, ou `curl -o` depuis le dépôt GitHub).
@@ -111,7 +136,7 @@ HSTS est sans `includeSubDomains` : les autres sous-domaines ne sont pas servis 
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-### 6. Vérifier (depuis ta machine)
+### 7. Vérifier (depuis ta machine)
 
 ```sh
 curl -sI https://memento-dev.fr | head -1                      # 200
@@ -131,7 +156,7 @@ sudo cp ~/memento-dev.fr.v2.bak <SITE>
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-### 7. Ranger la v2 (quelques jours plus tard)
+### 8. Ranger la v2 (quelques jours plus tard)
 
 ```sh
 cd <ancien dossier du clone> && docker compose -f compose.prod.yml down --rmi local
@@ -160,14 +185,14 @@ Pas pour la migration ci-dessus : ce fichier ne contient que le bloc HTTP, et ce
    add_header Strict-Transport-Security "max-age=31536000" always;
    ```
    puis `sudo nginx -t && sudo systemctl reload nginx`.
-4. Suivre les étapes 2 à 4 de la migration (utilisateur `deploy`, clé, secrets, premier envoi).
+4. Suivre les étapes 2 à 5 de la migration (clé, utilisateur `deploy`, secrets, premier envoi).
 
 ## Mise en ligne manuelle (dépannage)
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-rsync -rlz --checksum --delete-delay --delay-updates -e "ssh -i ~/.ssh/memento-deploy -p <PORT>" dist/ deploy@<VPS>:/var/www/memento-dev/
+rsync -rlz --checksum --delete-delay --delay-updates -e "ssh -i ~/.ssh/memento-deploy -p <PORT>" dist/ deploy@<VPS>:./
 ```
 
 Le build doit disposer de tout l'historique git (`git clone` complet, ou `fetch-depth: 0` en CI) :
