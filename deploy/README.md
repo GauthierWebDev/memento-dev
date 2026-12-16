@@ -189,65 +189,43 @@ La sandbox (`sandbox/`) tourne à côté du site : une API Node et deux moteurs,
 dans Docker Compose. Les moteurs n'ont ni port publié ni accès sortant ; leurs données vivent en mémoire.
 L'API n'écoute que sur `127.0.0.1:3100`, derrière le nginx de l'hôte.
 
-À chaque push sur `main` qui touche `sandbox/`, la CI publie l'image `ghcr.io/gauthierwebdev/memento-sandbox`
-puis déclenche la mise à jour par une clé SSH qui ne peut faire que ça (`memento-sandbox-deploy`).
-Tant que le secret `SANDBOX_SSH_KEY` n'existe pas, la CI publie l'image et s'arrête là.
+Tout passe par la CI. À chaque push sur `main` qui touche `sandbox/`, elle publie l'image
+`ghcr.io/gauthierwebdev/memento-sandbox` (publique), puis envoie au VPS le commit déployé. La commande
+forcée de sa clé (`memento-sandbox-deploy`) récupère `sandbox/compose.yaml` à ce commit, crée les mots
+de passe des moteurs au premier passage (`/opt/memento-sandbox/.env`), télécharge l'image et relance la pile.
+Une clé volée ne permet que de redéployer un commit déjà publié du dépôt.
 
-### 1. Prérequis (sur le VPS)
+À la main, une seule fois : donner cet accès à la CI (étape 2), puis nginx et certificat (étape 3).
+La CI n'a pas les droits root, et c'est voulu.
 
-```sh
-free -h && nproc && df -h /   # la pile peut monter à ~1,8 Go (768 Mo par moteur, 256 Mo pour l'API)
-docker compose version        # 2.20 ou plus (redémarrage de l'API quand un moteur redémarre)
-```
+### 1. Prérequis
 
-### 2. DNS et image
+- VPS : environ 1,8 Go de mémoire au pire pour la pile, Docker Compose 2.20 ou plus.
+- DNS : `A` (et `AAAA`) `sandbox` vers le VPS.
 
-- Chez l'hébergeur DNS : un enregistrement `A` `sandbox` → `179.237.98.241` (et `AAAA` si le VPS a une IPv6).
-  Vérifier avec `dig +short sandbox.memento-dev.fr`.
-- Après le premier passage de la CI sur `main` : GitHub → *Packages* → `memento-sandbox` → *Package settings*
-  → *Change visibility* → **Public**. Le VPS la récupère alors sans identifiant.
-
-### 3. Installer la pile (sur le VPS)
-
-Depuis ta machine, à la racine du dépôt :
-
-```sh
-scp -P 614 sandbox/compose.yaml deploy/sandbox/memento-sandbox-deploy Perso:/tmp/
-```
-
-Puis sur le VPS :
-
-```sh
-sudo install -d -m 750 /opt/memento-sandbox
-sudo install -m 644 /tmp/compose.yaml /opt/memento-sandbox/compose.yaml
-sudo install -m 755 -o root -g root /tmp/memento-sandbox-deploy /usr/local/sbin/memento-sandbox-deploy
-rm /tmp/compose.yaml /tmp/memento-sandbox-deploy
-
-# Mots de passe d'administration des moteurs, générés une fois, lisibles par root seulement.
-sudo sh -c 'umask 077; printf "POSTGRES_ADMIN_PASSWORD=%s\nMARIADB_ADMIN_PASSWORD=%s\n" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > /opt/memento-sandbox/.env'
-
-sudo /usr/local/sbin/memento-sandbox-deploy   # « Sandbox SQL à jour. »
-curl -s http://127.0.0.1:3100/api/health       # {"ok":true}
-```
-
-### 4. Clé de déploiement de la sandbox
+### 2. Donner l'accès à la CI (une fois)
 
 Sur ta machine :
 
 ```sh
 ssh-keygen -t ed25519 -N "" -C memento-sandbox-deploy -f ~/.ssh/memento-sandbox-deploy
-cat ~/.ssh/memento-sandbox-deploy.pub   # à copier pour l'étape suivante
+cat ~/.ssh/memento-sandbox-deploy.pub   # à coller dans PUBKEY ci-dessous
 ```
 
-Sur le VPS :
+Sur le VPS, un seul bloc :
 
 ```sh
-sudo adduser --disabled-password --gecos "" sandbox-deploy
+PUBKEY='ssh-ed25519 AAAA… memento-sandbox-deploy'
+
+# Le script de déploiement, posé par root : la CI peut le lancer, pas le modifier.
+sudo curl -fsSL https://raw.githubusercontent.com/GauthierWebDev/memento-dev/main/deploy/sandbox/memento-sandbox-deploy -o /usr/local/sbin/memento-sandbox-deploy
+sudo chown root:root /usr/local/sbin/memento-sandbox-deploy && sudo chmod 755 /usr/local/sbin/memento-sandbox-deploy
+
+id sandbox-deploy >/dev/null 2>&1 || sudo adduser --disabled-password --gecos "" sandbox-deploy
 # Le "" final interdit tout argument : seule la commande exacte est autorisée.
 echo 'sandbox-deploy ALL=(root) NOPASSWD: /usr/local/sbin/memento-sandbox-deploy ""' | sudo tee /etc/sudoers.d/memento-sandbox >/dev/null
 sudo chmod 440 /etc/sudoers.d/memento-sandbox && sudo visudo -c
 
-PUBKEY='ssh-ed25519 AAAA… memento-sandbox-deploy'   # contenu de memento-sandbox-deploy.pub
 sudo install -d -m 700 -o sandbox-deploy -g sandbox-deploy /home/sandbox-deploy/.ssh
 echo "command=\"sudo -n /usr/local/sbin/memento-sandbox-deploy\",restrict $PUBKEY" | sudo tee /home/sandbox-deploy/.ssh/authorized_keys >/dev/null
 sudo chown sandbox-deploy:sandbox-deploy /home/sandbox-deploy/.ssh/authorized_keys
@@ -255,18 +233,21 @@ sudo chmod 600 /home/sandbox-deploy/.ssh/authorized_keys
 ```
 
 Si `/etc/ssh/sshd_config` contient `AllowUsers` ou `AllowGroups`, y ajouter `sandbox-deploy`.
-Test depuis ta machine, puis secret GitHub :
+
+Sur ta machine, le secret puis un premier déploiement :
 
 ```sh
-ssh -i ~/.ssh/memento-sandbox-deploy -p 614 sandbox-deploy@179.237.98.241   # « Sandbox SQL à jour. »
 gh secret set SANDBOX_SSH_KEY --env production < ~/.ssh/memento-sandbox-deploy
+gh workflow run ci.yml --ref main
 ```
 
-### 5. nginx et certificat (sur le VPS)
+Le job `deploy-sandbox` doit finir par « Sandbox SQL à jour (…) » ; sur le VPS,
+`curl -s http://127.0.0.1:3100/api/health` répond `{"ok":true}`.
+
+### 3. nginx et certificat (sur le VPS, une fois)
 
 ```sh
-# Depuis ta machine : scp -P 614 deploy/nginx/sandbox.memento-dev.fr.conf Perso:/tmp/
-sudo install -m 644 /tmp/sandbox.memento-dev.fr.conf /etc/nginx/sites-available/
+sudo curl -fsSL https://raw.githubusercontent.com/GauthierWebDev/memento-dev/main/deploy/nginx/sandbox.memento-dev.fr.conf -o /etc/nginx/sites-available/sandbox.memento-dev.fr.conf
 sudo ln -s /etc/nginx/sites-available/sandbox.memento-dev.fr.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d sandbox.memento-dev.fr --redirect
@@ -324,7 +305,7 @@ server {
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-### 6. Vérifier (depuis ta machine)
+### 4. Vérifier (depuis ta machine)
 
 ```sh
 curl -s https://sandbox.memento-dev.fr/api/health          # {"ok":true}
@@ -335,7 +316,8 @@ curl -s -X POST https://sandbox.memento-dev.fr/api/run -H 'content-type: applica
 
 ### Entretien
 
-- `sandbox/compose.yaml` modifié : le recopier dans `/opt/memento-sandbox/` (étape 3), puis `sudo /usr/local/sbin/memento-sandbox-deploy`.
+- Une modification de `sandbox/` (code ou `compose.yaml`) arrive sur `main` : la CI redéploie seule.
+- Une modification de `deploy/sandbox/memento-sandbox-deploy` : relancer les deux lignes `curl`/`chown` de l'étape 2.
 - Redémarrer la pile remet toutes les bases à zéro (données en mémoire) : c'est voulu.
 - Logs : `cd /opt/memento-sandbox && sudo docker compose logs --tail 100 api`.
 
