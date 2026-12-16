@@ -14,11 +14,12 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:sandbox": "pnpm --filter memento-sandbox check && pnpm --filter memento-sandbox test && pnpm --filter memento-sandbox test:integration",
     "test:e2e": "playwright test",
     "test:dev": "bash scripts/test-dev.sh",
     "test:nginx": "bash scripts/test-nginx.sh",
     "test:lighthouse": "bash scripts/lighthouse.sh",
-    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:e2e && pnpm test:dev && pnpm test:nginx && pnpm test:lighthouse",
+    "verify": "pnpm check && pnpm test && pnpm test:sandbox && pnpm build && pnpm test:e2e && pnpm test:dev && pnpm test:nginx && pnpm test:lighthouse",
     "diagrams": "node scripts/diagrams/render.ts"
   },
   "dependencies": {
