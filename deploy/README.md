@@ -118,8 +118,14 @@ server {
     # échouer nginx -t (« directive is duplicate »). On garde seulement l'en-tête Vary.
     gzip_vary on;
 
-    add_header Strict-Transport-Security "max-age=31536000" always;
+    http2 on;
 
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    # Annonce HTTP/3 au navigateur, qui l'utilisera dès la requête suivante.
+    add_header Alt-Svc 'h3=":443"; ma=86400' always;
+
+    listen 443 quic reuseport;
+    listen [::]:443 quic reuseport;
     listen [::]:443 ssl; # managed by Certbot
     listen 443 ssl; # managed by Certbot
     ssl_certificate /etc/letsencrypt/live/memento-dev.fr/fullchain.pem; # managed by Certbot
@@ -132,7 +138,13 @@ server {
 Supprimés : les `gzip*` restants, les `proxy_set_header`, `client_max_body_size` et le `location /` du proxy.
 HSTS est sans `includeSubDomains` : les autres sous-domaines ne sont pas servis par ce VPS.
 
+HTTP/2 et HTTP/3 demandent nginx ≥ 1.25.1 compilé avec `http_v3_module`
+(`sudo nginx -V 2>&1 | grep -oE "http_v[23]_module"` ; Debian 13 : 1.26.3, les deux modules).
+`reuseport` ne peut apparaître qu'une fois par adresse et port sur tout le serveur.
+HTTP/3 passe en UDP : ouvrir le port, aussi dans le pare-feu réseau OVH s'il est activé.
+
 ```sh
+sudo ufw allow 443/udp comment 'HTTP/3'
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -144,8 +156,13 @@ curl -sI https://memento-dev.fr/docs/react/hooks/ | grep -i location   # /docs/r
 curl -sI https://memento-dev.fr/page-inexistante | head -1     # 404
 curl -sI https://www.memento-dev.fr | grep -i location         # https://memento-dev.fr (inchangé)
 curl -sI https://memento-dev.fr | grep -i strict               # HSTS présent
+curl -sI --http2 https://memento-dev.fr -o /dev/null -w "%{http_version}\n"   # 2
+curl -sI https://memento-dev.fr | grep -i alt-svc              # h3=":443"
 curl -sI http://memento-dev.fr | grep -i location              # https://memento-dev.fr/
 ```
+
+HTTP/3 : DevTools → Réseau → colonne « Protocole », recharger deux fois : `h3`
+(le premier chargement passe en `h2`, `Alt-Svc` fait basculer les suivants).
 
 Puis un tour dans le navigateur : recherche (Ctrl K), thème, favoris, bannière de consentement.
 
@@ -179,12 +196,11 @@ Pas pour la migration ci-dessus : ce fichier ne contient que le bloc HTTP, et ce
    ```sh
    sudo certbot --nginx -d memento-dev.fr -d www.memento-dev.fr --redirect
    ```
-3. Dans le bloc `listen 443` créé par certbot, ajouter une origine unique (www vers le domaine nu) et HSTS :
+3. Dans le bloc `listen 443` créé par certbot, ajouter une origine unique (www vers le domaine nu) :
    ```nginx
    if ($host = www.memento-dev.fr) { return 301 https://memento-dev.fr$request_uri; }
-   add_header Strict-Transport-Security "max-age=31536000" always;
    ```
-   puis `sudo nginx -t && sudo systemctl reload nginx`.
+   ainsi que HSTS, HTTP/2 et HTTP/3 comme à l'étape 6 de la migration, puis `sudo nginx -t && sudo systemctl reload nginx`.
 4. Suivre les étapes 2 à 5 de la migration (clé, utilisateur `deploy`, secrets, premier envoi).
 
 ## Mise en ligne manuelle (dépannage)
