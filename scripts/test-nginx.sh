@@ -49,14 +49,15 @@ expect /docs/inexistante 404
 expect /rss.xml 200
 expect /pagefind/pagefind.js 200
 
-if ! curl -sI "http://localhost:$PORT/docs/inexistante" | grep -qi "x-content-type-options: nosniff"; then
+# Réponse lue en entier avant grep -q : avec pipefail, curl coupé par grep ferait échouer le test au hasard.
+if ! grep -qi "x-content-type-options: nosniff" <<<"$(curl -sI "http://localhost:$PORT/docs/inexistante")"; then
 	echo "ÉCHEC en-têtes de sécurité absents de la 404"; failures=$((failures + 1))
 fi
-if ! curl -s "http://localhost:$PORT/docs/inexistante" | grep -q "Page introuvable"; then
+if ! grep -q "Page introuvable" <<<"$(curl -s "http://localhost:$PORT/docs/inexistante")"; then
 	echo "ÉCHEC la 404 ne sert pas 404.html"; failures=$((failures + 1))
 fi
 asset="$(cd "$ROOT/dist" && ls _astro/*.css | head -1)"
-if ! curl -sI "http://localhost:$PORT/$asset" | grep -qi "cache-control:.*immutable"; then
+if ! grep -qi "cache-control:.*immutable" <<<"$(curl -sI "http://localhost:$PORT/$asset")"; then
 	echo "ÉCHEC cache immuable absent sur /$asset"; failures=$((failures + 1))
 fi
 
