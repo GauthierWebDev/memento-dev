@@ -144,5 +144,6 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/sandbox_key
           chmod 600 ~/.ssh/sandbox_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # La clé est bridée par une commande forcée (pull puis redémarrage de l'API) : on n'envoie rien.
-          ssh -i ~/.ssh/sandbox_key -p "$VPS_PORT" -o StrictHostKeyChecking=yes "sandbox-deploy@$VPS_HOST"
+          # La clé est bridée par une commande forcée : elle ne reçoit que le commit à déployer,
+          # dont elle récupère compose.yaml avant de télécharger l'image et de relancer la pile.
+          printf '%s\n' "$GITHUB_SHA" | ssh -i ~/.ssh/sandbox_key -p "$VPS_PORT" -o StrictHostKeyChecking=yes "sandbox-deploy@$VPS_HOST"

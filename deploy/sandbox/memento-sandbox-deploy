@@ -1,10 +1,29 @@
 #!/bin/sh
-# Commande forcée de la clé de déploiement de la sandbox (lancée par sudo, sans argument ni entrée).
-# Elle ne fait que récupérer la dernière image de l'API et redémarrer la pile : une clé volée ne
-# permettrait rien d'autre.
+# Commande forcée de la clé de déploiement de la sandbox, lancée par sudo sans argument.
+# La CI envoie sur l'entrée standard le commit de main à déployer : le script récupère compose.yaml
+# à ce commit sur GitHub, crée les mots de passe des moteurs au premier passage, télécharge l'image
+# et relance la pile. Une clé volée ne permet que de redéployer un commit déjà publié du dépôt.
 set -eu
-cd /opt/memento-sandbox
-docker compose pull --quiet api
+
+REPOSITORY="GauthierWebDev/memento-dev"
+DIRECTORY="/opt/memento-sandbox"
+
+read -r revision || true
+if ! printf '%s' "$revision" | grep -Eqx '[0-9a-f]{40}'; then
+	echo "Commit attendu sur l'entrée standard (40 caractères hexadécimaux)." >&2
+	exit 2
+fi
+
+install -d -m 750 "$DIRECTORY"
+cd "$DIRECTORY"
+curl -fsSL "https://raw.githubusercontent.com/$REPOSITORY/$revision/sandbox/compose.yaml" -o compose.yaml.next
+mv compose.yaml.next compose.yaml
+
+if [ ! -f .env ]; then
+	(umask 077 && printf 'POSTGRES_ADMIN_PASSWORD=%s\nMARIADB_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env)
+fi
+
+docker compose pull --quiet
 docker compose up -d --no-build --wait --wait-timeout 180
 docker image prune -f >/dev/null
-echo "Sandbox SQL à jour."
+echo "Sandbox SQL à jour ($revision)."
