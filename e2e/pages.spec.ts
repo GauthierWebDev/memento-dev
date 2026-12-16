@@ -40,7 +40,7 @@ test.describe("Accueil", () => {
 	test("présente les trois publics avec une icône chacun", async ({ page }) => {
 		await page.goto("/");
 		const audiences = page.getByRole("list", { name: "Pour qui ?" }).getByRole("listitem");
-		await expect(audiences).toHaveText(["Apprenants", "Reconversion", "Titre pro DWWM"]);
+		await expect(audiences).toHaveText(["Apprenants", "Reconversion", "Titres professionnels"]);
 		for (const audience of await audiences.all()) {
 			await expect(audience.locator("svg[aria-hidden='true']")).toHaveCount(1);
 		}
