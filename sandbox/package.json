@@ -14,11 +14,13 @@
   },
   "dependencies": {
     "mariadb": "^3.5.5",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "pg-cursor": "^2.22.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/pg-cursor": "^2.7.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
