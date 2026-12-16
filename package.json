@@ -14,7 +14,7 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:sandbox": "pnpm --filter memento-sandbox check && pnpm --filter memento-sandbox test && pnpm --filter memento-sandbox test:integration && pnpm --filter memento-sandbox test:e2e",
+    "test:sandbox": "pnpm --filter memento-sandbox check && pnpm --filter memento-sandbox test && pnpm --filter memento-sandbox test:integration && pnpm --filter memento-sandbox test:e2e && pnpm --filter memento-sandbox test:stack",
     "test:e2e": "playwright test",
     "test:dev": "bash scripts/test-dev.sh",
     "test:nginx": "bash scripts/test-nginx.sh",

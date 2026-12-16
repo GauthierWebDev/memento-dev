@@ -12,6 +12,37 @@ x-hardening: &hardening
     options: { max-size: 10m, max-file: "3" }
 
 services:
+  api:
+    <<: *hardening
+    image: ghcr.io/gauthierwebdev/memento-sandbox:${SANDBOX_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+    environment:
+      POSTGRES_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?à définir dans .env}
+      MARIADB_ADMIN_PASSWORD: ${MARIADB_ADMIN_PASSWORD:?à définir dans .env}
+      # Derrière le nginx de l'hôte : l'adresse du visiteur arrive dans X-Real-IP.
+      TRUST_PROXY: "1"
+    # Joignable seulement par le nginx de l'hôte (les ports publiés par Docker contournent ufw).
+    ports: ["127.0.0.1:${SANDBOX_PORT:-3100}:3100"]
+    depends_on:
+      # restart : si un moteur redémarre (données en mémoire perdues), l'API redémarre et recrée tout.
+      postgresql: { condition: service_healthy, restart: true }
+      mariadb: { condition: service_healthy, restart: true }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    networks: [engines, edge]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3100/api/health').then((response) => process.exit(response.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
   postgresql:
     <<: *hardening
     image: postgres:19-alpine
@@ -76,3 +107,5 @@ networks:
   # internal : aucun accès sortant depuis les moteurs.
   engines:
     internal: true
+  # Seule l'API y est : c'est par là que passe le port publié vers nginx.
+  edge: {}

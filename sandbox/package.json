@@ -11,7 +11,8 @@
     "check": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:stack": "bash scripts/test-stack.sh"
   },
   "dependencies": {
     "mariadb": "^3.5.5",

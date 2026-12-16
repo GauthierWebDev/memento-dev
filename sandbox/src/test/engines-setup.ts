@@ -7,7 +7,7 @@ const environment = { ...process.env, POSTGRES_ADMIN_PASSWORD: "test", MARIADB_A
 
 /** Démarre les vrais moteurs pour les tests d'intégration (configuration de production + ports locaux). */
 export function setup() {
-	execFileSync("docker", [...compose, "up", "-d", "--wait"], { cwd: sandboxDirectory, env: environment, stdio: "inherit" });
+	execFileSync("docker", [...compose, "up", "-d", "--wait", "postgresql", "mariadb"], { cwd: sandboxDirectory, env: environment, stdio: "inherit" });
 }
 
 export function teardown() {
